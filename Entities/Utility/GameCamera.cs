@@ -66,12 +66,6 @@ namespace Unnamed
 
             if (Platformer.Player != null && !Locked && !moving)
                 Follow(4, 4, StrictFollowBounds);
-            else
-            {
-                Vector2 aim = InBoundsPos(Pos + BoundedOffset, Bounds) + UnboundedOffset;
-                /*MoveX(aim.X - ExactPos.X);
-                MoveY(aim.Y - ExactPos.Y);*/
-            }
 
             camera.Pos = InBoundsPos(Pos + BoundedOffset) + UnboundedOffset;
         }

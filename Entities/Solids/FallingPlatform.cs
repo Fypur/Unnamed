@@ -23,7 +23,7 @@ namespace Unnamed
 
         private SpecialTrigger trig;
 
-        public FallingPlatform(Vector2 position, int width, int height, bool respawning, NineSlice nineSlice)
+        public FallingPlatform(Vector2 position, int width, int height, bool respawning)
             : base(position, new AABBCollider(Vector2.Zero, width, height), new Sprite())
         {
             trig = new SpecialTrigger(position - Vector2.UnitY, width, 1, null);

@@ -9,7 +9,7 @@ namespace Unnamed
         private float maxSpeed = 150f;
 
         private Player player;
-        private Boss3 boss;
+        private Boss boss;
         private TrailRenderer trail;
 
         private bool canHitBoss;
@@ -31,7 +31,7 @@ namespace Unnamed
             Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, Pos, 4);
 
             player = Platformer.Player;
-            boss = Engine.CurrentMap.Data.GetEntity<Boss3>();
+            boss = Engine.CurrentMap.Data.GetEntity<Boss>();
         }
 
         public override void Awake()

@@ -26,12 +26,10 @@ namespace Unnamed
         }
 
         public SwingingPoint(Vector2 position, float maxSwingDistance, Vector2[] positions, float[] timesBetweenPositions, bool goingForwards, Func<float, float> easeFunction = null)
-            : base(position, new AABBCollider(Vector2.Zero, width, height), new Sprite(DataManager.Objects["swingingPoint"]))
+            : this(position, maxSwingDistance)
         {
-            SwingingPoints.Add(this);
-
-            Collider.Collidable = false;
-            MaxSwingDistance = maxSwingDistance;
+            if (positions.Length <= 0)
+                return;
 
             AddComponent(new CycleMover(position, width, height, goingForwards, positions, timesBetweenPositions, easeFunction, out Vector2 p));
             ExactPos = p;

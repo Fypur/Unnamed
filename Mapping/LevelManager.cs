@@ -2,8 +2,6 @@
 using LDtk;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -11,838 +9,24 @@ namespace Unnamed
 {
     public static class LevelManager
     {
-        /// <summary>
-        /// IIds of entities that won't be respawned again
-        /// </summary>
-        public static List<Guid> NonRespawnEntityIIds = new();
+        private static LDtkFile file;
+        private static LDtkWorld world;
 
-        public static Level CurrentLevel;
         public static Grid CurrentGrid;
-        public static LDtkLevel LastLDtkLevel;
 
-
-        public static Dictionary<int, string> TileData = new();
-
-
-        private static List<Entity> GetLevelEntities(this LDtkLevel level)
+        public static void LoadLDtkFile(string path)
         {
-            Random levelRandom = new Random(level.Position.X + level.Position.Y);
-
-            List<Entity> entities = new List<Entity>();
-            LDtkIntGrid intGrid = level.GetIntGrid("IntGrid");
-            Dictionary<Entity, List<Guid>> IidsChildren = new();
-
-            /*foreach (LDtkTypes.Platform p in level.GetEntities<LDtkTypes.Platform>())
-            {
-                Entity plat;
-                if (p.Positions.Length == 0)
-                    plat = new SolidPlatform(p.Position, p.Width(), p.Height(), FallingPlatformNineSlice1);
-                else
-                    plat = new CyclingPlatform(p.Position, p.Width(), p.Height(), new Sprite(FallingPlatformNineSlice1), p.GoingForwards, ArrayCenteredToTile(p.Positions), p.TimeBetweenPositions, Ease.CubeInAndOut);
-
-                entities.Add(plat);
-
-                if (p.Children.Length > 0)
-                    IidsChildren[plat] = new();
-                foreach (EntityReference child in p.Children)
-                    IidsChildren[plat].Add(child.EntityIid);
-            }*/
-
-            foreach (LDtkTypes.FallingPlatform p in level.GetEntities<LDtkTypes.FallingPlatform>())
-            {
-                Texture2D T1Cropped(int posX, int posY)
-                    => DataManager.Textures["Tilesets/industrialAll"].CropTo(new Vector2(posX, posY), new Vector2(8));
-
-                FallingPlatform plat = new FallingPlatform(p.Position, p.Width(), p.Height(), p.Respawning, new NineSliceSimple(T1Cropped(120, 0), T1Cropped(136, 0), T1Cropped(120, 16), T1Cropped(136, 16), T1Cropped(128, 0), T1Cropped(120, 8), T1Cropped(136, 8), T1Cropped(128, 16), T1Cropped(128, 8), true));
-                entities.Add(plat);
-
-                if (p.Children.Length != 0)
-                    IidsChildren[plat] = new();
-
-                foreach (EntityReference child in p.Children)
-                    IidsChildren[plat].Add(child.EntityIid);
-            }
-
-            foreach (LDtkTypes.GrapplingPoint p in level.GetEntities<LDtkTypes.GrapplingPoint>())
-            {
-                if (p.Positions.Length == 0)
-                    AddIfNotChild(new SwingingPoint(p.Position, p.MaxSwingDistance), p.Iid);
-                else
-                    AddIfNotChild(new SwingingPoint(p.Position, p.MaxSwingDistance, ArrayCenteredToTile(p.Positions), p.TimeBetweenPositions, p.GoingForwards, Ease.CubeInAndOut), p.Iid);
-            }
-
-
-            foreach (LDtkTypes.RailedPulledBlock p in level.GetEntities<LDtkTypes.RailedPulledBlock>())
-                entities.Add(new RailedPullBlock(p.RailPositions, p.MaxSwingDistance, p.Position, p.Width(), p.Height()));
-
-            if (Platformer.Player == null)
-                foreach (LDtkTypes.InitPlayerSpawn p in level.GetEntities<LDtkTypes.InitPlayerSpawn>())
-                    Engine.CurrentMap.Instantiate(new Player(p.Position));
-
-            foreach (LDtkTypes.RespawnArea p in level.GetEntities<LDtkTypes.RespawnArea>())
-            {
-                if (Platformer.Player == null)
-                    Engine.CurrentMap.Instantiate(new Player(p.RespawnPoint));
-
-                entities.Add(new RespawnTrigger(p.Position, p.Size, p.RespawnPoint));
-            }
-
-            foreach (LDtkTypes.Spike p in level.GetEntities<LDtkTypes.Spike>())
-            {
-                SpikeRow spike = new SpikeRow(p.Position, p.GetDirection(), p.Length(), p.Direction.ToDirection());
-
-                AddIfNotChild(spike, p.Iid);
-            }
-
-            foreach (LDtkTypes.DeathTrigger p in level.GetEntities<LDtkTypes.DeathTrigger>())
-                entities.Add(new DeathTrigger(p.Position, p.Size));
-
-            foreach (LDtkTypes.Fire p in level.GetEntities<LDtkTypes.Fire>())
-                AddIfNotChild(new Fire(p.Position, p.Size, p.Direction.ToDirection()), p.Iid);
-
-            foreach (LDtkTypes.JumpThru p in level.GetEntities<LDtkTypes.JumpThru>())
-                entities.Add(new JumpThru(p.Position, p.Width(), p.Height(), "industrial2"));
-
-            foreach (LDtkTypes.SwingTriggered p in level.GetEntities<LDtkTypes.SwingTriggered>())
-            {
-                SwingTriggered.Types speed = SwingTriggered.Types.Normal;
-                switch (p.Speed)
-                {
-                    case LDtkTypes.Speed.Slow:
-                        speed = SwingTriggered.Types.Slow;
-                        break;
-                    case LDtkTypes.Speed.Normal:
-                        speed = SwingTriggered.Types.Normal;
-                        break;
-                    case LDtkTypes.Speed.Fast:
-                        speed = SwingTriggered.Types.Fast;
-                        break;
-                    case LDtkTypes.Speed.VeryFast:
-                        speed = SwingTriggered.Types.VeryFast;
-                        break;
-                }
-
-                entities.Add(new SwingTriggered(p.Positions, p.MaxSwingDistance, p.Position, p.Width(), p.Height(), speed));
-            }
-
-            /*foreach (LDtkTypes.TextSpawn p in level.GetEntities<LDtkTypes.TextSpawn>())
-                entities.Add(new TextSpawn(p.Position, p.Size, p.TextPos + new Vector2(p.XOffset, p.YOffset), p.Color, p.Text));*/
-
-            foreach (LDtkTypes.JetpackBooster p in level.GetEntities<LDtkTypes.JetpackBooster>())
-                entities.Add(new JetpackBooster(p.Position, p.Size, p.Direction.ToDirection()));
-
-            foreach (LDtkTypes.Refill p in level.GetEntities<LDtkTypes.Refill>())
-                entities.Add(new FuelRefill(p.Position, p.RespawnTime));
-
-            foreach (LDtkTypes.Collectable p in level.GetEntities<LDtkTypes.Collectable>())
-                if ((!NonRespawnEntityIIds.Contains(p.Iid))
-                    && (!Engine.CurrentMap.Data.EntitiesByType.ContainsKey(typeof(RAM)) ||
-                    Engine.CurrentMap.Data.GetEntities<RAM>().TrueForAll((collected) => ((RAM)collected).iid != p.Iid)))
-                    entities.Add(new RAM(p.Position, p.Iid));
-
-            foreach (LDtkTypes.HangingWire p in level.GetEntities<LDtkTypes.HangingWire>())
-                entities.Add(new HangingWire(p.ControlPoints.AddAtBeggining(p.Position)));
-
-            foreach (LDtkTypes.GlassWall p in level.GetEntities<LDtkTypes.GlassWall>())
-                entities.Add(new GlassWall(p.Position, p.SolidInDirection == null ? null : p.SolidInDirection.Value.ToDirection(), p.Width(), p.Height(), p.BreakVelocity));
-
-            foreach (LDtkTypes.CamLock p in level.GetEntities<LDtkTypes.CamLock>())
-                entities.Add(new CameraLock(p.Position, p.Size));
-
-            foreach (LDtkTypes.CamOffset p in level.GetEntities<LDtkTypes.CamOffset>())
-                entities.Add(new CameraOffset(p.Position, p.Size, p.Offset - p.Position - new Vector2(intGrid.TileSize / 2) + new Vector2(p.OffsetX, p.OffsetY), p.Override));
-
-            foreach (LDtkTypes.CamBlock p in level.GetEntities<LDtkTypes.CamBlock>())
-                entities.Add(new CameraBlock(p.Position, p.Size));
-
-            foreach (LDtkTypes.CamZoom p in level.GetEntities<LDtkTypes.CamZoom>())
-                entities.Add(new CameraZoom(p.Position, p.Size, p.TargetCamWidth, p.ZoomTime));
-
-            foreach (LDtkTypes.InvisibleWall p in level.GetEntities<LDtkTypes.InvisibleWall>())
-                entities.Add(new InvisibleWall(p.Position + new Vector2(p.OffsetX, p.OffsetY), p.Width(), p.Height()));
-
-            foreach (LDtkTypes.Sawblade p in level.GetEntities<LDtkTypes.Sawblade>())
-            {
-                if (p.Positions.Length != 0)
-                    entities.Add(new Sawblade(p.Position, p.Width() / 2, ArrayCenteredToTile(p.Positions), p.TimesBetweenPositions, p.GoingForwards));
-                else
-                    entities.Add(new Sawblade(p.Position, p.Width() / 2));
-            }
-
-            foreach (LDtkTypes.ParticleEmitter p in level.GetEntities<LDtkTypes.ParticleEmitter>())
-            {
-                if (LevelManager.NonRespawnEntityIIds.Contains(p.Iid))
-                    continue;
-
-                ParticleType pT;
-
-                switch (p.Type)
-                {
-                    case LDtkTypes.ParticleTypes.Waterfall: pT = Particles.WaterFall; break;
-                    default: pT = Particles.Debug; break;
-                }
-
-                ParticleSoundEmitter e = new ParticleSoundEmitter(p.Position, pT, p.Amount, p.Direction, pT.Color, p.Iid);
-                entities.Add(e);
-
-                //entities.Add(new ParticleEntity(p.Position, Engine.CurrentMap.BackgroundSystem, pT, p.Amount, p.Direction, pT.Color));
-            }
-
-            foreach (LDtkTypes.Light p in level.GetEntities<LDtkTypes.Light>())
-            {
-                Entity light = new Entity(p.Position);
-                if (p.Range == 360)
-                    light.AddComponent(new CircleLight(Vector2.Zero, p.Length, new Color(p.Color, p.Opacity), new Color(p.Color, 0)));
-                else
-                    light.AddComponent(new ArcLight(Vector2.Zero, p.Direction, p.Range, p.Length, new Color(p.Color, p.Opacity), new Color(p.Color, 0)));
-
-                Light l = light.GetComponent<Light>();
-                l.CollideWithWalls = p.CollideWithWalls;
-
-                if (p.BlinkTime is float b)
-                    l.StartBlink(b);
-
-                entities.Add(light);
-            }
-
-            foreach (LDtkTypes.Boss p in level.GetEntities<LDtkTypes.Boss>())
-            {
-                if (p.Id == 2)
-                    entities.Add(new Boss3(p.Position));
-            }
-
-            foreach (LDtkTypes.SpecialTrigger p in level.GetEntities<LDtkTypes.SpecialTrigger>())
-            {
-                switch (p.TypeId)
-                {
-                    case 0:
-                        entities.Add(new IdentifierTrigger(p.Position, p.Size, p.Id));
-                        break;
-                    case 1:
-                        entities.Add(new JetpackActivator(p.Position, p.Size));
-                        break;
-                    case 3:
-                        List<Entity> spawned = new();
-                        foreach (EntityReference entity in p.Children)
-                        {
-                            foreach (EntityReference child in p.Children)
-                            {
-                                LDtkTypes.ChaseMissile c = level.GetEntityRef<LDtkTypes.ChaseMissile>(child);
-                                spawned.Add(new ChaseMissile(c.ControlPoints.AddAtBeggining(c.Position), c.Time));
-                            }
-                        }
-
-                        entities.Add(new SpawnTrigger(p.Position, p.Size, spawned));
-                        break;
-                    case 4:
-                        if (!NonRespawnEntityIIds.Contains(p.Iid))
-                            entities.Add(new SpawnTrigger(p.Position, p.Size, new Entity[] { new ChaseBoss(p.Positions, p.Id, p.Iid) }));
-                        break;
-                    case 5:
-                        //All of this needs a rework
-                        /*if (p.Id == 0)
-                        {
-                            if (Engine.CurrentMap.Data.GetEntities<PushingFire>().Count == 0)
-                                entities.Add(new SpawnTrigger(p.Position, p.Size, new Entity[] { new PushingFire(level.Position.ToVector2()) }));
-                            else
-                            {
-                                PushingFire pushingFire = Engine.CurrentMap.Data.GetEntity<PushingFire>();
-                                pushingFire.Height = level.PxHei;
-                            }
-                        }
-                        else if (p.Id == 1)
-                        {
-                            SpecialTrigger trig = new SpecialTrigger(p.Position, p.Size, (player) =>
-                            {
-                                var e = Engine.CurrentMap.Data.GetEntities<PushingFire>();
-                                for (int i = 0; i < e.Count; i++)
-                                    e[i].SelfDestroy();
-                            });
-
-                            entities.Add(trig);
-                        }
-                        else if (p.Id == 3)
-                        {
-                            var e = Engine.CurrentMap.Data.GetEntities<PushingFire>();
-                            for (int i = 0; i < e.Count; i++)
-                            {
-                                if (e[i].Direction != Direction.Up)
-                                    e[i].SelfDestroy();
-                            }
-
-                            if (Engine.CurrentMap.Data.GetEntities<PushingFire>().Count == 0)
-                                entities.Add(new SpawnTrigger(p.Position, p.Size, new Entity[] { new PushingFire(level.Position.ToVector2(), 32, Direction.Up) }));
-                            else
-                            {
-                                PushingFire pushingFire = Engine.CurrentMap.Data.GetEntity<PushingFire>();
-                                pushingFire.Width = level.PxWid;
-                            }
-                        }*/
-                        break;
-                    case 6:
-                        bool trigged = false;
-                        SpecialTrigger trig2 = new SpecialTrigger(p.Position, p.Size, null);
-                        trig2.OnTriggerEnterAction = (player) =>
-                        {
-                            IEnumerator FallPlats()
-                            {
-                                if (trigged)
-                                    yield break;
-
-                                yield return new Coroutine.PausedUntil(() => Platformer.Player.Velocity != Vector2.Zero);
-
-                                trigged = true;
-                                Vector2[] fPos = new Vector2[p.Children.Length];
-                                for (int i = 0; i < p.Children.Length; i++)
-                                    fPos[i] = level.GetEntityRef<LDtkTypes.FallingPlatform>(p.Children[i]).Position;
-
-                                foreach (FallingPlatform f in Engine.CurrentMap.Data.GetEntities<FallingPlatform>())
-                                    if (fPos.Contains(f.Pos))
-                                        f.Fall();
-                            }
-
-                            trig2.AddComponent(new Coroutine(FallPlats()));
-                        };
-
-                        entities.Add(trig2);
-                        break;
-                    case 7:
-                        SpecialTrigger trig3 = new SpecialTrigger(p.Position, p.Size, null);
-
-                        trig3.OnTriggerEnterAction = (player) =>
-                        {
-                            var s = Engine.CurrentMap.Data.GetEntity<SwingTriggered>();
-
-                            s.AddComponent(new Shaker(0.4f, 4, s.Sprite));
-                            s.GravityScale = 0.7f;
-                            s.Attached = false;
-                        };
-
-                        entities.Add(trig3);
-                        break;
-                    case 8:
-                        ClosingGate closing = new ClosingGate(p.Position, p.Width(), p.Height(), p.Iid);
-                        LDtkTypes.SpecialTrigger closingPoint = level.GetEntityRef<LDtkTypes.SpecialTrigger>(p.Children[0]);
-
-
-                        SpecialTrigger trig4 = new SpecialTrigger(closingPoint.Position, closingPoint.Size, null);
-                        bool activated = false;
-                        trig4.OnTriggerEnterAction = (e) =>
-                        {
-                            if (!activated)
-                                closing.Close();
-                        };
-                        if (closingPoint.Id == 100)
-                        {
-                            if (ClosingGate.ClosedGates.TryGetValue(p.Iid, out bool closed) && closed)
-                                trig4.OnTriggerEnterAction += (e) => { if (!activated) Engine.CurrentMap.Data.GetEntity<Boss3>().Start(true); };
-                            else
-                                trig4.OnTriggerEnterAction += (e) => { if (!activated) Engine.CurrentMap.Data.GetEntity<Boss3>().Start(false); };
-                        }
-
-                        trig4.OnTriggerEnterAction += (e) => activated = true;
-
-                        entities.Add(closing);
-                        entities.Add(trig4);
-                        break;
-                    case 9:
-                        /*if (!NonRespawnEntityIIds.Contains(p.Iid))
-                            entities.Add(new JetpackPickUp(p.Position, p.Iid, p.Id));*/
-                        break;
-                    case 10:
-                        entities.Add(new Ghost(p.Id));
-                        break;
-                    case 11:
-                        //entities.Add(new EndCinematic(p.Position, p.Size, p.Positions));
-                        break;
-                    case 12:
-                        SpecialTrigger trig5 = new SpecialTrigger(p.Position, p.Size, null);
-
-                        trig5.OnTriggerEnterAction = (entity) =>
-                        {
-                            Platformer.Music.getPlaybackState(out FMOD.Studio.PLAYBACK_STATE state);
-
-                            /*if (state != FMOD.Studio.PLAYBACK_STATE.PLAYING)
-                                Platformer.Music = Audio.PlayEvent("Soundtrack/Prefight");
-                            else
-                            {
-                                Platformer.Music.getDescription(out var description);
-                                description.getPath(out var path);
-                                if (!path.Contains("Prefight"))
-                                {
-                                    Audio.StopEvent(Platformer.Music, true);
-                                    Platformer.Music = Audio.PlayEvent("Soundtrack/Prefight");
-                                }
-                            }*/
-
-                            Audio.StopEvent(Platformer.Music);
-
-                            trig5.AddComponent(new Coroutine(FreezeInput(1.4f)));
-
-                            IEnumerator FreezeInput(float t)
-                            {
-                                Input.State s = Input.CurrentState;
-                                //Input.State oldS = Input.OldState;
-
-                                float time = 0;
-                                while (time < t)
-                                {
-                                    Input.CurrentState = new Input.State();
-                                    //Input.OldState = new Input.State();
-                                    time += Engine.Deltatime;
-                                    yield return null;
-                                }
-
-                                Input.CurrentState = s;
-                                //Input.OldState = oldS;
-                            }
-                        };
-
-                        entities.Add(trig5);
-                        break;
-                }
-            }
-
-            /*foreach (LDtkTypes.ChapterTransition p in level.GetEntities<LDtkTypes.ChapterTransition>())
-                entities.Add(new ChapterTransition(p.Position, p.Size, p.ToLevel));*/
-
-            bool downNeighbours = false;
-            List<Rectangle> downNeighboursRect = new();
-
-            foreach (NeighbourLevel n in level._Neighbours)
-            {
-                LDtkLevel neigh = Platformer.World.LoadLevel(n.LevelIid);
-
-                if (neigh.Identifier.Contains("Filler"))
-                    continue;
-
-                Rectangle lvlRect = new Rectangle(level.Position, level.Size);
-                Rectangle neighRect = new Rectangle(neigh.Position, neigh.Size);
-
-                if (neighRect.X + neighRect.Width == lvlRect.X)
-                {
-                    //left
-                    Vector2 pos = new Vector2(level.WorldX - 1, Math.Max(level.WorldY, neigh.WorldY));
-                    Vector2 size;
-                    if (level.WorldY + level.Size.Y <= neigh.WorldY + neigh.Size.Y)
-                        size = new Vector2(2, level.WorldY + level.Size.Y - pos.Y);
-                    else
-                        size = new Vector2(2, neigh.WorldY + neigh.Size.Y - pos.Y);
-                    entities.Add(new LevelTransition(pos, size, neigh, Direction.Left));
-
-                }
-                else if (neighRect.Y + neighRect.Height == lvlRect.Y)
-                {
-                    //top
-                    Vector2 pos = new Vector2(Math.Max(level.WorldX, neigh.WorldX), level.WorldY - 1);
-                    Vector2 size;
-                    if (level.WorldX + level.Size.X < neigh.WorldX + neigh.Size.X)
-                        size = new Vector2(level.WorldX + level.Size.X - pos.X, 2);
-                    else
-                        size = new Vector2(neigh.WorldX + neigh.Size.X - pos.X, 2);
-                    entities.Add(new LevelTransition(pos, size, neigh, Direction.Up));
-                }
-                else if (neighRect.X == lvlRect.X + lvlRect.Width)
-                {
-                    //right
-                    Vector2 pos = new Vector2(level.WorldX + level.Size.X - 1, Math.Max(level.WorldY, neigh.WorldY));
-                    Vector2 size;
-                    if (level.WorldY + level.Size.Y <= neigh.WorldY + neigh.Size.Y)
-                        size = new Vector2(2, level.WorldY + level.Size.Y - pos.Y);
-                    else
-                        size = new Vector2(2, neigh.WorldY + neigh.Size.Y - pos.Y);
-                    entities.Add(new LevelTransition(pos, size, neigh, Direction.Right));
-                }
-                else
-                {
-                    //bottom
-                    downNeighbours = true;
-                    Vector2 pos = new Vector2(Math.Max(level.WorldX, neigh.WorldX), level.WorldY + level.Size.Y - 1);
-
-                    Vector2 size;
-
-                    if (level.WorldX + level.Size.X < neigh.WorldX + neigh.Size.X)
-                        size = new Vector2(level.WorldX + level.Size.X - pos.X, 2);
-                    else
-                        size = new Vector2(neigh.WorldX + neigh.Size.X - pos.X, 2);
-
-                    downNeighboursRect.Add(new Rectangle(neigh.Position, neigh.Size));
-                    entities.Add(new LevelTransition(pos, size, neigh, Direction.Down));
-                }
-            }
-
-            foreach (LayerInstance l in level.LayerInstances)
-            {
-                if (l._Type == LayerType.Tiles)
-                {
-                    if (l._TilesetRelPath.Contains("AnimatedDecals"))
-                    {
-                        string tileSet = System.IO.Path.ChangeExtension(l._TilesetRelPath, null);
-                        List<Sprite.Animation.Slice> slices = (List<Sprite.Animation.Slice>)((object[])DataManager.Textures[tileSet.Substring("Graphics/".Length)].Tag)[1];
-
-                        if (TileData.Count == 0)
-                        {
-                            TileCustomMetadata[] tilesetData = null;
-                            foreach (TilesetDefinition definition in Platformer.LDtkFile.Defs.Tilesets)
-                                if (definition.Uid == l._TilesetDefUid)
-                                {
-                                    tilesetData = definition.CustomData;
-                                    break;
-                                }
-
-                            foreach (TileCustomMetadata data in tilesetData)
-                                TileData[data.TileId] = data.Data;
-                        }
-
-                        foreach (TileInstance t in l.GridTiles)
-                        {
-                            Rectangle spriteRect = new Rectangle(t.Src.X, t.Src.Y, l._GridSize, l._GridSize);
-
-                            if (TileData.TryGetValue(t.T, out string data))
-                            {
-                                Sprite s = new();
-                                s.Add(Sprite.AllAnimData[data]);
-
-                                Tile tile = new Tile(new Vector2(t.Px.X + l._PxTotalOffsetX + level.Position.X, t.Px.Y + l._PxTotalOffsetY + level.Position.Y), l._GridSize, l._GridSize, s);
-                                tile.Layer = -1;
-
-                                entities.Add(tile);
-                            }
-
-                            AttachSliceLights(l, t, slices, null, level);
-                        }
-                    }
-                    else if (l._TilesetRelPath.Contains("Lights"))
-                    {
-                        string tileSet = System.IO.Path.ChangeExtension(l._TilesetRelPath, null);
-
-                        if (!DataManager.Textures.ContainsKey(tileSet))
-                            DataManager.Textures[tileSet] = DataManager.Load(tileSet);
-
-                        List<Sprite.Animation.Slice> slices = (List<Sprite.Animation.Slice>)((object[])DataManager.Textures[tileSet].Tag)[1];
-
-                        for (int i = l.GridTiles.Length - 1; i >= 0; i--)
-                        {
-                            TileInstance t = l.GridTiles[i];
-
-                            Texture2D texture = DataManager.Textures[tileSet];
-                            texture.Name = tileSet + t.T.ToString();
-
-                            Sprite s = new Sprite(texture);
-                            s.SpriteEffect = (SpriteEffects)t.F;
-                            s.SourceRectangle = new Rectangle(t.Src.X, t.Src.Y, l._GridSize, l._GridSize);
-
-                            Tile tile = new Tile(new Vector2(t.Px.X + l._PxTotalOffsetX + level.Position.X, t.Px.Y + l._PxTotalOffsetY + level.Position.Y), l._GridSize, l._GridSize, s);
-                            tile.Layer = -1;
-
-                            AttachSliceLights(l, t, slices, tile, level);
-
-                            entities.Add(tile);
-                        }
-                    }
-                    else
-                    {
-                        string tileSet = System.IO.Path.ChangeExtension(l._TilesetRelPath, null);
-
-                        if (!DataManager.Textures.ContainsKey(tileSet))
-                            DataManager.Textures[tileSet] = DataManager.Load(tileSet);
-
-                        for (int i = l.GridTiles.Length - 1; i >= 0; i--)
-                        //for (int i = 0; i < l.GridTiles.Length; i++)
-                        {
-                            TileInstance t = l.GridTiles[i];
-
-                            Texture2D texture = DataManager.Textures[tileSet];
-                            texture.Name = tileSet + t.T.ToString();
-
-                            Sprite s = new Sprite(texture);
-                            s.SpriteEffect = (SpriteEffects)t.F;
-                            s.SourceRectangle = new Rectangle(t.Src.X, t.Src.Y, l._GridSize, l._GridSize);
-
-                            Tile tile = new Tile(new Vector2(t.Px.X + l._PxTotalOffsetX + level.Position.X, t.Px.Y + l._PxTotalOffsetY + level.Position.Y), l._GridSize, l._GridSize, s);
-                            tile.Layer = -2;
-
-                            entities.Add(tile);
-                        }
-                    }
-                }
-
-                if (l._Type == LayerType.IntGrid && l._Identifier != "IntGrid")
-                {
-
-                    string tileSet = System.IO.Path.ChangeExtension(l._TilesetRelPath, null);
-
-                    if (!DataManager.Textures.ContainsKey(tileSet))
-                        DataManager.Textures[tileSet] = DataManager.Load(tileSet);
-
-
-                    int layer = l._Identifier == "DecalIntGrid" ? -2 : l._Identifier == "BgTiles" ? -3 : throw new Exception("Tiles layer was not identified");
-
-                    foreach (TileInstance t in l.AutoLayerTiles)
-                    {
-                        Texture2D texture = DataManager.Textures[tileSet];
-                        texture.Name = tileSet + t.T.ToString();
-
-                        Sprite s = new Sprite(texture);
-                        s.SpriteEffect = (SpriteEffects)t.F;
-                        s.SourceRectangle = new Rectangle(t.Src.X, t.Src.Y, l._GridSize, l._GridSize);
-
-                        Tile tile = new Tile(new Vector2(t.Px.X + l._PxTotalOffsetX + level.Position.X, t.Px.Y + l._PxTotalOffsetY + level.Position.Y), l._GridSize, l._GridSize, s);
-
-                        tile.Layer = layer;
-
-                        entities.Add(tile);
-                    }
-                }
-            }
-
-            foreach (NeighbourLevel neighbor in level._Neighbours)
-            {
-                LDtkLevel neigh = Platformer.World.LoadLevel(neighbor.LevelIid);
-                Entity e = new Entity(Vector2.Zero);
-
-                if (neigh.Identifier.Contains("Filler"))
-                    continue;
-
-                foreach (LayerInstance l in neigh.LayerInstances)
-                {
-                    if (l._Identifier == "AnimatedTiles")
-                    {
-                        List<Sprite.Animation.Slice> slices = (List<Sprite.Animation.Slice>)((object[])DataManager.Textures[System.IO.Path.ChangeExtension(l._TilesetRelPath, null).Substring("Graphics/".Length)].Tag)[1];
-
-                        foreach (TileInstance t in l.GridTiles)
-                            AttachSliceLights(l, t, slices, null, neigh);
-                    }
-                    else if (l._Identifier == "Lights")
-                    {
-                        List<Sprite.Animation.Slice> slices = (List<Sprite.Animation.Slice>)((object[])DataManager.Textures[System.IO.Path.ChangeExtension(l._TilesetRelPath, null)].Tag)[1];
-
-                        foreach (TileInstance t in l.GridTiles)
-                            AttachSliceLights(l, t, slices, null, neigh);
-                    }
-                }
-
-                foreach (LDtkTypes.Light p in neigh.GetEntities<LDtkTypes.Light>())
-                {
-                    Light l;
-                    if (p.Range == 360)
-                        l = (Light)e.AddComponent(new CircleLight(p.Position, p.Length, new Color(p.Color, p.Opacity), new Color(p.Color, 0)));
-                    else
-                        l = (Light)e.AddComponent(new ArcLight(p.Position, p.Direction, p.Range, p.Length, new Color(p.Color, p.Opacity), new Color(p.Color, 0)));
-
-                    l.CollideWithWalls = p.CollideWithWalls;
-
-                    if (p.BlinkTime is float b)
-                        l.StartBlink(b);
-                }
-
-                foreach (LDtkTypes.StreetLight p in neigh.GetEntities<LDtkTypes.StreetLight>())
-                    if (p.TriggerTopLeft == null)
-                        entities.Add(new StreetLight(p.Position));
-
-                entities.Add(e);
-            }
-
-            if (!downNeighbours)
-                entities.Add(new DeathTrigger(level.Position.ToVector2() + new Vector2(0, level.Size.Y + 10), new HurtBox(new AABBCollider(Vector2.Zero, level.Size.X, intGrid.TileSize), true)));
-            else
-            {
-                bool inside = false;
-                for (int x = level.Position.X; x < level.Position.X + level.PxWid; x++)
-                {
-                    foreach (Rectangle rect in downNeighboursRect)
-                    {
-                        if (x >= rect.X && x < rect.Right)
-                        {
-                            inside = true;
-                            x = rect.Right - 1;
-                            break;
-                        }
-                    }
-
-                    if (!inside)
-                    {
-                        int minX = int.MaxValue;
-                        Rectangle r = new Rectangle(0, 0, 0, 0);
-                        foreach (Rectangle rect in downNeighboursRect)
-                        {
-                            if (rect.X < minX && rect.X > x)
-                            {
-                                minX = rect.X;
-                                r = rect;
-                            }
-                        }
-
-                        if (minX == int.MaxValue)
-                            minX = level.Position.X + level.PxWid;
-
-                        entities.Add(new DeathTrigger(new Vector2(x, level.Position.Y + level.Size.Y + 10), new HurtBox(new AABBCollider(Vector2.Zero, minX - x, intGrid.TileSize), true)));
-                        x = minX + r.Width;
-                    }
-
-                    inside = false;
-                }
-            }
-
-            foreach (LDtkTypes.StreetLight p in level.GetEntities<LDtkTypes.StreetLight>())
-            {
-                if (p.TriggerTopLeft is Vector2 v)
-                    entities.Add(new StreetLight(p.Position, new Rectangle(p.TriggerTopLeft.Value.ToPoint(), p.TriggerBottomRight.Value.ToPoint() - p.TriggerTopLeft.Value.ToPoint())));
-                else
-                    entities.Add(new StreetLight(p.Position));
-            }
-
-            foreach (LDtkTypes.TriggeredDecal p in level.GetEntities<LDtkTypes.TriggeredDecal>())
-            {
-                SpecialTrigger trig = new SpecialTrigger(p.Pos1.Value, p.Pos2.Value - p.Pos1.Value, null);
-
-                int tileID = 0;
-                EnumDefinition e = Platformer.LDtkFile.Defs.Enums[3];
-                foreach (var a in e.Values)
-                {
-                    if (p.Type.ToString() == a.Id)
-                    {
-                        tileID = a.TileRect.X / 8 + a.TileRect.Y / 8 * 160 / 8;
-                        break;
-                    }
-                }
-
-                TilesetDefinition tileset;
-                foreach (TilesetDefinition definition in Platformer.LDtkFile.Defs.Tilesets)
-                    if (e.IconTilesetUid == definition.Uid)
-                    {
-                        tileset = definition;
-                        break;
-                    }
-
-
-                var data = TileData[tileID];
-
-                Sprite s = new();
-                s.Add(Sprite.AllAnimData[data]);
-
-                Tile tile = new Tile(p.Position, p.Width(), p.Height(), s);
-                tile.Layer = -1;
-
-                switch (p.Type)
-                {
-                    case LDtkTypes.TrigDecalType.StreetLight:
-                        trig.OnTriggerEnterAction += (e) => { s.Play("blink"); };
-                        break;
-                    case LDtkTypes.TrigDecalType.FallingMachine:
-                        trig.OnTriggerEnterAction += (e) =>
-                        {
-                            s.Play("falling");
-                            trig.AddComponent(new Sound3D("SFX/MetalBox/FallThenImpact", false));
-                        };
-                        break;
-                }
-
-                s.OnChange += () => trig.SelfDestroy();
-
-                entities.Add(tile);
-
-                entities.Add(trig);
-            }
-
-            return entities;
-
-            Vector2[] ArrayCenteredToTile(Vector2[] v)
-            {
-                Vector2[] w = new Vector2[v.Length];
-                for (int i = 0; i < v.Length; i++)
-                    w[i] = (CenteredToTile(v[i]));
-                return w;
-            }
-
-            Vector2 CenteredToTile(Vector2 v)
-            {
-                v -= new Vector2(intGrid.TileSize / 2);
-                return v;
-            }
-
-            void AddIfNotChild(Entity entity, Guid iid)
-            {
-                bool isChild = false;
-                foreach (KeyValuePair<Entity, List<Guid>> parents in IidsChildren)
-                    for (int i = parents.Value.Count - 1; i >= 0; i--)
-                        if (iid == parents.Value[i])
-                        {
-                            parents.Key.AddChild(entity);
-                            parents.Value.RemoveAt(i);
-                            isChild = true;
-                        }
-
-                if (!isChild)
-                    entities.Add(entity);
-            }
-
-            void AttachSliceLights(LayerInstance l, TileInstance t, IList<Sprite.Animation.Slice> slices, Entity attachToEntity, LDtkLevel lvl)
-            {
-                foreach (Sprite.Animation.Slice slice in slices)
-                {
-                    if (new Rectangle(t.Src.X, t.Src.Y, l._GridSize, l._GridSize).Contains(slice.Rect.Location))
-                    {
-                        float direction = float.Parse(slice.Name.Substring(slice.Name.LastIndexOf('D') + 1, slice.Name.IndexOf(" ", slice.Name.LastIndexOf('D')) - slice.Name.LastIndexOf('D')));
-                        float length = float.Parse(slice.Name.Substring(slice.Name.LastIndexOf('L') + 1, slice.Name.IndexOf(" ", slice.Name.LastIndexOf('L')) - slice.Name.LastIndexOf('L')));
-
-                        int lR = slice.Name.LastIndexOf('R');
-                        float range;
-
-                        if (slice.Name.LastIndexOf(" ") > lR)
-                            range = float.Parse(slice.Name.Substring(lR + 1, slice.Name.IndexOf(" ", lR) - lR));
-                        else
-                            range = float.Parse(slice.Name.Substring(lR + 1));
-
-                        Vector2 location;
-                        Vector2 location2;
-
-                        if (slice.Name[0] == 'F')
-                        {
-                            location = new Vector2(slice.Rect.X + slice.Rect.Width - t.Src.X, slice.Rect.Y - t.Src.Y);
-                            location2 = new Vector2(slice.Rect.X - t.Src.X, slice.Rect.Y + slice.Rect.Height - t.Src.Y);
-                        }
-                        else
-                        {
-                            location = (slice.Rect.Location - t.Src).ToVector2();
-                            location2 = (slice.Rect.Location - t.Src + slice.Rect.Size).ToVector2();
-                        }
-
-                        if (attachToEntity == null)
-                        {
-                            attachToEntity = new Entity(new Vector2(t.Px.X + l._PxTotalOffsetX + lvl.Position.X, t.Px.Y + l.PxOffsetY + lvl.Position.Y));
-                            entities.Add(attachToEntity);
-                        }
-
-
-                        if (range == 360)
-                        {
-                            Light l2 = (Light)attachToEntity.AddComponent(new CircleLight(location, length, slice.Color, new Color(slice.Color, 0)));
-                            l2.CollideWithWalls = false;
-                        }
-                        else
-                            attachToEntity.AddComponent(new QuadPointLight(location, location2, direction, range, length, slice.Color, new Color(slice.Color, 0)));
-                    }
-                }
-            }
-
-            //Texture2D RandomTile(string id) => DataManager.GetRandomTilesetTexture(DataManager.Tilesets[1], id, levelRandom);
+            file = LDtkFile.FromFile(path);
         }
 
-        private static int[,] SwitchXAndY(LDtkIntGrid levelOrganisation)
+        public static void LoadLDtkWorld(int worldID)
         {
-            int[,] switched = new int[levelOrganisation.GridSize.Y, levelOrganisation.GridSize.X];
-            for (int i = 0; i < levelOrganisation.GridSize.Y; i++)
-            {
-                for (int j = 0; j < levelOrganisation.GridSize.X; j++)
-                {
-                    switched[i, j] = levelOrganisation.GetValueAt(j, i);
-                }
-            }
-            return switched;
+            world = file.Worlds[worldID];
+
+            CurrentGrid = LoadWorldGrid();
         }
 
-        public static bool[,] GetWorldGrid(LDtkWorld world, int worldDepth, out Vector2 position)
+        private static Grid LoadWorldGrid()
         {
             int minx = int.MaxValue;
             int maxx = int.MinValue;
@@ -852,9 +36,6 @@ namespace Unnamed
 
             foreach (LDtkLevel level in world.Levels)
             {
-                if (level.WorldDepth != worldDepth)
-                    continue;
-
                 if (level.WorldX < minx)
                     minx = level.WorldX;
                 if (level.WorldY < miny)
@@ -864,34 +45,25 @@ namespace Unnamed
                 if (level.WorldY + level.PxHei > maxy)
                     maxy = level.WorldY + level.PxHei;
             }
+            bool[,] layout = new bool[(maxy - miny) / gridSize, (maxx - minx) / gridSize];
 
-            bool[,] grid = new bool[(maxy - miny) / gridSize, (maxx - minx) / gridSize];
             foreach (LDtkLevel level in world.Levels)
             {
-                if (level.WorldDepth != worldDepth)
-                    continue;
-
-                var intg = SwitchXAndY(level.GetIntGrid("IntGrid"));
+                LDtkIntGrid intg = level.GetIntGrid("IntGrid");
                 for (int x = 0; x < level.PxWid / gridSize; x++)
                     for (int y = 0; y < level.PxHei / gridSize; y++)
                     {
-                        if (intg[y, x] != 0)
-                            grid[(level.WorldY - miny) / gridSize + y, (level.WorldX - minx) / gridSize + x] = true;
+                        if (intg.GetValueAt(x, y) != 0)
+                            layout[(level.WorldY - miny) / gridSize + y, (level.WorldX - minx) / gridSize + x] = true;
                     }
             }
 
-            position = new Vector2(minx, miny);
-            return grid;
-        }
 
-        public static Sprite[,] GetWorldTileSprites(LDtkWorld world, int worldDepth, Vector2 gridPos, bool[,] worldOrganisation)
-        {
-            Sprite[,] sprites = new Sprite[worldOrganisation.GetLength(0), worldOrganisation.GetLength(1)];
+            Vector2 gridPos = new Vector2(minx, miny);
+
+            Sprite[,] sprites = new Sprite[layout.GetLength(0), layout.GetLength(1)];
             foreach (LDtkLevel level in world.Levels)
             {
-                if (level.WorldDepth != worldDepth)
-                    continue;
-
                 foreach (LayerInstance l in level.LayerInstances)
                 {
                     if (l._Type == LayerType.IntGrid && !l._Identifier.Contains("Decal") && !l._Identifier.Contains("Bg") && !l._Identifier.Contains("Tiles"))
@@ -902,10 +74,7 @@ namespace Unnamed
 
                         foreach (TileInstance t in l.AutoLayerTiles)
                         {
-                            Texture2D texture = DataManager.Textures[tileSet];
-                            texture.Name = tileSet + t.T.ToString();
-
-                            Sprite s = new Sprite(texture);
+                            Sprite s = new Sprite(DataManager.Textures[tileSet]);
                             s.SpriteEffect = (SpriteEffects)t.F;
                             s.SourceRectangle = new Rectangle(t.Src.X, t.Src.Y, l._GridSize, l._GridSize);
 
@@ -915,74 +84,196 @@ namespace Unnamed
                 }
             }
 
-            return sprites;
+            return new Grid(gridPos, new GridCollider(Vector2.Zero, gridSize, gridSize, layout), sprites);
         }
 
-        public static Level GetLevel(LDtkLevel ldtk)
+        public static void LoadLDtkLevel(LDtkLevel ldtkLevel)
         {
-            LastLDtkLevel = ldtk;
-            return new Level(ldtk.Position.ToVector2(), ldtk.Size.ToVector2(), ldtk.GetLevelEntities(), null);
+            List<Entity> entities = new();
+
+            {
+                //Platforms
+                foreach (LDtkTypes.FallingPlatform fallingPlatform in ldtkLevel.GetEntities<LDtkTypes.FallingPlatform>())
+                    entities.Add(new FallingPlatform(fallingPlatform.Position, fallingPlatform.Width(), fallingPlatform.Height(), fallingPlatform.Respawning));
+
+                foreach (LDtkTypes.InvisibleWall invisibleWall in ldtkLevel.GetEntities<LDtkTypes.InvisibleWall>())
+                    entities.Add(new InvisibleWall(invisibleWall.Position, invisibleWall.Width(), invisibleWall.Height()));
+
+                foreach (LDtkTypes.JumpThru jumpThru in ldtkLevel.GetEntities<LDtkTypes.JumpThru>())
+                    entities.Add(new JumpThru(jumpThru.Position, jumpThru.Width(), jumpThru.Height()));
+
+                foreach (LDtkTypes.GlassWall glassWall in ldtkLevel.GetEntities<LDtkTypes.GlassWall>())
+                    entities.Add(new GlassWall(glassWall.Position, glassWall.SolidInDirection is LDtkTypes.Direction dir ? dir.ToDirection() : null, glassWall.Width(), glassWall.Height(), glassWall.BreakVelocity));
+            }
+
+            {
+                //Camera Triggers
+                foreach (LDtkTypes.CamBlock camBlock in ldtkLevel.GetEntities<LDtkTypes.CamBlock>())
+                    entities.Add(new CameraBlock(camBlock.Position, camBlock.Width(), camBlock.Height()));
+
+                foreach (LDtkTypes.CamLock camLock in ldtkLevel.GetEntities<LDtkTypes.CamLock>())
+                    entities.Add(new CameraLock(camLock.Position, camLock.Width(), camLock.Height()));
+
+                foreach (LDtkTypes.CamOffset camOffset in ldtkLevel.GetEntities<LDtkTypes.CamOffset>())
+                    entities.Add(new CameraOffset(camOffset.Position, camOffset.Width(), camOffset.Height(), camOffset.Offset));
+
+                foreach (LDtkTypes.CamZoom camZoom in ldtkLevel.GetEntities<LDtkTypes.CamZoom>())
+                    entities.Add(new CameraZoom(camZoom.Position, camZoom.Width(), camZoom.Height(), camZoom.TargetCamWidth, camZoom.ZoomTime));
+            }
+
+            {
+                //Killers
+                foreach (LDtkTypes.Spike spike in ldtkLevel.GetEntities<LDtkTypes.Spike>())
+                    entities.Add(new SpikeRow(spike.Position, spike.Width(), spike.Height(), spike.Direction.ToDirection()));
+
+                foreach (LDtkTypes.Fire fire in ldtkLevel.GetEntities<LDtkTypes.Fire>())
+                    entities.Add(new Fire(fire.Position, fire.Size, fire.Direction.ToDirection()));
+
+                foreach (LDtkTypes.Sawblade sawblade in ldtkLevel.GetEntities<LDtkTypes.Sawblade>())
+                    entities.Add(new Sawblade(sawblade.Position, sawblade.Size.X / 2, AlignToCenter(sawblade.Positions), sawblade.TimesBetweenPositions, sawblade.GoingForwards));
+
+                foreach (LDtkTypes.DeathTrigger deathTrigger in ldtkLevel.GetEntities<LDtkTypes.DeathTrigger>())
+                    entities.Add(new DeathTrigger(deathTrigger.Position, deathTrigger.Size));
+
+                {
+                    //Automatic downwards death trigger
+                    PriorityQueue<int, int> downNeighbourBegin = new();
+                    PriorityQueue<int, int> downNeighbourEnd = new();
+                    foreach (NeighbourLevel neighbourLevelId in ldtkLevel._Neighbours)
+                    {
+                        LDtkLevel neighbourLevel = Platformer.World.LoadLevel(neighbourLevelId.LevelIid);
+                        downNeighbourBegin.Enqueue(neighbourLevel.WorldX, neighbourLevel.WorldX);
+                        downNeighbourEnd.Enqueue(neighbourLevel.WorldX + neighbourLevel.Size.X, neighbourLevel.WorldX + neighbourLevel.Size.X);
+                    }
+
+                    if (downNeighbourBegin.Count == 0)
+                        entities.Add(new DeathTrigger(ldtkLevel.Position.ToVector2() + new Vector2(0, ldtkLevel.Size.Y + 10), new Vector2(ldtkLevel.Size.X, CurrentGrid.GridCollider.TileHeight)));
+                    else
+                    {
+                        while (downNeighbourBegin.Count > 0)
+                        {
+                            int begin = downNeighbourBegin.Dequeue();
+                            int end = downNeighbourEnd.Dequeue();
+                            entities.Add(new DeathTrigger(new Vector2(begin, ldtkLevel.Position.Y + ldtkLevel.Size.Y + 10), new Vector2(end - begin, CurrentGrid.GridCollider.TileHeight)));
+                        }
+                    }
+                }
+            }
+
+
+            {
+                //Swinging
+                foreach (LDtkTypes.GrapplingPoint grappling in ldtkLevel.GetEntities<LDtkTypes.GrapplingPoint>())
+                    entities.Add(new SwingingPoint(grappling.Position, grappling.MaxSwingDistance, AlignToCenter(grappling.Positions), grappling.TimeBetweenPositions, grappling.GoingForwards));
+
+                foreach (LDtkTypes.RailedPulledBlock railPulled in ldtkLevel.GetEntities<LDtkTypes.RailedPulledBlock>())
+                    entities.Add(new RailedPullBlock(railPulled.RailPositions, railPulled.MaxSwingDistance, railPulled.Position, railPulled.Width(), railPulled.Height()));
+
+                foreach (LDtkTypes.SwingTriggered swingTriggered in ldtkLevel.GetEntities<LDtkTypes.SwingTriggered>())
+                {
+                    SwingTriggered.SpeedTypes speed = swingTriggered.Speed switch
+                    {
+                        LDtkTypes.Speed.Slow => SwingTriggered.SpeedTypes.Slow,
+                        LDtkTypes.Speed.Normal => SwingTriggered.SpeedTypes.Normal,
+                        LDtkTypes.Speed.Fast => SwingTriggered.SpeedTypes.Fast,
+                        LDtkTypes.Speed.VeryFast => SwingTriggered.SpeedTypes.VeryFast,
+                        _ => SwingTriggered.SpeedTypes.Normal
+                    };
+
+                    entities.Add(new SwingTriggered(swingTriggered.Positions, swingTriggered.MaxSwingDistance, swingTriggered.Position, swingTriggered.Width(), swingTriggered.Height(), speed));
+                }
+
+
+            }
+
+            {
+                //Jetpack stuff
+
+                foreach (LDtkTypes.JetpackBooster jetpackBooster in ldtkLevel.GetEntities<LDtkTypes.JetpackBooster>())
+                    entities.Add(new JetpackBooster(jetpackBooster.Position, jetpackBooster.Size, jetpackBooster.Direction.ToDirection()));
+
+                foreach (LDtkTypes.Refill refill in ldtkLevel.GetEntities<LDtkTypes.Refill>())
+                    entities.Add(new FuelRefill(refill.Position, refill.RespawnTime));
+            }
+
+            {
+                foreach (LDtkTypes.StreetLight streetLight in ldtkLevel.GetEntities<LDtkTypes.StreetLight>())
+                {
+                    if (streetLight.TriggerTopLeft is Vector2 v)
+                        entities.Add(new StreetLight(streetLight.Position, new Rectangle(streetLight.TriggerTopLeft.Value.ToPoint(), streetLight.TriggerBottomRight.Value.ToPoint() - streetLight.TriggerTopLeft.Value.ToPoint())));
+                    else
+                        entities.Add(new StreetLight(streetLight.Position));
+                }
+
+                foreach (LDtkTypes.HangingWire p in ldtkLevel.GetEntities<LDtkTypes.HangingWire>())
+                {
+                    p.ControlPoints.Prepend(p.Position);
+                    entities.Add(new HangingWire(p.ControlPoints));
+                }
+
+                foreach (LDtkTypes.ParticleEmitter particleEmitter in ldtkLevel.GetEntities<LDtkTypes.ParticleEmitter>())
+                {
+                    if (LevelManager.NonRespawnEntityIIds.Contains(particleEmitter.Iid))
+                        continue;
+
+                    ParticleType pT = particleEmitter.Type switch
+                    {
+                        LDtkTypes.ParticleTypes.Waterfall => Particles.WaterFall,
+                        _ => Particles.Debug
+                    };
+
+                    entities.Add(new ParticleSoundEmitter(particleEmitter.Position, pT, particleEmitter.Amount, particleEmitter.Direction, pT.Color, particleEmitter.Iid));
+                }
+
+                foreach (LDtkTypes.Collectable p in ldtkLevel.GetEntities<LDtkTypes.Collectable>())
+                    if ((!NonRespawnEntityIIds.Contains(p.Iid))
+                        && (!Engine.CurrentMap.Data.EntitiesByType.ContainsKey(typeof(RAM)) ||
+                            Engine.CurrentMap.Data.GetEntities<RAM>().TrueForAll((collected) => ((RAM)collected).iid != p.Iid)))
+                        entities.Add(new RAM(p.Position, p.Iid));
+            }
+
+            {
+                if (Platformer.Player == null)
+                    foreach (LDtkTypes.InitPlayerSpawn initPlayerSpawn in ldtkLevel.GetEntities<LDtkTypes.InitPlayerSpawn>())
+                        Engine.CurrentMap.Instantiate(new Player(initPlayerSpawn.Position));
+
+                foreach (LDtkTypes.RespawnArea respawnArea in ldtkLevel.GetEntities<LDtkTypes.RespawnArea>())
+                    entities.Add(new RespawnTrigger(respawnArea.Position, respawnArea.Size, respawnArea.RespawnPoint));
+            }
+
+
+            {
+                foreach (LDtkTypes.Boss boss in ldtkLevel.GetEntities<LDtkTypes.Boss>())
+                    entities.Add(new Boss(boss.Position));
+            }
+
+            {
+
+            }
         }
 
-        public static LDtkLevel GetLdtkLevel(string id)
+        public static void ReloadCurrentLevel()
         {
-            LDtkLevel[] rawLevels = Platformer.World.Levels;
 
-            foreach (LDtkLevel lDtkLevel in rawLevels)
-                if (lDtkLevel.Identifier == id)
-                    return Platformer.World.LoadLevel(lDtkLevel.Iid);
-
-            foreach (LDtkLevel lDtkLevel in rawLevels)
-                if (lDtkLevel.Identifier == $"Lvl{id}")
-                    return Platformer.World.LoadLevel(lDtkLevel.Iid);
-
-            throw new Exception("Couldn't find level using id: " + id + "in world " + Platformer.World.Identifier);
         }
 
-        public static void LoadWorldGrid(LDtkWorld world, int worldDepth)
+
+
+        private static int Width(this ILDtkEntity ldtkEntity)
+            => (int)ldtkEntity.Size.X;
+        private static int Height(this ILDtkEntity ldtkEntity)
+            => (int)ldtkEntity.Size.Y;
+        private static Vector2[] AlignToCenter(Vector2[]? positions)
         {
-            bool[,] grid = GetWorldGrid(world, worldDepth, out Vector2 gridPos);
-            Sprite[,] sp = GetWorldTileSprites(world, worldDepth, gridPos, grid);
-            int gridSize = world.Levels.First().GetIntGrid("IntGrid").TileSize;
-            CurrentGrid = new Grid(gridPos, new GridCollider(Vector2.Zero, gridSize, gridSize, grid), sp);
-            Engine.CurrentMap.Instantiate(CurrentGrid);
+            if (positions == null) return null;
+
+            for (int i = 0; i < positions.Length; i++)
+                positions[i] -= new Vector2(CurrentGrid.GridCollider.TileWidth, CurrentGrid.GridCollider.TileHeight);
+            return positions;
         }
-
-        public static void ReloadLastLevelFetched()
+        private static Direction ToDirection(this LDtkTypes.Direction ldtkDirection)
         {
-            CurrentLevel.Unload();
-            CurrentLevel = GetLevel(LastLDtkLevel);
-            CurrentLevel.Load();
-        }
-
-        private static int Width(this ILDtkEntity entity)
-            => (int)entity.Size.X;
-
-        private static int Height(this ILDtkEntity entity)
-            => (int)entity.Size.Y;
-
-        public static T[] AddAtBeggining<T>(this T[] array, T element)
-        {
-            T[] result = new T[array.Length + 1];
-            result[0] = element;
-
-            for (int i = 0; i < array.Length; i++)
-                result[i + 1] = array[i];
-
-            return result;
-        }
-
-        public static Vector2[] ToVector2(this Point[] points)
-        {
-            Vector2[] result = new Vector2[points.Length];
-            for (int i = 0; i < points.Length; i++)
-                result[i] = points[i].ToVector2();
-            return result;
-        }
-
-        public static Direction ToDirection(this LDtkTypes.Direction dir)
-        {
-            switch (dir)
+            switch (ldtkDirection)
             {
                 case LDtkTypes.Direction.Up:
                     return Direction.Up;
@@ -995,34 +286,6 @@ namespace Unnamed
                 default:
                     return Direction.Null;
             }
-        }
-
-        public static int Length(this LDtkTypes.Spike spike)
-        {
-            switch (spike.GetDirection())
-            {
-                case Direction.Up:
-                case Direction.Down:
-                    return spike.Height();
-                default:
-                    return spike.Width();
-            }
-        }
-
-        public static Direction GetDirection(this ILDtkEntity entity)
-        {
-            if (entity.Width() < entity.Height())
-                return Direction.Down;
-            else
-                return Direction.Right;
-        }
-
-        public static Vector2[] Addition(this Vector2[] array, Vector2 addedVector)
-        {
-            Vector2[] result = new Vector2[array.Length];
-            for (int i = 0; i < array.Length; i++)
-                result[i] = array[i] + addedVector;
-            return result;
         }
     }
 }

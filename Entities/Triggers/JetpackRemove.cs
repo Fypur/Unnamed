@@ -6,7 +6,7 @@ namespace Unnamed
 {
     public class JetpackRemove : PlayerTrigger
     {
-        private Boss3 boss;
+        private Boss boss;
         private bool activated;
         private Vector2[] positions;
 
@@ -31,7 +31,7 @@ namespace Unnamed
         {
             //Platformer.player.CanMove = false;
 
-            boss = new Boss3(new Vector2(6415, -2300));
+            boss = new Boss(new Vector2(6415, -2300));
             boss.Active = false;
             boss.Sprite.SpriteEffect = Microsoft.Xna.Framework.Graphics.SpriteEffects.FlipHorizontally;
 

@@ -10,7 +10,7 @@ namespace Unnamed
         private readonly float acceleration = 10;
         private readonly float friction = 0.1f;
 
-        public enum Types { Slow, Normal, Fast, VeryFast }
+        public enum SpeedTypes { Slow, Normal, Fast, VeryFast }
 
         public Vector2[] Positions;
         public bool Attached = true;
@@ -23,7 +23,7 @@ namespace Unnamed
         private bool isMoving;
         private bool looped;
 
-        public SwingTriggered(Vector2[] positions, float maxSwingDistance, Vector2 initPos, int width, int height, Types type) : base(DetermineInitPos(initPos, positions, out int initIndex), maxSwingDistance)
+        public SwingTriggered(Vector2[] positions, float maxSwingDistance, Vector2 initPos, int width, int height, SpeedTypes type) : base(DetermineInitPos(initPos, positions, out int initIndex), maxSwingDistance)
         {
             Sprite.Texture = DataManager.Objects["swingTriggered"];
 
@@ -39,19 +39,19 @@ namespace Unnamed
 
             switch (type)
             {
-                case Types.Slow:
+                case SpeedTypes.Slow:
                     maxSpeed = 30;
                     acceleration = 5;
                     break;
-                case Types.Normal:
+                case SpeedTypes.Normal:
                     maxSpeed = 100;
                     acceleration = 20;
                     break;
-                case Types.Fast:
+                case SpeedTypes.Fast:
                     maxSpeed = 150;
                     acceleration = 20;
                     break;
-                case Types.VeryFast:
+                case SpeedTypes.VeryFast:
                     maxSpeed = 200;
                     acceleration = 50;
                     break;

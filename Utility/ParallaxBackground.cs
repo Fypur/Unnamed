@@ -51,11 +51,10 @@ namespace Unnamed
 
             for (int i = 0; i < Tiles.Length; i++)
             {
-                //Tiles[i].Sprite.Scale = new Vector2((float)Platformer.GameCam.Width / Tiles[i].Width); //->Platformer.GameCamera.Width
                 Tiles[i].Render();
                 Tiles[i].Pos.X -= Width;
                 Tiles[i].Render();
-                Tiles[i].Pos.X += Width; //Render twice for loop
+                Tiles[i].Pos.X += Width; //Render twice for x-loop around the screen
             }
         }
     }

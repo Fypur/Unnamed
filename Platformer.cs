@@ -505,7 +505,7 @@ namespace Unnamed
             Platformer.Player = null;
 
             LevelManager.NonRespawnEntityIIds.Clear();
-            Boss3.Dead = false;
+            Boss.Dead = false;
             ClosingGate.ClosedGates.Clear();
 
             Platformer.CanPause = true;

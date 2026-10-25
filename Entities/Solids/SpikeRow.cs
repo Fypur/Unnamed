@@ -1,40 +1,47 @@
 ﻿using Fiourp;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Unnamed
 {
     public class SpikeRow : Entity
     {
+        public const int DefaultSize = 8;
+
         public int Width;
         public int Height;
 
-        public const int defaultSize = 8;
         private Direction pointingTowards;
         private Vector2 move;
         private int spikeNb;
         private float rotation;
 
-        public SpikeRow(Vector2 position, Direction direction, int length, Direction pointingTowards)
-            : base(GetBaseParameter(direction, length, position, out int width, out int height))
+        public static Texture2D Texture = DataManager.GetTexture("Objects/Decals").CropTo(new Vector2(32, 56), new Vector2(8));
+
+        public SpikeRow(Vector2 position, int width, int height, Direction pointingTowards)
+            : base(position)
         {
             Width = width;
             Height = height;
-            spikeNb = length / Spike.DefaultSize;
+
+            int length = width > height ? width : height;
+
+            spikeNb = length / DefaultSize;
             this.pointingTowards = pointingTowards;
 
             switch (direction)
             {
                 case Direction.Up:
-                    move = new Vector2(0, -Spike.DefaultSize);
+                    move = new Vector2(0, -DefaultSize);
                     break;
                 case Direction.Down:
-                    move = new Vector2(0, Spike.DefaultSize);
+                    move = new Vector2(0, DefaultSize);
                     break;
                 case Direction.Left:
-                    move = new Vector2(-Spike.DefaultSize, 0);
+                    move = new Vector2(-DefaultSize, 0);
                     break;
                 case Direction.Right:
-                    move = new Vector2(Spike.DefaultSize, 0);
+                    move = new Vector2(DefaultSize, 0);
                     break;
             }
 
@@ -63,20 +70,7 @@ namespace Unnamed
             h.DeathConditions = Conditions;
             AddComponent(h);
 
-            rotation = MathHelper.ToRadians(Spike.GetRotation(pointingTowards));
-        }
-
-        public static Vector2 GetBaseParameter(Direction direction, int length, Vector2 position, out int width, out int height)
-        {
-            width = defaultSize;
-            height = defaultSize;
-
-            if (direction == Direction.Up || direction == Direction.Down)
-                height = length;
-            else
-                width = length;
-
-            return position;
+            rotation = MathHelper.ToRadians(DirectionToRotation(pointingTowards));
         }
 
         public override void Render()
@@ -85,7 +79,7 @@ namespace Unnamed
 
             for (int i = 0; i < spikeNb; i++)
             {
-                Drawing.Draw(Spike.Texture, Pos + move * i + new Vector2(Spike.Texture.Width, Spike.Texture.Height) / 2, null, Color.White, rotation, new Vector2(Spike.Texture.Width, Spike.Texture.Height) / 2, Vector2.One);
+                Drawing.Draw(Texture, Pos + move * i + new Vector2(Texture.Width, Texture.Height) / 2, null, Color.White, rotation, new Vector2(Texture.Width, Texture.Height) / 2, Vector2.One);
             }
         }
 
@@ -99,6 +93,21 @@ namespace Unnamed
                 return player.Velocity.X >= 0;
             else
                 return player.Velocity.X <= 0;
+        }
+
+        public static float DirectionToRotation(Direction direction)
+        {
+            switch (direction)
+            {
+                case Direction.Up:
+                    return 0;
+                case Direction.Down:
+                    return 180;
+                case Direction.Left:
+                    return 270;
+                default:
+                    return 90;
+            }
         }
     }
 }

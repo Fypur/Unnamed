@@ -7,8 +7,7 @@ namespace Unnamed
     {
         public float Radius;
         private Sprite sprite;
-        public Sawblade(Vector2 position, float radius)
-            : base(position)
+        public Sawblade(Vector2 position, float radius) : base(position)
         {
             Radius = radius;
             AddComponent(sprite = new Sprite(DataManager.Objects["sawblade/sawblade"]));
@@ -18,11 +17,10 @@ namespace Unnamed
         public Sawblade(Vector2 position, float radius, Vector2[] positions, float[] timesBetweenPositions, bool goingForwards)
             : this(position, radius)
         {
-            Radius = radius;
-            AddComponent(new CycleMover(position, (int)(radius * 2), (int)(radius * 2), goingForwards, positions, timesBetweenPositions, Ease.CubeInAndOut, out Vector2 initPos));
+            if (positions.Length <= 0)
+                return;
 
-            sprite.Offset = new Vector2(radius);
-            sprite.Origin = new Vector2(radius);
+            AddComponent(new CycleMover(position, (int)(radius * 2), (int)(radius * 2), goingForwards, positions, timesBetweenPositions, Ease.CubeInAndOut, out Vector2 initPos));
         }
 
         public override void Update()

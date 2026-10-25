@@ -8,12 +8,6 @@ namespace Unnamed
         public int TargetCamWidth;
         public float ZoomTime;
 
-        public CameraZoom(Vector2 position, Vector2 size, int targetCamWidth, float zoomTime) : base(position, size, null)
-        {
-            TargetCamWidth = targetCamWidth;
-            ZoomTime = zoomTime;
-        }
-
         public CameraZoom(Vector2 position, int width, int height, int targetCamWidth, float zoomTime) : base(position, width, height, null)
         {
             TargetCamWidth = targetCamWidth;

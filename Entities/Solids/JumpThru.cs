@@ -9,7 +9,7 @@ namespace Unnamed
     {
         private static Dictionary<string, Dictionary<string, Texture2D>> CroppedTextures = new();
         private static Dictionary<string, List<Texture2D>> CroppedMiddleTextures = new();
-        public JumpThru(Vector2 position, int width, int height, string textureId) : base(position, new AABBCollider(Vector2.Zero, width, height), new Sprite())
+        public JumpThru(Vector2 position, int width, int height, string textureId = "industrial2") : base(position, new AABBCollider(Vector2.Zero, width, height), new Sprite())
         {
             Texture2D texture = DataManager.Objects["jumpthrus/" + textureId];
             Vector2 size = new Vector2(8, 8);

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Unnamed
 {
-    public class Boss3 : Actor
+    public class Boss : Actor
     {
         public List<Vector2> EscapePoints = new();
 
@@ -60,7 +60,7 @@ namespace Unnamed
             }
         }
 
-        public Boss3(Vector2 position) : base(position, new BoxCollider(Vector2.Zero, 24, 16, 0, new Vector2(12, 8)), new Sprite(Color.White))
+        public Boss(Vector2 position) : base(position, new BoxCollider(Vector2.Zero, 24, 16, 0, new Vector2(12, 8)), new Sprite(Color.White))
         {
             player = Platformer.Player;
 

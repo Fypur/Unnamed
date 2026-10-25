@@ -57,7 +57,6 @@ namespace Unnamed
 
         public static readonly ParticleType WaterFall = new ParticleType()
         {
-            //Color = new Color(Color.LightSkyBlue * (100f / 255), 255),
             Color = new Color(Color.LightSkyBlue, 100),
             Size = 1,
             SizeRange = 0,
@@ -130,7 +129,6 @@ namespace Unnamed
             FadeMode = ParticleType.FadeModes.Linear,
             Size = 1,
             SizeRange = 0,
-            //SizeChange = ParticleType.FadeModes.EndLinear,
             Acceleration = Vector2.UnitY * 300,
             SpeedMin = 20,
             SpeedMax = 80,
