@@ -15,7 +15,7 @@ namespace Unnamed
 
         private float gravityScale = 0;
         public bool Respawning;
-        private Wipe wipe;
+        //private Wipe wipe;
         public bool HasFallen;
         public bool HasFallenOnGround;
         private bool previousOnGround;
@@ -29,7 +29,7 @@ namespace Unnamed
             trig = new SpecialTrigger(position - Vector2.UnitY, width, 1, null);
             trig.OnTriggerEnterAction = (entity) => { Fall(); trig.Active = false; };
 
-            Sprite.NineSliceSettings = nineSlice;
+            //Sprite.NineSliceSettings = nineSlice;
             Dust.Acceleration = -Vector2.UnitY * 100;
             initPos = Pos;
             Respawning = respawning;
@@ -58,7 +58,7 @@ namespace Unnamed
                 {
                     AddComponent(new Timer(respawnTime, null, () =>
                     {
-                        wipe = new Wipe(new Rectangle((initPos - Vector2.One).ToPoint(), (AABBCollider.Size + Vector2.One * 2).ToPoint()), 1, Color.White, () => !CollideAt(Platformer.Player, initPos), () =>
+                        /*wipe = new Wipe(new Rectangle((initPos - Vector2.One).ToPoint(), (AABBCollider.Size + Vector2.One * 2).ToPoint()), 1, Color.White, () => !CollideAt(Platformer.Player, initPos), () =>
                         {
                             Pos = initPos;
                             Velocity = Vector2.Zero;
@@ -68,7 +68,7 @@ namespace Unnamed
                             HasFallen = false;
                             trig.Active = true;
                         });
-                        Engine.CurrentMap.Instantiate(wipe);
+                        Engine.CurrentMap.Instantiate(wipe);*/
                     }));
                 }
             }));
@@ -114,8 +114,8 @@ namespace Unnamed
             base.OnDestroy();
 
             Engine.CurrentMap.Destroy(trig);
-            if (wipe != null)
-                Engine.CurrentMap.Destroy(wipe);
+            /*if (wipe != null)
+                Engine.CurrentMap.Destroy(wipe);*/
         }
     }
 }

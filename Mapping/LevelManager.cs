@@ -213,8 +213,8 @@ namespace Unnamed
 
                 foreach (LDtkTypes.ParticleEmitter particleEmitter in ldtkLevel.GetEntities<LDtkTypes.ParticleEmitter>())
                 {
-                    if (LevelManager.NonRespawnEntityIIds.Contains(particleEmitter.Iid))
-                        continue;
+                    /*if (LevelManager.NonRespawnEntityIIds.Contains(particleEmitter.Iid))
+                        continue;*/
 
                     ParticleType pT = particleEmitter.Type switch
                     {
@@ -225,11 +225,11 @@ namespace Unnamed
                     entities.Add(new ParticleSoundEmitter(particleEmitter.Position, pT, particleEmitter.Amount, particleEmitter.Direction, pT.Color, particleEmitter.Iid));
                 }
 
-                foreach (LDtkTypes.Collectable p in ldtkLevel.GetEntities<LDtkTypes.Collectable>())
+                /*foreach (LDtkTypes.Collectable p in ldtkLevel.GetEntities<LDtkTypes.Collectable>())
                     if ((!NonRespawnEntityIIds.Contains(p.Iid))
                         && (!Engine.CurrentMap.Data.EntitiesByType.ContainsKey(typeof(RAM)) ||
                             Engine.CurrentMap.Data.GetEntities<RAM>().TrueForAll((collected) => ((RAM)collected).iid != p.Iid)))
-                        entities.Add(new RAM(p.Position, p.Iid));
+                        entities.Add(new RAM(p.Position, p.Iid));*/
             }
 
             {
