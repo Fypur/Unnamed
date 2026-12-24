@@ -6,11 +6,22 @@
 
 ## Level loading still to bring back
 `LevelManager` only loads part of what the old `Levels.cs` did. The old code is in `uploaded-files/Utility/Levels.cs`.
-- [ ] Entities: `Platform`, `TextSpawn`, `ChapterTransition`. Their classes were deleted. `Key` and `Cage` have no placements and can probably be dropped.
+- [ ] `Key` and `Cage` have no placements and can probably be dropped from `World.ldtk`.
 - [ ] `RAM` is deleted, so the 6 `Collectable` placements in `World.ldtk`, the `Collectable` base class and `GameState.CollectedEntityIids` are unused. Remove them or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity.
 - [ ] Release has no way to start the game: `StartGame()` is only called in Debug, since the main menu is gone.
 - [ ] Saves are written to `Saves/` inside the game folder (`Utility/Saving.cs`). In a macOS `.app` that folder can be read-only, so saving would fail. Move saves to the user's data folder (`Environment.SpecialFolder.ApplicationData`).
+
+## UI update
+The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was removed from Fiourp. The old code is in `uploaded-files-bc9f2d45/UI`.
+- [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in `uploaded-files/Entities/Triggers/TextSpawn.cs`.
+- [ ] `ScreenWipe` draws in world space since it became a plain `Entity`, so the death and chapter wipes aren't visible.
+- [ ] `ChapterTransition` switches world directly: bring back the screen wipe and the "Chapter Finished!" menu.
+
+## Engine quirks
+- [ ] `CycleMover` finds the start point from the entity's center but then moves its top-left corner along the path. Entities placed off their path (the `Lvl41` platform) start slightly further along it than where they are placed.
+
+- [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
 
 ## Replace SpecialTrigger in LDtk
 `SpecialTrigger` is no longer loaded, and the boss levels crash until TypeId 0 has a replacement. Create a dedicated LDtk entity for each type still wanted, then delete the `SpecialTrigger` entity and its 54 placements from `World.ldtk`.

@@ -258,6 +258,9 @@ namespace Unnamed
             foreach (LDtkTypes.RespawnArea respawnArea in ldtkLevel.GetEntities<LDtkTypes.RespawnArea>())
                 entities.Add(new RespawnTrigger(respawnArea.Position, respawnArea.Size, respawnArea.RespawnPoint));
 
+            foreach (LDtkTypes.ChapterTransition chapterTransition in ldtkLevel.GetEntities<LDtkTypes.ChapterTransition>())
+                entities.Add(new ChapterTransition(chapterTransition.Position, chapterTransition.Size, chapterTransition.ToLevel));
+
             foreach (LDtkTypes.Boss boss in ldtkLevel.GetEntities<LDtkTypes.Boss>())
                 if (boss.Id == 0)
                     entities.Add(new Boss(boss.Position));

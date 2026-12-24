@@ -89938,9 +89938,9 @@
 								"height": 72,
 								"defUid": 1441,
 								"px": [479,72],
-								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "20", "__tile": null, "defUid": 1443, "realEditorValues": [{
+								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "Lvl20", "__tile": null, "defUid": 1443, "realEditorValues": [{
 									"id": "V_String",
-									"params": ["20"]
+									"params": ["Lvl20"]
 								}] }],
 								"__worldX": 6503,
 								"__worldY": -2200
@@ -161391,9 +161391,9 @@
 								"height": 184,
 								"defUid": 1441,
 								"px": [431,0],
-								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "69", "__tile": null, "defUid": 1443, "realEditorValues": [{
+								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "Lvl69", "__tile": null, "defUid": 1443, "realEditorValues": [{
 									"id": "V_String",
-									"params": ["69"]
+									"params": ["Lvl69"]
 								}] }],
 								"__worldX": 8015,
 								"__worldY": 960
