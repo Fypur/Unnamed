@@ -5,8 +5,7 @@
 	  <LangVersion>latest</LangVersion>
     <PublishReadyToRun>false</PublishReadyToRun>
     <TieredCompilation>false</TieredCompilation>
-    <Platforms>x86;x64</Platforms>
-    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
     <Configurations>Debug;Release</Configurations>
   </PropertyGroup>
 	<Target Name="Codegen" BeforeTargets="BeforeBuild" DependsOnTargets="RestoreDotnetTools">

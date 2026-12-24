@@ -1,0 +1,242 @@
+# Builds the game for Windows, Linux and macOS and attaches the builds to a draft prerelease.
+#
+# Runs on every push to the "actions" branch (merge into it to release), or manually from the Actions tab.
+# The release is a draft: only people with write access to the repository can see it, until you publish it.
+#
+# Setup (see the README or the explanation in the commit): the Fiourp repository is checked out next to this one.
+# If Fiourp is private, add a FIOURP_TOKEN secret that can read it.
+
+name: Prerelease
+
+on:
+  push:
+    branches: [actions]
+  workflow_dispatch:
+
+permissions:
+  contents: write # Needed to create the release.
+
+concurrency:
+  group: prerelease
+  cancel-in-progress: false
+
+env:
+  GAME_NAME: Unnamed
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build all platforms
+    # Content is built on Windows: compiling the .fx shaders on Linux or macOS needs Wine.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      fiourp-sha: ${{ steps.fiourp.outputs.sha }}
+    steps:
+      - name: Check out Unnamed
+        uses: actions/checkout@v4
+        with:
+          path: Unnamed
+
+      - name: Check out Fiourp
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.FIOURP_REPOSITORY || format('{0}/Fiourp', github.repository_owner) }}
+          ref: ${{ vars.FIOURP_REF || 'main' }}
+          token: ${{ secrets.FIOURP_TOKEN || github.token }}
+          path: Fiourp
+
+      - name: Record the Fiourp commit
+        id: fiourp
+        shell: bash
+        run: echo "sha=$(git -C Fiourp rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish
+        shell: bash
+        run: |
+          for rid in win-x64 linux-x64 osx-x64 osx-arm64; do
+            dotnet publish Unnamed/Unnamed.csproj -c Release -r "$rid" --self-contained -o "publish/$rid"
+          done
+
+      - name: Keep only each platform's FMOD libraries
+        shell: bash
+        run: |
+          rm -f publish/win-x64/FMOD/64/*.dylib publish/win-x64/FMOD/64/*.so.13
+          rm -f publish/linux-x64/FMOD/64/*.dll publish/linux-x64/FMOD/64/*.dylib
+          for rid in osx-x64 osx-arm64; do
+            rm -f publish/$rid/FMOD/64/*.dll publish/$rid/FMOD/64/*.so.13
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish-win-x64
+          path: publish/win-x64
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish-linux-x64
+          path: publish/linux-x64
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish-osx-x64
+          path: publish/osx-x64
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish-osx-arm64
+          path: publish/osx-arm64
+          retention-days: 1
+
+  package-linux:
+    name: Package Linux
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: publish-linux-x64
+          path: ${{ env.GAME_NAME }}
+
+      # Artifacts (like Windows zips) lose the executable flag. A .tar.gz keeps it.
+      - name: Create the archive
+        run: |
+          chmod +x "$GAME_NAME/$GAME_NAME"
+          tar -czf "$GAME_NAME-Linux-x64.tar.gz" "$GAME_NAME"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux
+          path: ${{ env.GAME_NAME }}-Linux-x64.tar.gz
+          retention-days: 1
+
+  package-macos:
+    name: Package macOS (${{ matrix.label }})
+    needs: build
+    runs-on: macos-latest # Apple Silicon. Intel builds run through Rosetta for the smoke test.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: osx-arm64
+            label: AppleSilicon
+          - rid: osx-x64
+            label: Intel
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: publish-${{ matrix.rid }}
+          path: publish
+
+      - name: Create the app bundle
+        run: |
+          app="$GAME_NAME.app"
+          mkdir -p "$app/Contents/MacOS"
+          cp -R publish/. "$app/Contents/MacOS/"
+          chmod +x "$app/Contents/MacOS/$GAME_NAME"
+          cat > "$app/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>$GAME_NAME</string>
+            <key>CFBundleDisplayName</key><string>$GAME_NAME</string>
+            <key>CFBundleExecutable</key><string>$GAME_NAME</string>
+            <key>CFBundleIdentifier</key><string>${{ vars.MACOS_BUNDLE_ID || 'com.example.unnamed' }}</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleVersion</key><string>${{ github.run_number }}</string>
+            <key>CFBundleShortVersionString</key><string>0.${{ github.run_number }}</string>
+            <key>LSMinimumSystemVersion</key><string>12.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          EOF
+
+      # Apple Silicon refuses to run unsigned native code. The executable built on Windows is unsigned,
+      # so every Mach-O file without a valid signature gets an ad-hoc one. Files already signed
+      # (the .NET runtime, FMOD) are left untouched.
+      - name: Sign
+        run: |
+          find "$GAME_NAME.app/Contents/MacOS" -type f | while read -r f; do
+            if file "$f" | grep -q "Mach-O" && ! codesign --verify "$f" 2>/dev/null; then
+              echo "Signing $f"
+              codesign --force --sign - "$f"
+            fi
+          done
+
+      - name: Create the archive
+        # ditto keeps the executable flags and signatures, unlike most zip tools.
+        run: ditto -c -k --keepParent "$GAME_NAME.app" "$GAME_NAME-OSX-${{ matrix.label }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-macos-${{ matrix.label }}
+          path: ${{ env.GAME_NAME }}-OSX-${{ matrix.label }}.zip
+          retention-days: 1
+
+      # Launches the game for 15 seconds. A failure is shown in the run but doesn't block the release.
+      - name: Smoke test
+        continue-on-error: true
+        run: |
+          "$GAME_NAME.app/Contents/MacOS/$GAME_NAME" > game.log 2>&1 &
+          pid=$!
+          sleep 15
+          screencapture -x screenshot.png || true
+          if kill -0 "$pid" 2>/dev/null; then
+            kill "$pid"
+            echo "The game was still running after 15 seconds."
+          else
+            cat game.log
+            echo "::error::The game exited or crashed within 15 seconds on macOS (${{ matrix.label }})."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test-macos-${{ matrix.label }}
+          path: |
+            screenshot.png
+            game.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    name: Create the draft prerelease
+    needs: [build, package-linux, package-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: publish-win-x64
+          path: ${{ env.GAME_NAME }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Create the Windows archive
+        run: zip -q -r "dist/$GAME_NAME-Win64.zip" "$GAME_NAME"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIOURP_SHA: ${{ needs.build.outputs.fiourp-sha }}
+        run: |
+          ls -la dist
+          gh release create "build-$GITHUB_RUN_NUMBER" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Build $GITHUB_RUN_NUMBER" \
+            --notes "Unnamed: $GITHUB_SHA
+          Fiourp: $FIOURP_SHA
+
+          macOS: the app isn't notarized. On first launch, right-click it and choose Open (or System Settings > Privacy & Security > Open Anyway)."

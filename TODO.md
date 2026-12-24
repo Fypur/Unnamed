@@ -10,6 +10,7 @@
 - [ ] `RAM` is deleted, so the 6 `Collectable` placements in `World.ldtk`, the `Collectable` base class and `GameState.CollectedEntityIids` are unused. Remove them or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity.
 - [ ] Release has no way to start the game: `StartGame()` is only called in Debug, since the main menu is gone.
+- [ ] Saves are written to `Saves/` inside the game folder (`Utility/Saving.cs`). In a macOS `.app` that folder can be read-only, so saving would fail. Move saves to the user's data folder (`Environment.SpecialFolder.ApplicationData`).
 
 ## Replace SpecialTrigger in LDtk
 `SpecialTrigger` is no longer loaded, and the boss levels crash until TypeId 0 has a replacement. Create a dedicated LDtk entity for each type still wanted, then delete the `SpecialTrigger` entity and its 54 placements from `World.ldtk`.
