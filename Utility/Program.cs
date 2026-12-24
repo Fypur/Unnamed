@@ -7,6 +7,11 @@ namespace Unnamed
         [STAThread]
         static void Main(string[] args)
         {
+            // Content/, Saves/ and the FMOD banks are loaded with paths relative to the working directory.
+            // Launching from Finder, a shortcut or an IDE can start the game from any folder, so pin it to
+            // the folder containing the game.
+            Environment.CurrentDirectory = AppContext.BaseDirectory;
+
             using (var game = new Platformer())
             {
 #if DEBUG
@@ -15,11 +20,7 @@ namespace Unnamed
                     Platformer.LevelArgument = args[0];
                     Console.WriteLine(args[0]);
                 }
-
-                /*if(!(Environment.CurrentDirectory.EndsWith("Debug/net8.0") || Environment.CurrentDirectory.EndsWith("Debug\\net8.0")))
-                    Environment.CurrentDirectory = Environment.CurrentDirectory + "/bin/x64/Debug/net8.0";*/
 #endif
-                //Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory;
 
                 game.Run();
             }
