@@ -23,7 +23,6 @@ namespace Unnamed
         {
             RailPositions = positions;
             currentPosIndex = initialIndexPosition;
-            SwingingPoint.SwingingPoints.Add(this);
             MaxSwingDistance = maxSwingDistance;
             gravityScale = 1;
 
@@ -34,7 +33,6 @@ namespace Unnamed
         {
             RailPositions = positions;
             currentPosIndex = initialIndex;
-            SwingingPoint.SwingingPoints.Add(this);
             MaxSwingDistance = maxSwingDistance;
             gravityScale = 1;
 
@@ -105,8 +103,6 @@ namespace Unnamed
             {
                 Move(velocity);
             }
-
-            Debug.LogUpdate(Velocity);
 
             /*Velocity -= Velocity * 0.1f;
 
@@ -183,6 +179,12 @@ namespace Unnamed
                 length += v1.Length();
             return length;
         }*/
+
+        public override void Awake()
+        {
+            base.Awake();
+            SwingingPoint.SwingingPoints.Add(this);
+        }
 
         public override void OnDestroy()
         {

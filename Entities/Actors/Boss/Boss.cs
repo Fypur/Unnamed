@@ -76,7 +76,7 @@ namespace Unnamed
             AddComponent(cannonPart2);
             AddComponent(cannon);
 
-            Sprite.Add(Sprite.AllAnimData["Boss"]);
+            Sprite.Add(AnimData.All["Boss"]);
             Sprite.Origin = new Vector2(rotColl.Width, rotColl.Height) / 2;
             Sprite.Offset = Sprite.Origin;
 
@@ -183,7 +183,7 @@ namespace Unnamed
         {
             invulnerable = true;
             Vector2 init = Pos;
-            Vector2 jumpPos = MiddlePos.X - LevelManager.CurrentLevel.Pos.X < LevelManager.CurrentLevel.Size.X / 2 ? jumpPos0 : jumpPos1;
+            Vector2 jumpPos = MiddlePos.X - GameState.CurrentLevel.Pos.X < GameState.CurrentLevel.Size.X / 2 ? jumpPos0 : jumpPos1;
 
             if (Pos == jumpPos0)
                 jumpPos = jumpPos1;
@@ -330,7 +330,7 @@ namespace Unnamed
             {
 
                 var m = Engine.CurrentMap.Instantiate(new MachineGunBullet(cannonPos, initAngle + i * increment));
-                LevelManager.CurrentLevel.EntityData.Add(m);
+                GameState.CurrentLevel.DestroyOnUnload(m);
 
                 Platformer.GameCam.Shake(0.3f, 0.7f);
                 yield return new Coroutine.WaitForSeconds(0.1f);
@@ -350,7 +350,7 @@ namespace Unnamed
             cannon.Color = Color.Green;
 
             Vector2 targDir = cannonPos + (player.MiddlePos - cannonPos).Normalized() * 1000;
-            RaycastData r = Raycast.FastRay(cannonPos, targDir, LevelManager.CurrentGrid.GridCollider);
+            RaycastData r = Raycast.FastRay(cannonPos, targDir, GameState.CurrentGrid.GridCollider);
 
             if (r.Hit)
                 targDir = r.EndPoint;
@@ -364,7 +364,7 @@ namespace Unnamed
             for (int i = 0; timer >= 0; i++)
             {
                 targDir = cannonPos + (player.MiddlePos - cannonPos).Normalized() * 1000;
-                r = Raycast.FastRay(cannonPos, targDir, LevelManager.CurrentGrid.GridCollider);
+                r = Raycast.FastRay(cannonPos, targDir, GameState.CurrentGrid.GridCollider);
                 if (r.Hit)
                     targDir = r.EndPoint;
 
@@ -778,7 +778,7 @@ namespace Unnamed
                     yield return null;
             }
 
-            Vector2 aimed = LevelManager.CurrentLevel.Pos + new Vector2(464, 112);
+            Vector2 aimed = GameState.CurrentLevel.Pos + new Vector2(464, 112);
             Vector2 targDir = MiddlePos + (aimed - MiddlePos).Normalized() * 1000;
 
             float timer = 1.5f;
@@ -885,7 +885,7 @@ namespace Unnamed
             yield return new Coroutine.WaitForSeconds(1);
 
             AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
-            e = BezierJump(Pos, LevelManager.CurrentLevel.Pos + new Vector2(LevelManager.CurrentLevel.Size.X, 0), 1.5f, 300, false);
+            e = BezierJump(Pos, GameState.CurrentLevel.Pos + new Vector2(GameState.CurrentLevel.Size.X, 0), 1.5f, 300, false);
 
             while (e.MoveNext())
                 yield return null;

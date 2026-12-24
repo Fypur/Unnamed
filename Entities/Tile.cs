@@ -20,7 +20,7 @@ namespace Unnamed
             base.Update();
 
             if (Sprite.Texture == Drawing.PointTexture)
-                Sprite.DesinationRectangle = new Rectangle(0, 0, Width, Height);
+                Sprite.DestinationRectangle = new Rectangle(0, 0, Width, Height);
         }
     }
 }

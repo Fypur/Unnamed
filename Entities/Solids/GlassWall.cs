@@ -61,7 +61,7 @@ namespace Unnamed
 
                 RemoveComponent(Sprite);
                 AddComponent(Sprite = new Sprite(Color.Gray));
-                Sprite.DesinationRectangle = new Rectangle(Pos.ToPoint() + spritePos, spriteSize);
+                Sprite.DestinationRectangle = new Rectangle(Pos.ToPoint() + spritePos, spriteSize);
                 Sprite.LayerDepth = 0;
             }
 

@@ -26,7 +26,7 @@ namespace Unnamed
             }
             */
 
-            Sprite.Add(Sprite.AllAnimData["JetpackBooster"]);
+            Sprite.Add(AnimData.All["JetpackBooster"]);
             Sprite.Play("right");
             Sprite.Color.A = 170;
             boostingDir = DirectionToVector2(direction);

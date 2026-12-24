@@ -13,7 +13,7 @@ namespace Unnamed
 
         public ProjectorLight(Vector2 position, Vector2 directionPoint, float range, Color color, ProjectorType type) : base(position, 10, 10, new Sprite(Color.White))
         {
-            Sprite.Add(Sprite.AllAnimData["ProjectorLight"]);
+            Sprite.Add(AnimData.All["ProjectorLight"]);
             Sprite.Play(type.ToString());
             lightRect = Sprite.CurrentAnimation.Slices[0].Rect;
         }
@@ -23,7 +23,7 @@ namespace Unnamed
             base.Awake();
 
             QuadLight.Direction -= Pos;
-            QuadLight.Direction -= new Vector2(LevelManager.CurrentGrid.GridCollider.TileWidth, LevelManager.CurrentGrid.GridCollider.TileHeight) / 2;
+            QuadLight.Direction -= new Vector2(GameState.CurrentGrid.GridCollider.TileWidth, GameState.CurrentGrid.GridCollider.TileHeight) / 2;
             QuadLight.Direction.Normalize();
         }
     }

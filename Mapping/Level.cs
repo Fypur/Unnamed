@@ -7,26 +7,26 @@ namespace Unnamed
 {
     public class Level
     {
+        public readonly Guid Iid;
         public Vector2 Pos;
         public Vector2 Size;
+        public Vector2? PlayerSpawn;
         public List<Entity> EntityData;
-        public Action EnterAction = null;
 
-        public Level(Vector2 position, Vector2 size, List<Entity> entityData, Action enterAction = null)
+        public Level(Guid iid, Vector2 position, Vector2 size, List<Entity> entityData, Vector2? playerSpawn = null)
         {
+            Iid = iid;
+            PlayerSpawn = playerSpawn;
             EntityData = entityData;
             Pos = position;
             Size = size;
 
             if (EntityData == null)
                 EntityData = new List<Entity>();
-
-            EnterAction = enterAction;
         }
 
         public void Load()
         {
-            EnterAction?.Invoke();
             foreach (Entity entity in EntityData)
                 Engine.CurrentMap.Instantiate(entity);
 

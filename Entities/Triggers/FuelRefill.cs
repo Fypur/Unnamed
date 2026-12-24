@@ -26,7 +26,7 @@ namespace Unnamed
 
         public FuelRefill(Vector2 position, float respawnTime) : base(position, new Vector2(size), new Sprite())
         {
-            Sprite.Add(Sprite.AllAnimData["Refill"]);
+            Sprite.Add(AnimData.All["Refill"]);
             Sprite.Play("rotate");
             Sprite.Offset.Y += 1;
 

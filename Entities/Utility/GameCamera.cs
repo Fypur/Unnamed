@@ -67,7 +67,7 @@ namespace Unnamed
             if (Platformer.Player != null && !Locked && !moving)
                 Follow(4, 4, StrictFollowBounds);
 
-            camera.Pos = InBoundsPos(Pos + BoundedOffset) + UnboundedOffset;
+            camera.Pos = InBoundsPos(Pos) + UnboundedOffset;
         }
 
         public void LightShake()
@@ -104,7 +104,6 @@ namespace Unnamed
             if (Vector2.DistanceSquared(ExactPos, inBoundsActorPos) < 1)
                 return inBoundsActorPos;
 
-            Debug.LogUpdate(inBoundsActorPos);
             return new Vector2(
                 MathHelper.Lerp(ExactPos.X, inBoundsActorPos.X, Engine.Deltatime * xSmooth),
                 MathHelper.Lerp(ExactPos.Y, inBoundsActorPos.Y,
@@ -122,7 +121,7 @@ namespace Unnamed
 
         public Vector2 InBoundsPos(Vector2 position, Rectangle bounds)
         {
-            if (Bounds == Rectangle.Empty || BoundsContainsWholeCameraAtPosition(position))
+            if (bounds == Rectangle.Empty || BoundsContainWholeCameraAtPosition(position, bounds))
                 return position;
 
             float InBoundsPosAlongAxis(float x, float width, float boundsX, float boundsWidth)
@@ -142,11 +141,11 @@ namespace Unnamed
                 return correctedX;
             }
 
-            return new Vector2(InBoundsPosAlongAxis(position.X, Width, Bounds.X, Bounds.Width), InBoundsPosAlongAxis(position.Y, Height, Bounds.Y, Bounds.Height)); ;
+            return new Vector2(InBoundsPosAlongAxis(position.X, Width, bounds.X, bounds.Width), InBoundsPosAlongAxis(position.Y, Height, bounds.Y, bounds.Height)); ;
         }
 
-        private bool BoundsContainsWholeCameraAtPosition(Vector2 position)
-            => Bounds.Contains(position - HalfSize) && Bounds.Contains(position + HalfSize);
+        private bool BoundsContainWholeCameraAtPosition(Vector2 position, Rectangle bounds)
+            => bounds.Contains(position - HalfSize) && bounds.Contains(position + HalfSize);
 
         public override Vector2 Move(Vector2 moveAmount)
         {
@@ -166,6 +165,7 @@ namespace Unnamed
             {
                 if (stop != null && stop.Invoke())
                 {
+                    moving = false;
                     RemoveComponent(t);
                     return;
                 }

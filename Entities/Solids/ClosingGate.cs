@@ -17,7 +17,7 @@ namespace Unnamed
             finalHeight = height;
             this.id = id;
 
-            Sprite.Add(Sprite.AllAnimData["ClosingGate"]);
+            Sprite.Add(AnimData.All["ClosingGate"]);
 
             if (ClosedGates.TryGetValue(id, out bool closed) && closed)
                 Close();

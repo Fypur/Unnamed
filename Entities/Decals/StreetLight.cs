@@ -16,17 +16,20 @@ namespace Unnamed
             Sprite = new Sprite(Color.White);
             AddComponent(Sprite);
 
-            Sprite.Add(Sprite.AllAnimData["StreetLight"]);
+            Sprite.Add(AnimData.All["StreetLight"]);
             Sprite.Play("light");
-
-            light = (CircleLight)AddComponent(new CircleLight(Sprite.CurrentAnimation.Slices[0].Rect.Location.ToVector2(), 60, new Color(Color.White, 50), new Color(Color.White, 0)));
 
             this.turnOffRect = turnOffRect;
         }
 
+        public static CircleLight CreateLight(Vector2 streetLightPosition)
+            => new CircleLight(streetLightPosition + AnimData.All["StreetLight"].Animations["light"].Slices[0].Rect.Location.ToVector2(), 60, new Color(Color.White, 50), new Color(Color.White, 0));
+
         public override void Awake()
         {
             base.Awake();
+
+            light = (CircleLight)AddComponent(CreateLight(Vector2.Zero));
 
             if (turnOffRect is Rectangle r)
             {
@@ -45,7 +48,7 @@ namespace Unnamed
                 };
 
                 Engine.CurrentMap.Instantiate(v);
-                LevelManager.CurrentLevel.DestroyOnUnload(v);
+                GameState.CurrentLevel.DestroyOnUnload(v);
             }
 
             sound = (Sound3D)AddComponent(new Sound3D("Ambience/StreetLight"));
@@ -55,7 +58,7 @@ namespace Unnamed
         {
             base.Update();
 
-            if (Sprite.CurrentAnimationFrame.Tag is string tag)
+            if (Sprite.CurrentFrameTag is string tag)
             {
                 if (tag.StartsWith("on"))
                 {

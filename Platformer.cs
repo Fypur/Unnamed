@@ -1,6 +1,5 @@
 ﻿using Fiourp;
 using FMOD.Studio;
-using LDtk;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -24,14 +23,6 @@ namespace Unnamed
         //public static PauseMenu PauseMenu;
         private static Input.State PreviousPauseOldState;
 
-        public static LDtkFile LDtkFile;
-
-        public static LDtkWorld World;
-        public static LDtkWorld JetpackWorld;
-        public static LDtkWorld SwingWorld;
-        public static LDtkWorld BossWorld;
-        public static LDtkWorld SwingAndJetpack;
-
         public static Player Player;
 
         public static GameCamera GameCam;
@@ -50,11 +41,13 @@ namespace Unnamed
 
 #if DEBUG
         private FileSystemWatcher watcher;
+        private volatile bool ldtkFileChanged;
         private bool waitRefresh;
 #endif
 
         public const int MaxWorlds = 3;
         public static string InitLevel = "0";
+        public static string LevelArgument;
         public static int InitWorld = 0;
         public static int WorldsUnlocked = 0;
         public static SaveData Save;
@@ -72,9 +65,7 @@ namespace Unnamed
         {
             Engine.Initialize(GraphicsManager, Content, 1280, 720, new RenderTarget2D(GraphicsDevice, 1280, 720, false, GraphicsDevice.PresentationParameters.BackBufferFormat, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents), "Utility/SpriteData.xml");
 
-            LDtkFile = LDtkFile.FromFile("Content/World.ldtk");
-
-            World = RefreshWorld();
+            LevelManager.LoadFile("Content/World.ldtk");
 
             base.Initialize();
 
@@ -89,18 +80,20 @@ namespace Unnamed
             BloomFilter.BloomPreset = BloomFilter.BloomPresets.SuperWide;
 
 #if DEBUG
-            InitLevel = "Lvl3";
-            InitWorld = 0;
+            InitLevel = LevelArgument ?? "Lvl3";
+            InitWorld = (int)LevelManager.FindWorld(InitLevel);
             WorldsUnlocked = 3;
             StartGame();
 
-            string currentDir = Environment.CurrentDirectory;
-            currentDir = currentDir.Replace('\\', '/');
-            watcher = new FileSystemWatcher(currentDir.Substring(0, currentDir.LastIndexOf("Unnamed/") + 8) + "Content");
-            watcher.NotifyFilter = NotifyFilters.LastWrite;
-            watcher.Filter = "*.ldtk";
-            watcher.Changed += new FileSystemEventHandler((ev, eve) => RefreshLDtk());
-            watcher.EnableRaisingEvents = true;
+            string sourceContentDir = FindSourceContentDirectory();
+            if (sourceContentDir != null)
+            {
+                watcher = new FileSystemWatcher(sourceContentDir);
+                watcher.NotifyFilter = NotifyFilters.LastWrite;
+                watcher.Filter = "*.ldtk";
+                watcher.Changed += new FileSystemEventHandler((ev, eve) => ldtkFileChanged = true); //Runs on another thread
+                watcher.EnableRaisingEvents = true;
+            }
 #endif
         }
 
@@ -148,6 +141,8 @@ namespace Unnamed
                 if (!freezePaused)
                     Engine.CurrentMap.LateUpdate();
 
+                GameState.ProcessPendingLoads();
+
                 Platformer.GameCam.LateUpdate();
             }
 
@@ -174,10 +169,13 @@ namespace Unnamed
             //player.ExactPos = fixedpos;
 
             if (Input.GetKeyDown(Keys.R))
-                LevelManager.ReloadLastLevelFetched();
+                GameState.ReloadLevel();
 
-            if (Input.GetKeyDown(Keys.D2))
+            if (Input.GetKeyDown(Keys.D2) || ldtkFileChanged)
+            {
+                ldtkFileChanged = false;
                 RefreshLDtk();
+            }
 
 
             if (Input.GetKey(Keys.P))
@@ -230,8 +228,8 @@ namespace Unnamed
                 {
                     if (Input.GetKeyDown(key))
                         foreach (LevelTransition transition in transitions)
-                            if (transition.Direction == dir && !transition.LDtkToLevel.Identifier.StartsWith("Filler"))
-                            { LevelTransition.InstaTransition(transition.LDtkToLevel); break; }
+                            if (transition.Direction == dir)
+                            { LevelTransition.InstaTransition(transition.ToLevelIid); break; }
                 }
 
                 CheckTransitionsKey(Keys.Up, Direction.Up);
@@ -319,7 +317,7 @@ namespace Unnamed
             Drawing.End();
 
             Drawing.BeginPrimitives(Engine.LightsRenderTarget, null, BlendState.Opaque, false, null);
-            Lighting.FlushLights(LevelManager.CurrentGrid.GridCollider);
+            Lighting.FlushLights(GameState.CurrentGrid.GridCollider);
             Drawing.EndPrimitives();
 
 
@@ -431,37 +429,12 @@ namespace Unnamed
             Engine.CurrentMap = map;
             Platformer.GameCam.Size = GameDefaultSize;
 
-            World = RefreshWorld();
-            int worldDepth = 0;
-
-            var level = LevelManager.GetLdtkLevel(InitLevel);
-            worldDepth = level.WorldDepth;
-            LevelManager.CurrentLevel = LevelManager.GetLevel(level);
-
-            LevelManager.LoadWorldGrid(World, worldDepth);
-            LevelManager.CurrentLevel.Load();
-            GameCam.SetBoundaries(LevelManager.CurrentLevel.Pos, LevelManager.CurrentLevel.Size);
-
-            Vector2 groundedRespawnPos = Player.RespawnPoint;
-            bool found = false;
-            for (int i = 0; i < 100; i++)
-                if (!Player.CollideAt(new List<Kinematic>(Engine.CurrentMap.NonActorKinematics), groundedRespawnPos + new Vector2(0, 1)))
-                    groundedRespawnPos += new Vector2(0, 1);
-                else
-                {
-                    found = true;
-                    break;
-                }
-
-            if (!found)
-                groundedRespawnPos = Player.RespawnPoint;
-
-            Player.ExactPos = groundedRespawnPos;
+            GameState.StartWorld((GameWorld)InitWorld, InitLevel);
 
             BackgroundTile = (ParallaxBackground)Engine.CurrentMap.Instantiate(new ParallaxBackground(new Sprite[] { new Sprite(DataManager.Textures["bg/bg2/Layer 1"]), new Sprite(DataManager.Textures["bg/bg2/Layer 2"]), new Sprite(DataManager.Textures["bg/bg2/Layer 3"]), new Sprite(DataManager.Textures["bg/bg2/Layer 4"]), new Sprite(DataManager.Textures["bg/bg2/Layer 5"]) }, new float[] { 0, 0.05f, 0.1f, 0.15f, 0.2f }));
 
 #if RELEASE
-            player.CanJetpack = World.Iid == LDtkTypes.Worlds.Boss.Iid || World.Iid == LDtkTypes.Worlds.SwingJetpack.Iid || Save.CanJetpack.Value;
+            Player.CanJetpack = LevelManager.CurrentWorld == GameWorld.Boss || LevelManager.CurrentWorld == GameWorld.SwingJetpack || Save.CanJetpack.Value;
 #endif
 
             /*PauseMenu = new PauseMenu();
@@ -471,11 +444,11 @@ namespace Unnamed
 
             WindAmbience = Audio.PlayEvent("Ambience/WindAmbience");
 
-            if (World == JetpackWorld)
+            if (LevelManager.CurrentWorld == GameWorld.Jetpack)
                 Music = Audio.PlayEvent("Soundtrack/Music");
-            else if (World == SwingWorld)
+            else if (LevelManager.CurrentWorld == GameWorld.Swing)
                 Music = Audio.PlayEvent("Soundtrack/MusicAtmo");
-            else if (World == BossWorld)
+            else if (LevelManager.CurrentWorld == GameWorld.Boss)
             {
                 if (int.TryParse(InitLevel.Substring(InitLevel.Length - 2), out int last) && (last == 69 || last == 70 || last == 73))
                 {
@@ -504,9 +477,7 @@ namespace Unnamed
             Platformer.GameCam.Pos = Vector2.Zero;*/
             Platformer.Player = null;
 
-            LevelManager.NonRespawnEntityIIds.Clear();
-            Boss.Dead = false;
-            ClosingGate.ClosedGates.Clear();
+            GameState.Reset();
 
             Platformer.CanPause = true;
 
@@ -521,8 +492,6 @@ namespace Unnamed
             WorldsUnlocked = save.WorldUnlocked.Value;
 
             Save = save;
-
-            RefreshWorld();
         }
 
         public static void LoadOptionsSave(SaveData save)
@@ -591,19 +560,20 @@ namespace Unnamed
             freezeState = Input.CurrentState;
         }
 
-        public static LDtkWorld RefreshWorld()
+#if DEBUG
+        private static string FindSourceContentDirectory()
         {
-            if (InitWorld == 0) return JetpackWorld = LDtkFile.LoadWorld(LDtkTypes.Worlds.Jetpack.Iid);
-            else if (InitWorld == 1) return SwingWorld = LDtkFile.LoadWorld(LDtkTypes.Worlds.Swing.Iid);
-            else if (InitWorld == 2) return BossWorld = LDtkFile.LoadWorld(LDtkTypes.Worlds.Boss.Iid);
-            else if (InitWorld == 3) return SwingAndJetpack = LDtkFile.LoadWorld(LDtkTypes.Worlds.SwingJetpack.Iid);
-            else throw new Exception("World Index does not refer to any World");
+            for (DirectoryInfo dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+                if (File.Exists(Path.Combine(dir.FullName, "Unnamed.csproj")))
+                    return Path.Combine(dir.FullName, "Content");
+
+            return null;
         }
 
-#if DEBUG
         private void RefreshLDtk()
         {
-            if (Engine.CurrentMap.Data.GetEntities<Player>() == null)
+            string sourceContentDir = FindSourceContentDirectory();
+            if (Platformer.Player == null || sourceContentDir == null)
                 return;
 
             if (waitRefresh)
@@ -616,26 +586,12 @@ namespace Unnamed
             {
                 waitRefresh = false;
 
-                string currentDir = Environment.CurrentDirectory;
-                currentDir = currentDir.Replace('\\', '/');
+                File.Copy(Path.Combine(sourceContentDir, "World.ldtk"), "Content/World.ldtk", true);
+                LevelManager.LoadFile("Content/World.ldtk");
 
-                File.Copy(currentDir.Substring(0, currentDir.LastIndexOf("Unnamed/") + 8) + "Content/World.ldtk", currentDir + "/Content/World.ldtk", true);
-
-                LDtkFile = LDtkFile.FromFile("Content/World.ldtk");
-                World = RefreshWorld();
-
-                LevelManager.CurrentLevel.Unload();
-                LDtkLevel lvl = World.LoadLevel(LevelManager.LastLDtkLevel.Iid);
-                LevelManager.GetLevel(lvl).Load();
-
-                Engine.CurrentMap.Data.GetEntity<Grid>().SelfDestroy();
-                LevelManager.LoadWorldGrid(World, lvl.WorldDepth);
-
-                if (Platformer.Player != null)
-                    Player.InstaDeath();
+                GameState.ReloadWorld(() => Platformer.Player?.InstaDeath());
                 t.SelfDestroy();
             }));
-
         }
 #endif
     }

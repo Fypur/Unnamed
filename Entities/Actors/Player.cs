@@ -134,9 +134,7 @@ namespace Unnamed
 
         public Player(Vector2 position) : base(position, new AABBCollider(Vector2.Zero, PlayerWidth, PlayerHeight), new Sprite(Color.White))
         {
-            Platformer.Player = this;
-
-            Sprite.Add(Sprite.AllAnimData["Player"]);
+            Sprite.Add(AnimData.All["Player"]);
 
             Sprite.Play("idle");
             //Sprite.Offset = new Vector2(-3, -3);
@@ -227,14 +225,21 @@ namespace Unnamed
             jetpackTime = maxJetpackTime;
             boostBar = (BoostBar)AddChild(new BoostBar(Pos + new Vector2(1, -5), AABBCollider.Width - 1, 1, 0.5f));
 
+            previousExactPos = ExactPos;
+        }
+
+        public override void Awake()
+        {
+            base.Awake();
+
+            Platformer.Player = this;
+
             swingAudio = (Sound3D)AddComponent(new Sound3D("SFX/Player/Swing"));
             swingAudio.Sound.stop(STOP_MODE.IMMEDIATE);
             jetpackAudio = (Sound3D)AddComponent(new Sound3D("SFX/Player/Jetpack"));
             jetpackAudio.Sound.stop(STOP_MODE.IMMEDIATE);
 
             AddComponent(new CircleLight(AABBCollider.HalfSize, 40, new Color(Color.White, 5), new Color(Color.White, 0)));
-
-            previousExactPos = ExactPos;
         }
 
         public override void Update()
@@ -614,7 +619,7 @@ namespace Unnamed
                         if (g is GrapplingTrigger trigger && !trigger.Active)
                             continue;
 
-                        if (!Raycast.FastRay(MiddleExactPos, g.MiddleExactPos, LevelManager.CurrentGrid.GridCollider).Hit)
+                        if (!Raycast.FastRay(MiddleExactPos, g.MiddleExactPos, GameState.CurrentGrid.GridCollider).Hit)
                         {
                             if (onRightDir)
                             {
@@ -765,7 +770,7 @@ namespace Unnamed
 
             SwingPositions[0] = grappledSolid.MiddleExactPos;
 
-            List<Vector2> cornersToCheck = new List<Vector2>(LevelManager.CurrentGrid.GridCollider.Corners);
+            List<Vector2> cornersToCheck = new List<Vector2>(GameState.CurrentGrid.GridCollider.Corners);
             RemoveGrapplingPoints();
 
             cornersToCheck.Remove(SwingPositions[SwingPositions.Count - 1]);
@@ -1192,52 +1197,55 @@ namespace Unnamed
                 Sprite.Play("idle");
                 onGround = true;
 
-                LevelManager.ReloadLastLevelFetched();
-
-                Vector2 groundedRespawnPos = RespawnPoint;
-                bool found = false;
-                for (int i = 0; i < 100; i++)
-                    if (!CollisionCheck(groundedRespawnPos + new Vector2(0, 1), true))
-                        groundedRespawnPos += new Vector2(0, 1);
-                    else
-                    {
-                        found = true;
-                        break;
-                    }
-
-                if (!found)
-                    groundedRespawnPos = RespawnPoint;
-
-                ExactPos = groundedRespawnPos;
-
-                bool changedCamPos = false;
-                foreach (CameraLock camLock in Engine.CurrentMap.Data.GetEntities<CameraLock>())
-                    if (camLock.Contains(this))
-                    {
-                        Platformer.GameCam.Pos = Platformer.GameCam.InBoundsPos(Pos, camLock.Collider.Bounds);
-                        changedCamPos = true;
-                    }
-
-                if (!changedCamPos)
-                    Platformer.GameCam.Pos = ExactPos;
-
-                foreach (CameraOffset camOffset in Engine.CurrentMap.Data.GetEntities<CameraOffset>())
+                GameState.ReloadLevel(() =>
                 {
-                    if (camOffset.Collider.Collide(AABBCollider))
+                    MoveToGroundedRespawnPoint();
+
+                    bool changedCamPos = false;
+                    foreach (CameraLock camLock in Engine.CurrentMap.Data.GetEntities<CameraLock>())
+                        if (camLock.Contains(this))
+                        {
+                            Platformer.GameCam.Pos = Platformer.GameCam.InBoundsPos(Pos, camLock.Collider.Bounds);
+                            changedCamPos = true;
+                        }
+
+                    if (!changedCamPos)
+                        Platformer.GameCam.Pos = ExactPos;
+
+                    foreach (CameraOffset camOffset in Engine.CurrentMap.Data.GetEntities<CameraOffset>())
                     {
-                        camOffset.OnTriggerEnter(this);
+                        if (camOffset.Collider.Collide(AABBCollider))
+                        {
+                            camOffset.OnTriggerEnter(this);
 
-                        //Platformer.GameCam.InBoundsOffset += camOffset.Offset;
+                            //Platformer.GameCam.InBoundsOffset += camOffset.Offset;
 
+                        }
                     }
+
+                    Platformer.GameCam.Pos = Platformer.GameCam.InBoundsPos(Platformer.GameCam.InBoundsPos(Pos) + Platformer.GameCam.BoundedOffset, Platformer.GameCam.Bounds);
+                    OnDeathTransition?.Invoke();
+
+                    Active = true;
+                    Visible = true;
+                });
+            }, () => CanMove = true));
+        }
+
+        public void MoveToGroundedRespawnPoint()
+        {
+            Vector2 groundedRespawnPos = RespawnPoint;
+            bool found = false;
+            for (int i = 0; i < 100; i++)
+                if (!CollisionCheck(groundedRespawnPos + new Vector2(0, 1), true))
+                    groundedRespawnPos += new Vector2(0, 1);
+                else
+                {
+                    found = true;
+                    break;
                 }
 
-                Platformer.GameCam.Pos = Platformer.GameCam.InBoundsPos(Platformer.GameCam.InBoundsPos(Pos) + Platformer.GameCam.BoundedOffset, Platformer.GameCam.Bounds);
-                OnDeathTransition?.Invoke();
-
-                Active = true;
-                Visible = true;
-            }, () => CanMove = true));
+            ExactPos = found ? groundedRespawnPos : RespawnPoint;
         }
 
         private void ResetJetpack()

@@ -34,7 +34,6 @@ namespace Unnamed
                 looped = true;
 
             currentPosIndex = initIndex;
-            SwingingPoint.SwingingPoints.Add(this);
             MaxSwingDistance = maxSwingDistance;
 
             switch (type)
@@ -118,12 +117,6 @@ namespace Unnamed
             Velocity.Y += 9.81f * GravityScale;
 
             Move(Velocity * Engine.Deltatime);
-        }
-
-        public override void OnDestroy()
-        {
-            base.OnDestroy();
-            SwingingPoint.SwingingPoints.Remove(this);
         }
 
         private static Vector2 DetermineInitPos(Vector2 position, Vector2[] positions, out int index)

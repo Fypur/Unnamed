@@ -1,22 +1,19 @@
 ﻿using Fiourp;
 using Microsoft.Xna.Framework;
 using System;
-using System.Collections.Generic;
 
 namespace Unnamed
 {
     public class LevelTransition : PlayerTrigger
     {
         public Direction Direction;
+        public Guid ToLevelIid;
         private const float transitionTime = 1f;
-        public LDtk.LDtkLevel LDtkToLevel;
 
-        private static List<Entity> destroyOnTransition = new();
-
-        public LevelTransition(Vector2 position, Vector2 size, LDtk.LDtkLevel ldtk, Direction dir)
+        public LevelTransition(Vector2 position, Vector2 size, Guid toLevelIid, Direction dir)
             : base(position, size, null)
         {
-            this.LDtkToLevel = ldtk;
+            ToLevelIid = toLevelIid;
             Direction = dir;
         }
 
@@ -24,26 +21,18 @@ namespace Unnamed
         {
             base.OnTriggerEnter(player);
 
-            List<Entity> toDestroy = new(destroyOnTransition);
+            if (GameState.ChangingLevel)
+                return;
 
-            Level oldLevel = LevelManager.CurrentLevel;
-            SwingingPoint.SwingingPoints.Clear();
-
+            Platformer.GameCam.Pos = Platformer.GameCam.InBoundsPos(Platformer.GameCam.Pos);
             Platformer.GameCam.RemoveBoundaries();
 
             for (int i = Light.AllLights.Count - 1; i >= 0; i--)
                 Light.AllLights[i].Visible = false;
 
-            Level ToLevel = LevelManager.GetLevel(LDtkToLevel);
-            ToLevel.Load();
+            Level toLevel = GameState.BeginLevelChange(ToLevelIid, out Action finishLevelChange);
 
             player.CanMove = false;
-
-            Vector2 size = ToLevel.Size;
-            if (size.Y == 184)
-                size.Y = 180;
-
-            //Platformer.GameCam.Move(Platformer.GameCam.InBoundsPos(player.Pos, new Rectangle(ToLevel.Pos.ToPoint(), size.ToPoint())) - Platformer.GameCam.Pos, transitionTime, Ease.CubeInAndOut, null);
 
             switch (Direction)
             {
@@ -64,13 +53,14 @@ namespace Unnamed
             //p.UpdateChildrenPos();
             player.CancelJump();
 
+            Vector2 cameraTarget = Platformer.GameCam.InBoundsPos(player.MiddlePos, GameState.GetCameraBounds(toLevel));
+            Platformer.GameCam.Move(cameraTarget - Platformer.GameCam.Pos, transitionTime, Ease.CubeInAndOut, () => player.Is(Player.States.Dead));
+
             AddComponent(new Timer(transitionTime - Engine.Deltatime, null, () =>
             {
                 player.CanMove = true;
                 player.RefillJetpack();
                 player.ResetSwing();
-
-                LevelManager.CurrentLevel = ToLevel;
 
                 if (Direction == Direction.Up)
                 {
@@ -78,95 +68,28 @@ namespace Unnamed
                     //p.LimitJetpackY(0.5f, 0.4f, () => p.Velocity.Y >= 0);
                 }
 
-                Platformer.GameCam.SetBoundaries(ToLevel.Pos, size);
-
-                foreach (Entity e in toDestroy)
-                {
-                    Engine.CurrentMap.Destroy(e);
-                    destroyOnTransition.Remove(e);
-                }
-
-                oldLevel.Unload();
-
+                GameState.SetCameraBounds(toLevel);
+                finishLevelChange();
             }));
         }
 
-        public static void DontDestroyOnDeath(Entity entity)
+        public static void InstaTransition(Guid toLevelIid)
         {
-            LevelManager.CurrentLevel.DontDestroyOnUnload(entity);
-            destroyOnTransition.Add(entity);
-        }
-
-        public static void InstaTransition(Level toLevel)
-        {
-            if (toLevel == null)
-                throw new Exception("Level to Insta Transition to is null");
-
-            List<Entity> toDestroy = new(destroyOnTransition);
-
-            LevelManager.CurrentLevel.Unload();
-            SwingingPoint.SwingingPoints.Clear();
-
-            toLevel.Load();
-
-            Platformer.Player.Pos = Engine.CurrentMap.Data.GetEntities<RespawnTrigger>()[0].RespawnPoint;
-
-            Vector2 size = toLevel.Size;
-            if (size.Y == 184)
-                size.Y = 180;
-
-            //Platformer.Player.UpdateChildrenPos();
-            Platformer.Player.CancelJump();
-
-            Platformer.Player.RefillJetpack();
-            Platformer.Player.ResetSwing();
-
-            LevelManager.CurrentLevel = toLevel;
-
-            Platformer.GameCam.SetBoundaries(toLevel.Pos, size);
-
-            foreach (Entity e in toDestroy)
+            GameState.SwitchToLevel(toLevelIid, () =>
             {
-                Engine.CurrentMap.Destroy(e);
-            }
-        }
+                Player p = Platformer.Player;
 
-        public static void InstaTransition(LDtk.LDtkLevel toLevelLDtk)
-        {
-            List<Entity> toDestroy = new(destroyOnTransition);
+                var respawns = Engine.CurrentMap.Data.GetEntities<RespawnTrigger>();
+                if (respawns.Count > 0)
+                    p.Pos = respawns[0].RespawnPoint;
 
-            LevelManager.CurrentLevel.Unload();
-            SwingingPoint.SwingingPoints.Clear();
+                p.RespawnPoint = p.Pos;
+                //p.UpdateChildrenPos();
+                p.CancelJump();
 
-            Level toLevel = LevelManager.GetLevel(toLevelLDtk);
-            toLevel.Load();
-
-            var respawns = Engine.CurrentMap.Data.GetEntities<RespawnTrigger>();
-            if (respawns.Count > 0)
-                Platformer.Player.Pos = respawns[respawns.Count - 1].RespawnPoint;
-
-
-            Vector2 size = toLevel.Size;
-            if (size.Y == 184)
-                size.Y = 180;
-
-            Player p = Platformer.Player;
-
-            p.RespawnPoint = p.Pos;
-            //p.UpdateChildrenPos();
-            p.CancelJump();
-
-            p.RefillJetpack();
-            p.ResetSwing();
-
-            LevelManager.CurrentLevel = toLevel;
-
-            Platformer.GameCam.SetBoundaries(toLevel.Pos, size);
-
-            foreach (Entity e in toDestroy)
-            {
-                Engine.CurrentMap.Destroy(e);
-            }
+                p.RefillJetpack();
+                p.ResetSwing();
+            });
         }
     }
 }

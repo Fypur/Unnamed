@@ -16,7 +16,7 @@ namespace Unnamed
         private int spikeNb;
         private float rotation;
 
-        public static Texture2D Texture = DataManager.GetTexture("Objects/Decals").CropTo(new Vector2(32, 56), new Vector2(8));
+        private static Rectangle sourceRectangle = new Rectangle(32, 56, DefaultSize, DefaultSize);
 
         public SpikeRow(Vector2 position, int width, int height, Direction pointingTowards)
             : base(position)
@@ -29,21 +29,7 @@ namespace Unnamed
             spikeNb = length / DefaultSize;
             this.pointingTowards = pointingTowards;
 
-            switch (direction)
-            {
-                case Direction.Up:
-                    move = new Vector2(0, -DefaultSize);
-                    break;
-                case Direction.Down:
-                    move = new Vector2(0, DefaultSize);
-                    break;
-                case Direction.Left:
-                    move = new Vector2(-DefaultSize, 0);
-                    break;
-                case Direction.Right:
-                    move = new Vector2(DefaultSize, 0);
-                    break;
-            }
+            move = width < height ? new Vector2(0, DefaultSize) : new Vector2(DefaultSize, 0);
 
             Vector2 hPos = Vector2.Zero;
             int hWidth = Width;
@@ -79,7 +65,7 @@ namespace Unnamed
 
             for (int i = 0; i < spikeNb; i++)
             {
-                Drawing.Draw(Texture, Pos + move * i + new Vector2(Texture.Width, Texture.Height) / 2, null, Color.White, rotation, new Vector2(Texture.Width, Texture.Height) / 2, Vector2.One);
+                Drawing.Draw(DataManager.Textures["Objects/Decals"], Pos + move * i + new Vector2(DefaultSize) / 2, sourceRectangle, Color.White, rotation, new Vector2(DefaultSize) / 2, Vector2.One);
             }
         }
 

@@ -16,7 +16,6 @@ namespace Unnamed
         {
             GridCollider = gridCollider;
             Tiles = tileSprites;
-            AddComponent(GridCollider);
         }
         public override void Render()
         {

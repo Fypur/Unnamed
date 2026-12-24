@@ -7,54 +7,48 @@ namespace Unnamed
 {
     public class JumpThru : Solid
     {
-        private static Dictionary<string, Dictionary<string, Texture2D>> CroppedTextures = new();
-        private static Dictionary<string, List<Texture2D>> CroppedMiddleTextures = new();
+        private const int tileSize = 8;
+        private Texture2D texture;
+
         public JumpThru(Vector2 position, int width, int height, string textureId = "industrial2") : base(position, new AABBCollider(Vector2.Zero, width, height), new Sprite())
         {
-            Texture2D texture = DataManager.Objects["jumpthrus/" + textureId];
-            Vector2 size = new Vector2(8, 8);
+            texture = DataManager.Objects["jumpthrus/" + textureId];
             Layer = 2;
 
             Collider = new AABBCollider(Vector2.Zero, width, height);
             AddComponent(Collider);
+        }
 
-            if (!CroppedTextures.ContainsKey(textureId))
-            {
-                CroppedTextures[textureId] = new Dictionary<string, Texture2D>
-                {
-                    { "wallLeft", texture.CropTo(Vector2.Zero, size) },
-                    { "endLeft", texture.CropTo(Vector2.UnitY * 8, size) },
-                    { "wallRight", texture.CropTo(new Vector2(texture.Width - 8, 0), size) },
-                    { "endRight", texture.CropTo(new Vector2(texture.Width - 8, 8), size) },
-                };
-            }
+        public override void Awake()
+        {
+            base.Awake();
 
-            if (!CroppedMiddleTextures.ContainsKey(textureId))
-            {
-                CroppedMiddleTextures[textureId] = new List<Texture2D>();
-                for (int x = 0; x < texture.Width / 8 - 2; x++)
-                    for (int y = 0; y < texture.Height / 8; y++)
-                        CroppedMiddleTextures[textureId].Add(texture.CropTo(new Vector2(x + 1, y) * 8, size));
-            }
-
-            bool onWallRight = false, onWallLeft = false;
-
-            foreach (Grid grid in Engine.CurrentMap.Data.GetEntities<Grid>())
-            {
-                if (grid.Collider.Contains(Pos - Vector2.UnitX)) onWallLeft = true;
-                if (grid.Collider.Contains(Pos + new Vector2(AABBCollider.Width, 0) + Vector2.UnitX)) onWallRight = true;
-            }
+            GridCollider grid = GameState.CurrentGrid.GridCollider;
+            bool onWallLeft = grid.Contains(Pos - Vector2.UnitX);
+            bool onWallRight = grid.Contains(Pos + new Vector2(AABBCollider.Width, 0) + Vector2.UnitX);
 
             Sprite.NineSliceSettings = new NineSliceRandom((int)(Pos.X + Pos.Y))
             {
-                TopLeft = onWallLeft ? new List<Texture2D>() { CroppedTextures[textureId]["wallLeft"] } : new List<Texture2D>() { CroppedTextures[textureId]["endLeft"] },
-
-                Top = CroppedMiddleTextures[textureId],
-
-                TopRight = onWallRight ? new List<Texture2D>() { CroppedTextures[textureId]["wallRight"] } : new List<Texture2D>() { CroppedTextures[textureId]["endRight"] },
+                TopLeft = new List<Sprite>() { GetTile(0, onWallLeft ? 0 : tileSize) },
+                Top = GetMiddleTiles(),
+                TopRight = new List<Sprite>() { GetTile(texture.Width - tileSize, onWallRight ? 0 : tileSize) },
                 Repeat = true,
             };
         }
+
+        private List<Sprite> GetMiddleTiles()
+        {
+            List<Sprite> tiles = new();
+
+            for (int x = tileSize; x < texture.Width - tileSize; x += tileSize)
+                for (int y = 0; y < texture.Height; y += tileSize)
+                    tiles.Add(GetTile(x, y));
+
+            return tiles;
+        }
+
+        private Sprite GetTile(int x, int y)
+            => new Sprite(texture) { SourceRectangle = new Rectangle(x, y, tileSize, tileSize) };
 
         public override bool CollidingConditions(Collider other)
         {

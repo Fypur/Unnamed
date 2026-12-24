@@ -27,15 +27,17 @@ namespace Unnamed
             AddComponent(new Timer(5, null, SelfDestroy));
 
             trail = (TrailRenderer)AddComponent(new TrailRenderer(Particles.FireTrail, Vector2.Zero, 0.01f));
+        }
+
+        public override void Awake()
+        {
+            base.Awake();
 
             Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, Pos, 4);
 
             player = Platformer.Player;
             boss = Engine.CurrentMap.Data.GetEntity<Boss>();
-        }
 
-        public override void Awake()
-        {
             AddComponent(new Sound3D("SFX/Boss/Missile"));
         }
 

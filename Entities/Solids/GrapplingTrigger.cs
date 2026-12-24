@@ -21,8 +21,19 @@ namespace Unnamed
             foreach (Action action in triggeredActions)
                 OnPulled += action;
 
-            SwingingPoint.SwingingPoints.Add(this);
             MaxSwingDistance = 1000;
+        }
+
+        public override void Awake()
+        {
+            base.Awake();
+            SwingingPoint.SwingingPoints.Add(this);
+        }
+
+        public override void OnDestroy()
+        {
+            base.OnDestroy();
+            SwingingPoint.SwingingPoints.Remove(this);
         }
 
         public void Pulled()

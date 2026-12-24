@@ -55,7 +55,7 @@ namespace Unnamed
 
             Pos = positions[0];
             Sprite.Rotation = rotations[0];
-            Sprite.Texture = Sprite.AllAnimData["Player"].Animations[textureIds[0]].Frames[textureFrames[0]];
+            Sprite.Texture = AnimData.All["Player"].Animations[textureIds[0]].Frames[textureFrames[0]];
 
             AddComponent(new Coroutine(Animate()));
         }
@@ -88,7 +88,7 @@ namespace Unnamed
 
                     Pos = positions[i];
                     Sprite.Rotation = rotations[i];
-                    Sprite.Texture = Sprite.AllAnimData["Player"].Animations[textureIds[i]].Frames[textureFrames[i] - 1];
+                    Sprite.Texture = AnimData.All["Player"].Animations[textureIds[i]].Frames[textureFrames[i] - 1];
 
                     if (jetpacking[i])
                         Engine.CurrentMap.BackgroundSystem.Emit(greenJetpack, MiddlePos - Velocity);

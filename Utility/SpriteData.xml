@@ -1,11 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <Sprites>
 	
-	<Tilesets>
-		<RandomOf4 id="1" path="gray" tileSize="8"/>
-		<OneOfEach id="2" path="grass" tileSize="8"/>
-	</Tilesets>
-	
 	<Animations>
 	
 		<Player path="Player" start="idle">
@@ -37,10 +32,6 @@
 				<Anim id="respawn" path="respawn" delay="0.05" goto="rotate"/>
 			</Refill>
 			
-			<RAM path="RAM" start="rotate">
-				<Loop id="rotate" path="rotate" delay="0.1"/>
-			</RAM>
-			
 			<StreetLight path="streetLight" start="light">
 				<Loop id="light" path="light" delay="0.1"/>
 				<Anim id="blink" path="blink" delay="0.05" goto="off"/>
@@ -48,13 +39,13 @@
 			</StreetLight>
 
 			<ProjectorLight path="projectorLight">
-				<Loop id="Ground" path="ground" delay="0.1"/>
+				<Loop id="Ground" path="grounded" delay="0.1"/>
 				<Loop id="Corner" path="corner" delay="0.1"/>
 				<Loop id="Ceiling" path="ceiling" delay="0.1"/>
 			</ProjectorLight>
 
 			<JetpackBooster path="">
-				<Loop id="right" path="jetpackBooster" delay="0.05"/>
+				<Loop id="right" path="jetpackBooster2" delay="0.05"/>
 			</JetpackBooster>
 
 			<ClosingGate path="">

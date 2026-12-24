@@ -31,7 +31,7 @@ namespace Unnamed
 
         private IEnumerator WaitCollected(Player player)
         {
-            LevelManager.CurrentLevel.DontDestroyOnUnload(this);
+            GameState.CurrentLevel.DontDestroyOnUnload(this);
 
             bool breakLoop = false;
             player.OnDeath += () => breakLoop = true;
@@ -47,7 +47,7 @@ namespace Unnamed
 
             if (breakLoop)
             {
-                LevelManager.CurrentLevel.DestroyOnUnload(this);
+                GameState.CurrentLevel.DestroyOnUnload(this);
                 Vector2 oldPos = Pos;
                 AddComponent(new Timer(0.5f, (timer) =>
                 {
@@ -58,7 +58,7 @@ namespace Unnamed
                 yield return null;
             }
 
-            LevelManager.NonRespawnEntityIIds.Add(iid);
+            GameState.CollectedEntityIids.Add(iid);
             OnCollected(player);
         }
 

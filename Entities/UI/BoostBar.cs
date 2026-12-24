@@ -21,16 +21,16 @@ namespace Unnamed
             AddComponent(filled = new Sprite(Color.Orange));
             AddComponent(background = new Sprite(Color.Gray));
 
-            background.DesinationRectangle = new Rectangle((int)position.X, (int)position.Y, width, height);
-            filled.DesinationRectangle = new Rectangle((int)position.X, (int)position.Y, (int)(value / 100f), height);
+            background.DestinationRectangle = new Rectangle((int)position.X, (int)position.Y, width, height);
+            filled.DestinationRectangle = new Rectangle((int)position.X, (int)position.Y, (int)(value / 100f), height);
         }
 
         public override void Update()
         {
             base.Update();
 
-            background.DesinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, Width, Height);
-            filled.DesinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, (int)(Value / 100f), Height);
+            background.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, Width, Height);
+            filled.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, (int)(Value / 100f), Height);
         }
     }
 }

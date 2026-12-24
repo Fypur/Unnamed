@@ -16,7 +16,7 @@ namespace Unnamed
         public ScreenWipe(float wipeTime, Color color, Action onTransition = null, Action onThreeFourths = null, Action onEnd = null) : base(new Vector2(1280, 0))
         {
             sprite = (Sprite)AddComponent(new Sprite(color));
-            sprite.DesinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
+            sprite.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
 
             this.wipeTime = wipeTime;
             this.onTransition = onTransition;
@@ -37,12 +37,12 @@ namespace Unnamed
                 float reversed = Ease.Reverse(timer.Value / wipeTime, 0.5f);
                 float eased = Ease.CubeInAndOut(reversed);
                 Pos = Vector2.Lerp(initPos, endPos, eased);
-                sprite.DesinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
+                sprite.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
             },
             () =>
             {
                 Pos = Vector2.Lerp(initPos, endPos, 0.5f);
-                sprite.DesinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
+                sprite.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
 
                 AddComponent(new Coroutine(Coroutine.WaitFramesThen(1, () =>
                 {
