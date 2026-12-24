@@ -125,8 +125,18 @@ namespace Unnamed
                 return entity;
             }
 
+            void AttachChildren(Guid parentIid, EntityReference[] children)
+            {
+                foreach (EntityReference child in children)
+                    if (possibleChildren.TryGetValue(child.EntityIid, out Entity childEntity))
+                        possibleChildren[parentIid].AddChild(childEntity);
+            }
+
             {
                 //Platforms
+                foreach (LDtkTypes.Platform platform in ldtkLevel.GetEntities<LDtkTypes.Platform>())
+                    AddPossibleChild(platform.Iid, new Platform(platform.Position, platform.Width(), platform.Height(), AlignToCenter(platform.Positions), platform.TimeBetweenPositions, platform.GoingForwards));
+
                 foreach (LDtkTypes.FallingPlatform fallingPlatform in ldtkLevel.GetEntities<LDtkTypes.FallingPlatform>())
                     AddPossibleChild(fallingPlatform.Iid, new FallingPlatform(fallingPlatform.Position, fallingPlatform.Width(), fallingPlatform.Height(), fallingPlatform.Respawning));
 
@@ -252,10 +262,11 @@ namespace Unnamed
                 if (boss.Id == 0)
                     entities.Add(new Boss(boss.Position));
 
+            foreach (LDtkTypes.Platform platform in ldtkLevel.GetEntities<LDtkTypes.Platform>())
+                AttachChildren(platform.Iid, platform.Children);
+
             foreach (LDtkTypes.FallingPlatform fallingPlatform in ldtkLevel.GetEntities<LDtkTypes.FallingPlatform>())
-                foreach (EntityReference child in fallingPlatform.Children)
-                    if (possibleChildren.TryGetValue(child.EntityIid, out Entity childEntity))
-                        possibleChildren[fallingPlatform.Iid].AddChild(childEntity);
+                AttachChildren(fallingPlatform.Iid, fallingPlatform.Children);
 
             return new Level(ldtkLevel.Iid, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
         }

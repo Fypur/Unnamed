@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Unnamed
 {
-    public class FallingPlatform : Solid
+    public class FallingPlatform : Platform
     {
         private const float constGravityScale = 0.7f;
         private const float maxFallingSpeed = 160;
@@ -23,19 +23,12 @@ namespace Unnamed
 
         private SpecialTrigger trig;
 
-        private static NineSlice DefaultNineSlice = new NineSliceSimple(IndustrialTile(120, 0), IndustrialTile(136, 0), IndustrialTile(120, 16), IndustrialTile(136, 16),
-            IndustrialTile(128, 0), IndustrialTile(120, 8), IndustrialTile(136, 8), IndustrialTile(128, 16), IndustrialTile(128, 8), true);
-
-        private static Sprite IndustrialTile(int x, int y)
-            => new Sprite(DataManager.Textures["Tilesets/industrialAll"]) { SourceRectangle = new Rectangle(x, y, 8, 8) };
-
         public FallingPlatform(Vector2 position, int width, int height, bool respawning)
-            : base(position, new AABBCollider(Vector2.Zero, width, height), new Sprite())
+            : base(position, width, height)
         {
             trig = new SpecialTrigger(position - Vector2.UnitY, width, 1, null);
             trig.OnTriggerEnterAction = (entity) => { Fall(); trig.Active = false; };
 
-            Sprite.NineSliceSettings = DefaultNineSlice;
             Dust.Acceleration = -Vector2.UnitY * 100;
             initPos = Pos;
             Respawning = respawning;
