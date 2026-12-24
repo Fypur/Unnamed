@@ -43,9 +43,9 @@ The old behaviour is in `OldUnnamed/Utility/Levels.cs` (the `uploaded-files` fol
 - [ ] The README still lists the UI system that was removed.
 
 ## Project cleanup
-- [ ] `.vscode/` still points to `Platformer.sln` and net6.0.
-- [ ] The `DefineConstants` lines in both csproj files miss a `;`, which produces `TRACETRACE`.
-- [ ] Remove `IsLinux`/`IsWindows`/`IsOSX` from `Unnamed.csproj` (never set) and the stale `Compile Remove` entries (`NewFolder`, `ltdk`, Fiourp's `Triggers`).
-- [ ] `Content/World/World.ldtk` is a second, different copy of `Content/World.ldtk`. Decide whether to keep it.
-- [ ] 10 content files aren't in `Content.mgcb` and have no direct code references: `Bold.spritefont`, `Boss/atlas`, `Objects/AllDirDecal`, `Objects/Screens`, `scenery/jetpackTransform`, `scenery/littleScreen`, `scenery/screen/glitch-two`, `Player/exampleswing`, `bg/bg.png`, `pillar`.
+- [x] `.vscode/` still points to `Platformer.sln` and net6.0.
+- [x] The `DefineConstants` lines in both csproj files miss a `;`, which produces `TRACETRACE`.
+- [x] Remove `IsLinux`/`IsWindows`/`IsOSX` from `Unnamed.csproj` (never set) and the stale `Compile Remove` entries (`NewFolder`, `ltdk`, Fiourp's `Triggers`).
+- [x] `Content/World/World.ldtk` is a second, different copy of `Content/World.ldtk`. Decide whether to keep it.
+- [x] 10 content files aren't in `Content.mgcb` and have no direct code references: `Bold.spritefont`, `Boss/atlas`, `Objects/AllDirDecal`, `Objects/Screens`, `scenery/jetpackTransform`, `scenery/littleScreen`, `scenery/screen/glitch-two`, `Player/exampleswing`, `bg/bg.png`, `pillar`.
 - [ ] About 330 lines of commented-out code in Unnamed and 160 in Fiourp.

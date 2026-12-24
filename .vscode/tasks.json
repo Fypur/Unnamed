@@ -7,35 +7,29 @@
             "type": "process",
             "args": [
                 "build",
-                "${workspaceFolder}/Platformer.sln",
-                "/property:GenerateFullPaths=true",
-                "/consoleloggerparameters:NoSummary;ForceNoAlign"
+                "${workspaceFolder}/Unnamed.sln",
+                "-c", "Debug",
+                "-p:Platform=x64",
+                "-p:GenerateFullPaths=true",
+                "-consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
-            "problemMatcher": "$msCompile"
+            "problemMatcher": "$msCompile",
+            "group": { "kind": "build", "isDefault": true }
         },
         {
-            "label": "publish",
+            "label": "build release",
             "command": "dotnet",
             "type": "process",
             "args": [
-                "publish",
-                "${workspaceFolder}/Platformer.sln",
-                "/property:GenerateFullPaths=true",
-                "/consoleloggerparameters:NoSummary;ForceNoAlign"
+                "build",
+                "${workspaceFolder}/Unnamed.sln",
+                "-c", "Release",
+                "-p:Platform=x64",
+                "-p:GenerateFullPaths=true",
+                "-consoleloggerparameters:NoSummary;ForceNoAlign"
             ],
-            "problemMatcher": "$msCompile"
-        },
-        {
-            "label": "watch",
-            "command": "dotnet",
-            "type": "process",
-            "args": [
-                "watch",
-                "run",
-                "--project",
-                "${workspaceFolder}/Platformer.sln"
-            ],
-            "problemMatcher": "$msCompile"
+            "problemMatcher": "$msCompile",
+            "group": "build"
         }
     ]
 }

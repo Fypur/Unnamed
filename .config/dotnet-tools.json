@@ -36,6 +36,13 @@
         "mgcb-editor-mac"
       ],
       "rollForward": false
+    },
+    "ldtkmonogame.codegen": {
+      "version": "1.8.1",
+      "commands": [
+        "ldtkgen"
+      ],
+      "rollForward": false
     }
   }
 }

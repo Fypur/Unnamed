@@ -1,24 +1,46 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    // F5 builds (see tasks.json) and starts the game with the debugger attached.
+    // With C# Dev Kit and csharp.experimental.debug.hotReload (settings.json),
+    // saving a .cs file while the game is running applies the change in place.
     "version": "0.2.0",
     "configurations": [
         {
-            "name": ".NET Core Launch (console)",
+            "name": "Unnamed",
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/bin/x64/Debug/net6.0/Platformer.dll",
+            "program": "${workspaceFolder}/bin/x64/Debug/net8.0/Unnamed.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/bin/x64/Debug/net6.0/",
+            // The game loads Content/, Saves/ and FMOD/ relative to the current directory.
+            "cwd": "${workspaceFolder}/bin/x64/Debug/net8.0/",
             "console": "internalConsole",
-            "stopAtEntry": false
+            "stopAtEntry": false,
+            "justMyCode": true
         },
         {
-            "name": ".NET Core Attach",
+            // Debug builds read the first argument as the level to start in (Program.cs).
+            "name": "Unnamed (start at level)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/bin/x64/Debug/net8.0/Unnamed.dll",
+            "args": ["${input:level}"],
+            "cwd": "${workspaceFolder}/bin/x64/Debug/net8.0/",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "justMyCode": true
+        },
+        {
+            "name": "Attach",
             "type": "coreclr",
             "request": "attach"
+        }
+    ],
+    "inputs": [
+        {
+            "id": "level",
+            "type": "promptString",
+            "description": "Level identifier to start in"
         }
     ]
 }

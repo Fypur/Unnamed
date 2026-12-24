@@ -1,0 +1,6 @@
+{
+    // Load both Unnamed and ../Fiourp from the solution so IntelliSense and Hot Reload cover the engine too.
+    "dotnet.defaultSolution": "Unnamed.sln",
+    // Apply code changes to the running game on save while debugging (needs C# Dev Kit).
+    "csharp.experimental.debug.hotReload": true
+}
