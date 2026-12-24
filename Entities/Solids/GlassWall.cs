@@ -80,6 +80,8 @@ namespace Unnamed
             if (!Conditions(player, collisionDirectionIsX))
                 return false;
 
+            Collider.Collidable = false;
+
             Engine.CurrentMap.MiddlegroundSystem.Emit(glass, 200, AABBCollider.Bounds, null, particleDirection.ToAngleDegrees(), glass.Color);
             Platformer.GameCam.Shake(0.2f, 1.7f);
             player.HitStop(0.05f);
