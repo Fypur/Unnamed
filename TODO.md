@@ -15,7 +15,7 @@
 ## UI update
 The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was removed from Fiourp. The old code is in `uploaded-files-bc9f2d45/UI`.
 - [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in `uploaded-files/Entities/Triggers/TextSpawn.cs`.
-- [ ] `ScreenWipe` draws in world space since it became a plain `Entity`, so the death and chapter wipes aren't visible.
+- [ ] `ScreenWipe` draws in world space since it became a plain `Entity`, so the death and chapter wipes aren't visible. On death, the level disappears for about half a second while it reloads, which the wipe used to hide.
 - [ ] `ChapterTransition` switches world directly: bring back the screen wipe and the "Chapter Finished!" menu.
 
 ## Engine quirks

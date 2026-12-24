@@ -26,7 +26,7 @@ namespace Unnamed
             AddComponent(new Timer(1, null, () => canHitBoss = true));
             AddComponent(new Timer(5, null, SelfDestroy));
 
-            trail = (TrailRenderer)AddComponent(new TrailRenderer(Particles.FireTrail, Vector2.Zero, 0.01f));
+            trail = (TrailRenderer)AddComponent(new TrailRenderer(Particles.FireTrail, Vector2.Zero, 0.01f, 5));
         }
 
         public override void Awake()

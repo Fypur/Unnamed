@@ -13,7 +13,7 @@ namespace Unnamed
             Sprite.Origin = new Vector2(5f, 2.5f) / 2; //To change when texture gets bigger
             Sprite.Rotation = MathHelper.ToRadians(0);
 
-            trail = (TrailRenderer)AddComponent(new TrailRenderer(Particles.FireTrail, Vector2.Zero, 0.01f));
+            trail = (TrailRenderer)AddComponent(new TrailRenderer(Particles.FireTrail, Vector2.Zero, 0.01f, 5));
 
             Vector2 initPos = Pos;
             AddComponent(new Timer(time, (timer) =>
