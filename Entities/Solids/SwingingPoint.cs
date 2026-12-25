@@ -42,8 +42,6 @@ namespace Unnamed
 
             SwingingPoints.Add(this);
             AddComponent(new CircleLight(AABBCollider.HalfSize, Math.Min(MaxSwingDistance, 100), new Color(Color.LightBlue, 50), new Color(Color.LightBlue, 0)));
-            polygon = Polygon.GetCircleVisibilityPolygon(MiddlePos, MaxSwingDistance, GameState.CurrentGrid.GridCollider);
-            polygonMiddle = MiddlePos;
         }
 
         public override void OnDestroy()
@@ -68,12 +66,6 @@ namespace Unnamed
         public override void Update()
         {
             base.Update();
-
-            if (MiddlePos != polygonMiddle)
-            {
-                polygon = Polygon.GetCircleVisibilityPolygon(MiddlePos, MaxSwingDistance, GameState.CurrentGrid.GridCollider);
-                polygonMiddle = MiddlePos;
-            }
 
             if (!swinged)
                 return;
@@ -175,7 +167,17 @@ namespace Unnamed
             if (Platformer.Player != null && !swinged && !Raycast.FastRay(MiddleExactPos, Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize, GameState.CurrentGrid.GridCollider).Hit && Vector2.Distance(MiddleExactPos, Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize) < MaxSwingDistance)
                 Drawing.DrawDottedLine(MiddlePos, Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize, new Color(Color.DeepSkyBlue * (40f / 255), 255), 1, 4, 4);
 
-            Polygon.DrawCirclePolygon(polygon, MiddlePos, MaxSwingDistance, new Color(Color.DeepSkyBlue * (40f / 255), 255));
+            bool perimeterOnScreen = Collision.RectCircle(Engine.Cam.ViewBounds, MiddlePos, MaxSwingDistance);
+            if (perimeterOnScreen)
+            {
+                if (polygon == null || MiddlePos != polygonMiddle)
+                {
+                    polygon = Polygon.GetCircleVisibilityPolygon(MiddlePos, MaxSwingDistance, GameState.CurrentGrid.GridCollider);
+                    polygonMiddle = MiddlePos;
+                }
+
+                Polygon.DrawCirclePolygon(polygon, MiddlePos, MaxSwingDistance, new Color(Color.DeepSkyBlue * (40f / 255), 255));
+            }
 
             if (Debug.DebugMode)
                 Drawing.DrawCircleEdge(MiddleExactPos, MaxSwingDistance, 0.1f, new Color(Color.LightBlue, 120), 1);
