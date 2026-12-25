@@ -67,7 +67,8 @@ namespace Unnamed
             if (Platformer.Player != null && !Locked && !moving)
                 Follow(4, 4, StrictFollowBounds);
 
-            camera.Pos = InBoundsPos(Pos) + UnboundedOffset;
+            Vector2 shake = GetComponent<Shaker>()?.Offset ?? Vector2.Zero;
+            camera.Pos = InBoundsPos(Pos) + UnboundedOffset + shake;
         }
 
         public void LightShake()

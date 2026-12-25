@@ -48,7 +48,7 @@ namespace Unnamed
 
             HasFallen = true;
             trig.Active = false;
-            AddComponent(new Shaker(shakeTime, 1.2f, Sprite));
+            AddComponent(new SpriteShaker(shakeTime, 1.2f, Sprite));
             AddComponent(new Timer(shakeTime, null, () =>
             {
                 gravityScale = constGravityScale;
