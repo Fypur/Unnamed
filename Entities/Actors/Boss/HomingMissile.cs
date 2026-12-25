@@ -5,8 +5,8 @@ namespace Unnamed
 {
     public class HomingMissile : Actor
     {
-        private float acceleration = 6f;
-        private float maxSpeed = 150f;
+        private const float acceleration = 6f;
+        private const float maxSpeed = 200f;
 
         private Player player;
         private Boss boss;
@@ -15,13 +15,11 @@ namespace Unnamed
         private bool canHitBoss;
         private BoxCollider boxColl;
 
-        public HomingMissile(Vector2 position, float rotation) : base(position, new BoxCollider(-new Vector2(5, 2.5f), 10, 5, rotation, Vector2.Zero), new Sprite(DataManager.Objects["boss/missile"]))
+        public HomingMissile(Vector2 position) : base(position, new BoxCollider(-new Vector2(5, 2.5f), 10, 5, 0, Vector2.Zero), new Sprite(DataManager.Objects["boss/missile"]))
         {
-            Rotation = rotation;
             boxColl = (BoxCollider)Collider;
 
             Sprite.Origin = new Vector2(boxColl.Width, boxColl.Height) / 2;
-            Sprite.Rotation = MathHelper.ToRadians(Rotation);
 
             AddComponent(new Timer(1, null, () => canHitBoss = true));
             AddComponent(new Timer(5, null, SelfDestroy));
@@ -43,17 +41,14 @@ namespace Unnamed
 
         public override void Update()
         {
-            maxSpeed = 200f;
-
-            Vector2 rotVec = (Platformer.Player.MiddlePos - MiddlePos);
+            Vector2 rotVec = player.MiddlePos - MiddlePos;
             if (rotVec != Vector2.Zero)
             {
                 rotVec.Normalize();
                 Rotation = VectorHelper.ToAngleRad(rotVec);
             }
 
-            BoxCollider colliderRotated = (BoxCollider)Collider;
-            colliderRotated.Rotation = Rotation;
+            boxColl.Rotation = Rotation;
             Sprite.Rotation = Rotation;
 
             Velocity += rotVec * acceleration;
@@ -68,7 +63,7 @@ namespace Unnamed
             MoveX(Velocity.X * Engine.Deltatime, (k) => SelfDestroy());
             MoveY(Velocity.Y * Engine.Deltatime, (k) => SelfDestroy());
 
-            trail.LocalPosition = (colliderRotated.WorldVertices[3] + colliderRotated.WorldVertices[0]) / 2;
+            trail.LocalPosition = (boxColl.WorldVertices[3] + boxColl.WorldVertices[0]) / 2;
             trail.LocalPosition += (MiddlePos - trail.LocalPosition) / 3 - Pos;
 
             if (Collider.Collide(player.Collider))
@@ -91,9 +86,11 @@ namespace Unnamed
 
         public override void OnDestroy()
         {
+            //The collider can't be used anymore once it's removed from the entity
+            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Explosion, boxColl.Bounds, 100);
+
             base.OnDestroy();
 
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Explosion, boxColl.Bounds, 100);
             Platformer.GameCam.Shake(0.4f, 1);
 
             AddComponent(new Sound3D("SFX/Boss/MissileExplode", autoRemove: true));

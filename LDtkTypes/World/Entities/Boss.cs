@@ -28,6 +28,6 @@ public partial class Boss : ILDtkEntity
 
     public Color SmartColor { get; set; }
 
-    public int Id { get; set; }
+    public Vector2[] JumpPos { get; set; }
 }
 #pragma warning restore

@@ -1,171 +1,177 @@
 ﻿using Fiourp;
+using FMOD.Studio;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Unnamed
 {
     public class Boss : Actor
     {
-        public List<Vector2> EscapePoints = new();
+        #region constants
 
-        public int Health = 4;
-        public static bool Dead = false;
+        public enum States { Cinematic, Waiting, Jumping, MachineGun, EnergyBeam, Missile, Hit, Dead }
 
-        private readonly States[][] attackSequences = new States[][]
+        private const int width = 24;
+        private const int height = 16;
+
+        private const int initHealth = 4;
+        private const int playerFightHealth = 3;
+        private const float invincibilityTime = 2;
+
+        private const float closeDistance = 30; //The boss doesn't shoot when the player is closer than this
+        private const float safeJumpDistance = 40; //The boss doesn't jump closer than this to the player
+        private const float landSoundAdvance = 0.3f;
+
+        private const int screamRingCount = 5;
+        private const float screamRingInterval = 0.5f;
+        private const float screamEndTime = 2;
+        private const float screamRingSpeed = 180;
+
+        private const int beamThickness = 5;
+        private const float beamLength = 1000;
+
+        private static readonly Vector2 halfSize = new Vector2(width, height) / 2;
+        private static readonly Vector2 introJumpOffset = new Vector2(120, -208);
+        private static readonly Vector2 bossScreenPos = new Vector2(211, 120); //Relative to the level
+        private static readonly Vector2 playerScreenPos = new Vector2(218, 162);
+
+        private static readonly States[][] attackSequences = new States[][]
         {
             new States[] { States.MachineGun, States.MachineGun, States.EnergyBeam, States.Missile },
             new States[] { States.Missile, States.EnergyBeam, States.MachineGun, States.MachineGun },
             new States[] { States.EnergyBeam, States.Missile, States.Missile, States.MachineGun },
         };
 
-        public StateMachine<States> stateMachine;
-        public enum States { Waiting, Jumping, MachineGun, EnergyBeam, Missile, Dead, Hit, Cinematic }
+        private static readonly ParticleType beamFire = CreateBeamFire();
+
+        #endregion
+
+        public static bool Dead = false;
+
+        public int Health = initHealth;
+        public BossCannon Cannon;
+
         private Player player;
+        private BoxCollider boxCollider;
+        private StateMachine<States> stateMachine;
+        private Coroutine stateCoroutine;
+
+        private JumpPoint rightFloor;
+        private JumpPoint leftFloor;
+        private JumpPoint centerFloor;
+        private JumpPoint[] attackPoints;
+
+        private States[] attackSequence;
+        private int attackIndex;
         private bool clockWise;
+        private bool recovering;
 
-        private BoxCollider rotColl;
-        private Vector2 jumpPos0;
-        private Vector2 jumpPos1;
-        private Vector2 jumpPos2;
-        private int stateIndex;
-        private int chosenSequence;
+        private LineRenderer beam;
+        private Sound3D chargeSound;
+        private Timer slowMotion;
+        private List<float> screamRings = new();
 
-        private bool invulnerable;
-        private float speedMult;
+        private Tile bossScreen;
+        private Tile playerScreen;
 
-        private Sprite cannonPart1;
-        private Sprite cannonPart2;
-        private Sprite cannon;
-        private Vector2 cannonPos;
-        public const float CannonLength = 12;
+        private bool CanBeHit => !recovering && !stateMachine.Is(States.Cinematic) && !stateMachine.Is(States.Jumping) && !stateMachine.Is(States.Hit) && !stateMachine.Is(States.Dead);
+        private bool PlayerIsClose => Vector2.DistanceSquared(MiddlePos, player.MiddlePos) < closeDistance * closeDistance;
 
-        private ParticleType dust;
-        private bool invicibleTimer;
-        private List<float> circleLengths = new();
-
-        private static Tile healthTile;
-        public static Tile PlayerHealthTile;
-        private int healthTileIndex = 1;
-
-        private float rotation
+        //Multiplies the time taken by attacks
+        private float AttackTimeScale => Health switch
         {
-            get => rotColl.Rotation;
-            set
+            1 => 0.5f,
+            2 => 0.7f,
+            _ => 1
+        };
+
+        private struct JumpPoint
+        {
+            public Vector2 Pos;
+            public float Rotation;
+
+            public JumpPoint(Vector2 pos, float rotation)
             {
-                rotColl.Rotation = value;
-                Sprite.Rotation = value;
+                Pos = pos;
+                Rotation = rotation;
             }
         }
 
-        public Boss(Vector2 position) : base(position, new BoxCollider(Vector2.Zero, 24, 16, 0, new Vector2(12, 8)), new Sprite(Color.White))
+        public Boss(Vector2 position, Vector2[] jumpPositions) : base(position, new BoxCollider(Vector2.Zero, width, height, 0, halfSize), new Sprite(Color.White))
         {
-            player = Platformer.Player;
+            boxCollider = (BoxCollider)Collider;
 
-            rotColl = (BoxCollider)Collider;
+            if (jumpPositions != null)
+            {
+                //The boss rotates around its center, so it has to be moved to touch the walls when it's on its side
+                Vector2 wallOffset = new Vector2((width - height) / 2, 0);
 
-            cannonPart1 = new Sprite(DataManager.Textures["Boss/arm"]);
-            cannon = new Sprite(DataManager.Textures["Boss/gunArm"]);
+                //Same order as the points placed in LDtk
+                rightFloor = new JumpPoint(jumpPositions[0], 0);
+                leftFloor = new JumpPoint(jumpPositions[1], 0);
+                JumpPoint leftWall = new JumpPoint(jumpPositions[2] - wallOffset, MathHelper.PiOver2);
+                JumpPoint ceiling = new JumpPoint(jumpPositions[3], MathHelper.Pi);
+                JumpPoint rightWall = new JumpPoint(jumpPositions[4] + wallOffset, -MathHelper.PiOver2);
+                centerFloor = new JumpPoint(jumpPositions[5], 0);
 
-            cannonPart1.Origin = Vector2.UnitY;
-            cannonPart2 = cannonPart1.Copy();
-
-            AddComponent(cannonPart1);
-            AddComponent(cannonPart2);
-            AddComponent(cannon);
+                attackPoints = new JumpPoint[] { rightFloor, leftFloor, leftWall, ceiling, rightWall };
+            }
 
             Sprite.Add(AnimData.All["Boss"]);
-            Sprite.Origin = new Vector2(rotColl.Width, rotColl.Height) / 2;
-            Sprite.Offset = Sprite.Origin;
+            Sprite.Origin = halfSize;
+            Sprite.Offset = halfSize;
 
-            dust = Particles.Dust.Copy();
+            AddComponent(Cannon = new BossCannon());
         }
 
         public override void Awake()
         {
             base.Awake();
 
-            player.Health = 3;
+            player = Platformer.Player;
+            Visible = false;
 
-            healthTile = (Tile)Engine.CurrentMap.Instantiate(new Tile(new Vector2(211, 120), 34, 19, new Sprite(DataManager.Objects["scenery/bossScreen1"])));
-            PlayerHealthTile = (Tile)Engine.CurrentMap.Instantiate(new Tile(new Vector2(218, 162), 22, 14, new Sprite(DataManager.Objects["scenery/playerHealth4"])));
-            PlayerHealthTile.Layer = -1;
-            healthTile.Layer = -1;
-            player.OnDamage += (health) => PlayerHealthTile.Sprite.Texture = DataManager.Objects["scenery/playerHealth" + (health + 1).ToString()];
-
-            speedMult = GetSpeed();
-
-            List<IdentifierTrigger> idTrigs = Engine.CurrentMap.Data.GetEntities<IdentifierTrigger>();
-
-            idTrigs.RemoveAll((trig) => trig.Id >= 100);
-            idTrigs.Sort((t1, t2) => t1.Id.CompareTo(t2.Id));
-
-            jumpPos0 = idTrigs[0].Pos;
-            jumpPos1 = idTrigs[1].Pos;
-            jumpPos2 = idTrigs[idTrigs.Count - 1].Pos;
-            idTrigs.RemoveAt(idTrigs.Count - 1);
-
-            foreach (IdentifierTrigger s in idTrigs)
-                EscapePoints.Add(s.Pos);
-
-            stateMachine = new StateMachine<States>(States.Waiting);
-
-            stateMachine.SetStateFunctions(States.Waiting, () => AddComponent(new Coroutine(Waiting())), null, null);
-            stateMachine.SetStateFunctions(States.MachineGun, () => AddComponent(new Coroutine(MachineGun())), null, null);
-            stateMachine.SetStateFunctions(States.EnergyBeam, () => AddComponent(new Coroutine(EnergyBeam())), null, null);
-            stateMachine.SetStateFunctions(States.Missile, () => AddComponent(new Coroutine(Missile())), null, null);
-            stateMachine.SetStateFunctions(States.Jumping, () => AddComponent(new Coroutine(Jump())), null, null);
-            stateMachine.SetStateFunctions(States.Dead, () => AddComponent(new Coroutine(DestroyWall())), null, null);
-
+            stateMachine = new StateMachine<States>(States.Cinematic);
+            SetStateRoutine(States.Waiting, Waiting);
+            SetStateRoutine(States.Jumping, Jumping);
+            SetStateRoutine(States.MachineGun, MachineGun);
+            SetStateRoutine(States.EnergyBeam, EnergyBeam);
+            SetStateRoutine(States.Missile, Missile);
+            SetStateRoutine(States.Hit, TakeHit);
+            SetStateRoutine(States.Dead, Dying);
             AddComponent(stateMachine);
+
+            if (!Dead)
+                player.Health = playerFightHealth;
+
+            bossScreen = AddScreen(bossScreenPos, 34, 19);
+            playerScreen = AddScreen(playerScreenPos, 22, 14);
+            UpdateBossScreen(Dead ? 0 : Health);
+            UpdatePlayerScreen(player.Health);
 
             if (Dead)
             {
-                Visible = false;
-
-                /*AddComponent(new Coroutine(Wait()));
-                IEnumerator Wait()
-                {
-                    yield return null;
-                    Entity pl = Engine.CurrentMap.Data.GetEntity<SolidPlatform>();
-                    if (pl != null)
-                        pl.SelfDestroy();
-                    SelfDestroy();
-
-                    player.Health = 1;
-                    healthTile.Sprite.Texture = DataManager.Objects["scenery/bossScreen5"];
-
-                    if (Engine.CurrentMap.Data.GetEntity<PushingFire>() == null)
-                    {
-                        PushingFire p = (PushingFire)Engine.CurrentMap.Instantiate(new PushingFire(LevelManagerCurrentLevel.Pos, 64));
-                        p.Height = LevelManagerCurrentLevel.Height;
-                        p.GetComponent<HurtBox>().Trigger.Height = p.Height;
-                        p.ChangeSpeed(64);
-                    }
-
-                }*/
+                OpenExit();
+                SelfDestroy();
                 return;
             }
 
-            stateMachine.Switch(States.Cinematic);
-            Visible = false;
+            ChooseAttackSequence();
+
+            player.OnDamage += UpdatePlayerScreen;
+            player.OnDeath += EndSlowMotion;
         }
 
-        public void Start(bool fast)
+        public void Start(bool skipEntrance)
         {
-            //throw new NotImplementedException();
-            Visible = true;
+            if (Dead)
+                return;
 
-            if (!fast)
-            {
-                Pos = Pos + new Vector2(120, -208);
-                invulnerable = true;
-                AddComponent(new Coroutine(BezierJump(Pos, Pos - new Vector2(120, -208), 0.4f, 0, true), Coroutine.WaitSeconds(1), Scream()));
-            }
-            else
-                AddComponent(new Coroutine(Scream()));
+            Visible = true;
+            AddComponent(new Coroutine(Intro(skipEntrance)));
         }
 
         public override void Update()
@@ -173,734 +179,517 @@ namespace Unnamed
             base.Update();
 
             if (!stateMachine.Is(States.EnergyBeam) && !stateMachine.Is(States.Dead))
-                SetCannonPos();
+                Cannon.Aim(player.MiddlePos);
 
-            if (!stateMachine.Is(States.Dead) && Collider.Collide(Platformer.Player.Collider))
+            for (int i = 0; i < screamRings.Count; i++)
+                screamRings[i] += screamRingSpeed * Engine.Deltatime;
+
+            if (Collider.Collide(player.Collider))
                 Hit();
-        }
-
-        public IEnumerator Jump()
-        {
-            invulnerable = true;
-            Vector2 init = Pos;
-            Vector2 jumpPos = MiddlePos.X - GameState.CurrentLevel.Pos.X < GameState.CurrentLevel.Size.X / 2 ? jumpPos0 : jumpPos1;
-
-            if (Pos == jumpPos0)
-                jumpPos = jumpPos1;
-            else if (Pos == jumpPos1)
-                jumpPos = jumpPos0;
-
-            if (Vector2.DistanceSquared(player.Pos, jumpPos) <= 40 * 40)
-                jumpPos = jumpPos2;
-
-            int id = Rand.NextInt(0, EscapePoints.Count);
-            Vector2 target = EscapePoints[id];
-            while (target == Pos || target == jumpPos || Vector2.DistanceSquared(player.Pos, target) <= 40 * 40)
-            {
-                id = Rand.NextInt(0, EscapePoints.Count);
-                target = EscapePoints[id];
-            }
-
-            AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
-
-            IEnumerator enumerator;
-            float t = 0.4f;
-            SwitchRot(0, t);
-            AddComponent(new Timer(t - 0.3f, null, () =>
-            {
-                AddComponent(new Sound3D("SFX/Boss/JumpLandSlam", autoRemove: true));
-            }));
-            if ((jumpPos == jumpPos0 && Pos == jumpPos1) || (jumpPos == jumpPos1 && Pos == jumpPos0))
-                enumerator = BezierJump(init, jumpPos, t, 200, null);
-            else
-                enumerator = BezierJump(init, jumpPos, t, 0, true);
-
-            while (enumerator.MoveNext())
-            { yield return null; }
-            EmitLandingParticules();
-
-            t += 0.1f;
-            SwitchRot(id, t);
-            AddComponent(new Timer(t - 0.3f, null, () =>
-            {
-                AddComponent(new Sound3D("SFX/Boss/JumpLandSlam", autoRemove: true));
-            }));
-            if ((target == jumpPos0 && Pos == jumpPos1) || (target == jumpPos1 && Pos == jumpPos0))
-                enumerator = BezierJump(jumpPos, target, t, 200, null);
-            else
-                enumerator = BezierJump(jumpPos, target, t, 0, false);
-
-            while (enumerator.MoveNext())
-                yield return null;
-            EmitLandingParticules();
-
-            if (!invicibleTimer)
-                invulnerable = false;
-            NextState();
-        }
-
-        private void EmitLandingParticules()
-        {
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, rotColl.WorldVertices[2], rotColl.WorldVertices[3], 30, rotation);
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, rotColl.WorldVertices[2], rotColl.WorldVertices[3], 30, rotation + 180);
-        }
-
-        private void SwitchRot(int rotId, float time)
-        {
-            float initRot = rotation;
-            float toRot;
-
-            switch (rotId)
-            {
-                case 0:
-                case 1:
-                    toRot = 0;
-                    break;
-                case 2:
-                    toRot = 90;
-                    break;
-                case 3:
-                    toRot = 270;
-                    break;
-                case 4:
-                    toRot = 180;
-                    break;
-                default:
-                    toRot = 0;
-                    break;
-            }
-
-            if (initRot == toRot)
-                return;
-
-            toRot = MathHelper.ToRadians(toRot);
-
-            AddComponent(new Timer(time, (timer) =>
-            {
-                if (initRot > (float)Math.PI / 2 && initRot < (float)Math.PI)
-                    rotation = MathHelper.Lerp(initRot, toRot + (float)Math.PI * 2, timer.AmountCompleted());
-                else
-                    rotation = MathHelper.Lerp(initRot, toRot, timer.AmountCompleted());
-
-            }, () =>
-            {
-
-                rotation = toRot;
-            }
-            ));
-        }
-
-        public IEnumerator Waiting()
-        {
-            cannonPart1.Color = Color.White;
-            cannonPart2.Color = Color.White;
-            cannon.Color = Color.White;
-
-            float approxRot = (float)Math.Round(MathHelper.ToDegrees(rotation));
-
-            if (approxRot == 90)
-                Sprite.Play("wallRight");
-            else if (approxRot == 270)
-                Sprite.Play("wallRight");
-            else
-                Sprite.Play("idle");
-            yield return 0;
-            stateMachine.Switch(attackSequences[chosenSequence][stateIndex]);
-        }
-
-        public IEnumerator MachineGun()
-        {
-            cannonPart1.Color = Color.Yellow;
-            cannonPart2.Color = Color.Yellow;
-            cannon.Color = Color.Yellow;
-            clockWise = !clockWise;
-
-            yield return new Coroutine.WaitForSeconds(1 * speedMult);
-            yield return new Coroutine.PausedUntil(() => !Close());
-
-            int numBullets = 3;
-            float range = 10;
-
-            float initAngle = (player.MiddlePos - cannonPos).ToAngleDegrees();
-
-            initAngle -= range / 2 * (clockWise ? 1 : -1);
-
-            float increment = range / numBullets * (clockWise ? 1 : -1);
-            for (int i = 0; i < numBullets; i++)
-            {
-
-                var m = Engine.CurrentMap.Instantiate(new MachineGunBullet(cannonPos, initAngle + i * increment));
-                GameState.CurrentLevel.DestroyOnUnload(m);
-
-                Platformer.GameCam.Shake(0.3f, 0.7f);
-                yield return new Coroutine.WaitForSeconds(0.1f);
-            }
-
-            cannonPart1.Color = Color.White;
-            cannonPart2.Color = Color.White;
-            cannon.Color = Color.White;
-
-            NextState();
-        }
-
-        public IEnumerator EnergyBeam()
-        {
-            cannonPart1.Color = Color.Green;
-            cannonPart2.Color = Color.Green;
-            cannon.Color = Color.Green;
-
-            Vector2 targDir = cannonPos + (player.MiddlePos - cannonPos).Normalized() * 1000;
-            RaycastData r = Raycast.FastRay(cannonPos, targDir, GameState.CurrentGrid.GridCollider);
-
-            if (r.Hit)
-                targDir = r.EndPoint;
-
-            LineRenderer l = (LineRenderer)AddComponent(new LineRenderer(cannonPos, targDir, null, 1, Color.LightCoral, null, null));
-
-            Sound3D sfx = new("SFX/Boss/ChargeBeam", autoRemove: true);
-            AddComponent(sfx);
-
-            float timer = 0.7f * speedMult;
-            for (int i = 0; timer >= 0; i++)
-            {
-                targDir = cannonPos + (player.MiddlePos - cannonPos).Normalized() * 1000;
-                r = Raycast.FastRay(cannonPos, targDir, GameState.CurrentGrid.GridCollider);
-                if (r.Hit)
-                    targDir = r.EndPoint;
-
-                SetCannonPos();
-                l.Positions[0] = cannonPos;
-                l.Positions[1] = targDir;
-
-                timer -= Engine.Deltatime;
-                yield return 0;
-            }
-
-            yield return new Coroutine.WaitForSeconds(0.3f * speedMult);
-            yield return new Coroutine.PausedUntil(() => !Close());
-
-            sfx.Stop();
-            AddComponent(new Sound3D("SFX/Boss/BeamExplode", autoRemove: true));
-
-            l.Thickness = 5;
-            ParticleType fastFire = Particles.Fire.Copy();
-            fastFire.SpeedMin = 10;
-            fastFire.SpeedMax = 20;
-            fastFire.Acceleration = Vector2.Zero;
-
-            timer = 0.5f;
-            for (int i = 0; timer >= 0; i++)
-            {
-                if (i % 2 == 0)
-                    l.Thickness += 1;
-                else
-                    l.Thickness -= 1;
-
-
-                timer -= Engine.Deltatime;
-                l.Positions[0] = cannonPos;
-
-                Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, l.Positions[0], 4);
-
-                float n1 = VectorHelper.Normal(l.Positions[0] - l.Positions[1]).ToAngleDegrees();
-                float n2 = VectorHelper.Normal2(l.Positions[0] - l.Positions[1]).ToAngleDegrees();
-                Engine.CurrentMap.MiddlegroundSystem.Emit(fastFire, l.Positions[0], l.Positions[1], 1, n1);
-                Engine.CurrentMap.MiddlegroundSystem.Emit(fastFire, l.Positions[0], l.Positions[1], 1, n2);
-
-
-                if (Collision.LineBoxCollision((AABBCollider)player.Collider, l.Positions[0], l.Positions[1]))
-                    player.Damage();
-
-                Platformer.GameCam.LightShake();
-                yield return 0;
-            }
-
-            timer = 0.3f;
-            for (int i = 0; timer >= 0; i++)
-            {
-                l.Thickness = (int)(5 * timer / 0.3f);
-                timer -= Engine.Deltatime;
-
-                yield return 0;
-            }
-
-            cannonPart1.Color = Color.White;
-            cannonPart2.Color = Color.White;
-            cannon.Color = Color.White;
-
-            RemoveComponent(l);
-
-            NextState();
-        }
-
-        public IEnumerator Missile()
-        {
-            cannonPart1.Color = Color.Orange;
-            cannonPart2.Color = Color.Orange;
-            cannon.Color = Color.Orange;
-            yield return new Coroutine.WaitForSeconds(0.7f * speedMult);
-            yield return new Coroutine.PausedUntil(() => !Close());
-
-            Engine.CurrentMap.Instantiate(new HomingMissile(cannonPos, -45));
-
-            cannonPart1.Color = Color.White;
-            cannonPart2.Color = Color.White;
-            cannon.Color = Color.White;
-            yield return new Coroutine.WaitForSeconds(1 * speedMult);
-
-            NextState();
-        }
-
-        public void Teleport()
-        {
-            Vector2 farthest = Vector2.Zero;
-            float d = 0;
-            float d2;
-            foreach (Vector2 v in EscapePoints)
-            {
-                d2 = Vector2.DistanceSquared(v, player.MiddlePos);
-                if (d2 >= d)
-                {
-                    farthest = v;
-                    d = d2;
-                }
-            }
-
-            Pos = farthest;
-            //Pos = EscapePoints[Rand.NextInt(0, EscapePoints.Count)];
-        }
-
-        private void NextState()
-        {
-            stateIndex++;
-
-            if (stateIndex >= attackSequences[chosenSequence].Length)
-            {
-                stateMachine.Switch(States.Jumping);
-                stateIndex = -1;
-                chosenSequence = Rand.NextInt(0, attackSequences.Length);
-            }
-            else
-                stateMachine.Switch(States.Waiting);
-        }
-
-        public void Hit()
-        {
-            if (invulnerable)
-                return;
-
-            invulnerable = true;
-            invicibleTimer = true;
-            AddComponent(new Timer(2, null, () => { invulnerable = false; invicibleTimer = false; }));
-
-            if (!stateMachine.Is(States.Jumping))
-            {
-                if (stateMachine.Is(States.EnergyBeam) && TryGetComponent<LineRenderer>(out LineRenderer l))
-                {
-                    int orig = l.Thickness;
-                    AddComponent(new Timer(0.5f, (timer) => l.Thickness = (int)(orig * timer.Value / timer.MaxValue), () => RemoveComponent(l)));
-                }
-
-                RemoveAllComponentsOfType<Coroutine>();
-                AddComponent(new Coroutine(Hit2()));
-            }
-
-            IEnumerator Hit2()
-            {
-                Health--;
-                healthTileIndex++;
-                healthTile.Sprite.Texture = DataManager.Objects["scenery/bossScreen" + healthTileIndex.ToString()];
-
-                string path = Health is 0
-                    ? "SFX/Boss/HitFinal"
-                    : "SFX/Boss/Hit";
-                AddComponent(new Sound3D(path, true));
-
-                stateMachine.Switch(States.Hit);
-
-                Sprite.Play("hit");
-                Sprite.Origin = new Vector2(24);
-                Sprite.OnChange = () =>
-                {
-                    Sprite.Origin = new Vector2(rotColl.Width, rotColl.Height);
-                    Sprite.OnChange = null;
-                };
-
-                Platformer.Freeze(0.2f);
-                Platformer.GameCam.Shake(0.4f, 2);
-
-                bool stop = false;
-                Action resetTimeScale = () =>
-                {
-                    Platformer.TimeScale = 1f;
-                    stop = true;
-                };
-                Platformer.Player.OnDeath += resetTimeScale;
-
-                yield return new Coroutine.WaitForSeconds(0.4f);
-
-
-                AddComponent(new Timer(0.3f, (t) =>
-                {
-                    if (stop)
-                    {
-                        t.End();
-                        return;
-                    }
-
-                    Platformer.TimeScale = 0.2f + t.AmountCompleted() * 0.7f;
-                }, () =>
-                {
-                    Platformer.TimeScale = 1; Platformer.Player.OnDeath -= resetTimeScale;
-                }));
-
-                AddComponent(new Timer(0.2f, (t) =>
-                {
-                    Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Spark, Collider.Bounds, 3);
-                }, null));
-
-                //yield return new Coroutine.WaitForSeconds(0.7f);
-
-                AddComponent(new Timer(1, (t) =>
-                {
-                    Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Fire, Collider.Bounds, 1);
-                }, null));
-
-                Platformer.GameCam.LightShake();
-
-
-                speedMult = GetSpeed();
-
-                stateMachine.Switch(States.Jumping);
-                stateIndex = -1;
-                chosenSequence = Rand.NextInt(0, attackSequences.Length);
-
-                Platformer.GameCam.LightShake();
-
-                Vector2 dir = (MiddlePos - player.MiddlePos).Normalized();
-                Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Explosion, Collider.Bounds, 20);
-
-                if (Health <= 0)
-                    stateMachine.Switch(States.Dead);
-            }
-        }
-
-        private bool Close()
-            => Vector2.DistanceSquared(MiddlePos, player.MiddlePos) < 30 * 30;
-
-        private float GetSpeed()
-        {
-            switch (Health)
-            {
-                case 1: return 0.5f;
-                case 2: return 0.7f;
-                case 3: return 1;
-                case 4: return 1;
-                case 5: return 1;
-            }
-
-            return 1;
-        }
-
-        public IEnumerator BezierJump(Vector2 init, Vector2 to, float jumpTime, float height, bool? cubicIn)
-        {
-            float time = 0;
-
-            Vector2[] controlPoints = new Vector2[] { init, new Vector2((init.X + to.X) / 2, init.Y - height), to };
-            while (time < jumpTime)
-            {
-                if (cubicIn == true)
-                    Pos.Y = Bezier.Quadratic(controlPoints, Ease.CubicIn(time / jumpTime)).Y;
-                else if (cubicIn == false)
-                    Pos.Y = Bezier.Quadratic(controlPoints, Ease.CubicOut(time / jumpTime)).Y;
-                else
-                    Pos.Y = Bezier.Quadratic(controlPoints, time / jumpTime).Y;
-
-                Pos.X = Vector2.Lerp(init, to, time / jumpTime).X;
-
-                time += Engine.Deltatime;
-                yield return 0;
-            }
-
-            Pos = to;
-
-            Platformer.GameCam.LightShake();
-
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, 6, new Rectangle((int)Pos.X, (int)Pos.Y + rotColl.Height - 3, rotColl.Width, 3), null, 0, Particles.Dust.Color);
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, 6, new Rectangle((int)Pos.X, (int)Pos.Y + rotColl.Height - 3, rotColl.Width, 3), null, 180, Particles.Dust.Color);
         }
 
         public override void Render()
         {
             base.Render();
 
-            //build a boss health bar and player health bar
-
-            Drawing.EndPrimitives();
-            Drawing.BeginPrimitives(Engine.PrimitivesRenderTarget, null, BlendState.Opaque);
-
-            foreach (float c in circleLengths)
+            foreach (float radius in screamRings)
             {
-                if (c > 0)
-                    Drawing.DrawCircle(MiddlePos, c, 0.1f, Color.White);
-
-                float t = 1.02f * c - 12;
-                if (t > 0)
-                    Drawing.DrawCircle(MiddlePos, t, 0.1f, Color.Transparent);
+                int thickness = (int)(12 - 0.02f * radius);
+                if (thickness > 0)
+                    Drawing.DrawCircleEdge(MiddlePos, radius, 0.05f, Color.White, thickness);
             }
-
-            Drawing.EndPrimitives();
-            Drawing.BeginPrimitives(Engine.PrimitivesRenderTarget);
-        }
-
-        public void SetCannonPos(float jitter = 1)
-        {
-            float finalRot = (player.MiddlePos - MiddlePos).ToAngleRad();
-
-            float rot1 = rotation + 3 * (float)Math.PI / 2 + Rand.NextFloat(-1, 1) * (float)Math.PI / 4;
-            if (rot1 < 0)
-                rot1 += (float)Math.PI * 2;
-            rot1 %= (float)Math.PI * 2;
-
-            float rot2 = (float)(Rand.NextDouble() * Math.PI * 2);
-
-            cannonPart2.Rotation += 0.01f * jitter;
-            cannonPart1.Rotation = Rot(cannonPart1.Rotation, rot1, 0.05f * jitter);
-            cannonPart2.Rotation = Rot(cannonPart2.Rotation, rot2, 0.02f * jitter);
-            cannon.Rotation = finalRot;
-
-
-            cannonPart1.Offset = rotColl.WorldVertices[0] - Pos + VectorHelper.Rotate(new Vector2(6, 4), rotation);
-            cannonPart2.Offset = cannonPart1.Offset + VectorHelper.Rotate(new Vector2(CannonLength, 0), cannonPart1.Rotation);
-            cannon.Offset = cannonPart2.Offset + VectorHelper.Rotate(new Vector2(CannonLength, 0), cannonPart2.Rotation);
-
-            cannonPos = Pos + cannon.Offset + VectorHelper.Rotate(new Vector2(21, 3), cannon.Rotation);
-        }
-
-        private float Rot(float from, float to, float lerp)
-        {
-            if (Math.Abs(to - from) < Math.Abs(to - (float)Math.PI * 2 - from))
-                return MathHelper.Lerp(from, to, lerp);
-            else
-                return MathHelper.Lerp(from, to - (float)Math.PI * 2, lerp);
-        }
-
-        private IEnumerator Scream()
-        {
-            invulnerable = true;
-            player.Velocity += (player.MiddlePos - MiddlePos).Normalized() * 300 + new Vector2(0, -200);
-
-            Platformer.Music.getPlaybackState(out FMOD.Studio.PLAYBACK_STATE state);
-
-            if (state != FMOD.Studio.PLAYBACK_STATE.PLAYING)
-                Platformer.Music = Audio.PlayEvent("Soundtrack/Chase");
-            else
-            {
-                Platformer.Music.getDescription(out var description);
-                description.getPath(out var path);
-                if (!path.Contains("Chase"))
-                {
-                    Audio.StopEvent(Platformer.Music, true);
-                    Platformer.Music = Audio.PlayEvent("Soundtrack/Chase");
-                }
-            }
-
-            Audio.PlayEvent("SFX/Boss/Scream/Long");
-
-            Platformer.GameCam.Shake(0.5f * 5, 1);
-            AddComponent(new Coroutine(FreezeInput(0.5f * 5 + 2)));
-
-            for (int i = 0; i < 5; i++)
-            {
-                AddComponent(new Coroutine(AddCircle()));
-                yield return new Coroutine.WaitForSeconds(0.5f);
-            }
-
-            yield return new Coroutine.WaitForSeconds(2);
-
-            circleLengths.Clear();
-            stateMachine.Switch(States.Jumping);
-            invulnerable = false;
-
-
-            IEnumerator AddCircle()
-            {
-                int index = circleLengths.Count;
-                circleLengths.Add(1);
-                for (int i = 1; i < 500; i++)
-                {
-                    if (index >= circleLengths.Count)
-                        break;
-
-                    circleLengths[index] = i * 3;
-                    yield return null;
-                }
-
-                if (index < circleLengths.Count)
-                    circleLengths[index] = 0;
-            }
-
-            IEnumerator FreezeInput(float t)
-            {
-                Input.State s = Input.CurrentState;
-                //Input.State oldS = Input.OldState;
-
-                float time = 0;
-                while (time < t)
-                {
-                    Input.CurrentState = new Input.State();
-                    //Input.OldState = new Input.State();
-                    time += Engine.Deltatime;
-                    yield return null;
-                }
-
-                Input.CurrentState = s;
-                //Input.OldState = oldS;
-            }
-        }
-
-        private IEnumerator DestroyWall()
-        {
-            Dead = true;
-
-            AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
-            AddComponent(new Timer(0.2f, null, () =>
-            {
-                AddComponent(new Sound3D("SFX/Boss/JumpLandSlam", autoRemove: true));
-            }));
-
-            IEnumerator e;
-            if (Pos != jumpPos0)
-            {
-                SwitchRot(0, 0.5f);
-                e = BezierJump(Pos, jumpPos0, 0.5f, 50, null);
-                while (e.MoveNext())
-                    yield return null;
-            }
-
-            Vector2 aimed = GameState.CurrentLevel.Pos + new Vector2(464, 112);
-            Vector2 targDir = MiddlePos + (aimed - MiddlePos).Normalized() * 1000;
-
-            float timer = 1.5f;
-            while (timer >= 0)
-            {
-                SetCannonPos();
-                cannon.Rotation = (targDir - MiddlePos).ToAngleRad();
-                cannonPos = Pos + cannon.Offset + VectorHelper.Rotate(new Vector2(21, 3), cannon.Rotation);
-
-                timer -= Engine.Deltatime;
-                yield return 0;
-            }
-
-            cannonPart1.Color = Color.Green;
-            cannonPart2.Color = Color.Green;
-            cannon.Color = Color.Green;
-
-            LineRenderer l = (LineRenderer)AddComponent(new LineRenderer(cannonPos, targDir, null, 1, Color.LightCoral, null, null));
-
-            Sound3D sfx = new("SFX/Boss/ChargeBeam", autoRemove: true);
-            AddComponent(sfx);
-
-            timer = 0.7f * speedMult;
-            while (timer >= 0)
-            {
-                SetCannonPos();
-                cannon.Rotation = (targDir - MiddlePos).ToAngleRad();
-                cannonPos = Pos + cannon.Offset + VectorHelper.Rotate(new Vector2(21, 3), cannon.Rotation);
-
-                l.Positions[0] = cannonPos;
-
-                timer -= Engine.Deltatime;
-                yield return 0;
-            }
-
-            yield return new Coroutine.WaitForSeconds(0.7f);
-            sfx.Stop();
-
-            AddComponent(new Sound3D("SFX/Boss/BeamExplode", autoRemove: true));
-
-            /*Engine.CurrentMap.Data.GetEntity<SolidPlatform>().SelfDestroy();
-            PushingFire p = (PushingFire)Engine.CurrentMap.Instantiate(new PushingFire(LevelManagerCurrentLevel.Pos, 64));
-            p.Height = LevelManagerCurrentLevel.Height;
-            p.GetComponent<HurtBox>().Trigger.Height = p.Height;*/
-
-            player.Health = 1;
-
-            cannonPart1.Color = Color.Green;
-            cannonPart2.Color = Color.Green;
-            cannon.Color = Color.Green;
-
-            l.Thickness = 5;
-            ParticleType fastFire = Particles.Fire.Copy();
-            fastFire.SpeedMin = 10;
-            fastFire.SpeedMax = 20;
-            fastFire.Acceleration = Vector2.Zero;
-
-            SetCannonPos();
-            cannon.Rotation = (targDir - cannon.Offset - MiddlePos).ToAngleRad();
-            cannonPos = Pos + cannon.Offset + VectorHelper.Rotate(new Vector2(21, 3), cannon.Rotation);
-
-            timer = 0.5f;
-            for (int i = 0; timer >= 0; i++)
-            {
-                if (i % 2 == 0)
-                    l.Thickness += 1;
-                else
-                    l.Thickness -= 1;
-
-
-                timer -= Engine.Deltatime;
-                l.Positions[0] = cannonPos;
-
-                Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, l.Positions[0], 4);
-
-                float n1 = VectorHelper.Normal(l.Positions[0] - l.Positions[1]).ToAngleDegrees();
-                float n2 = VectorHelper.Normal2(l.Positions[0] - l.Positions[1]).ToAngleDegrees();
-                Engine.CurrentMap.MiddlegroundSystem.Emit(fastFire, l.Positions[0], l.Positions[1], 1, n1);
-                Engine.CurrentMap.MiddlegroundSystem.Emit(fastFire, l.Positions[0], l.Positions[1], 1, n2);
-
-
-                if (Collision.LineBoxCollision((AABBCollider)player.Collider, l.Positions[0], l.Positions[1]))
-                    player.Damage();
-
-                Platformer.GameCam.LightShake();
-                yield return 0;
-            }
-
-            timer = 0.3f;
-            for (int i = 0; timer >= 0; i++)
-            {
-                l.Thickness = (int)(5 * timer / 0.3f);
-                timer -= Engine.Deltatime;
-
-                yield return 0;
-            }
-
-            cannonPart1.Color = Color.White;
-            cannonPart2.Color = Color.White;
-            cannon.Color = Color.White;
-
-            RemoveComponent(l);
-
-            yield return new Coroutine.WaitForSeconds(1);
-
-            AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
-            e = BezierJump(Pos, GameState.CurrentLevel.Pos + new Vector2(GameState.CurrentLevel.Size.X, 0), 1.5f, 300, false);
-
-            while (e.MoveNext())
-                yield return null;
         }
 
         public override void OnDestroy()
         {
-            var l = Engine.CurrentMap.Data.GetEntities<HomingMissile>();
-            foreach (var e in l)
-                e.SelfDestroy();
+            player.OnDamage -= UpdatePlayerScreen;
+            player.OnDeath -= EndSlowMotion;
 
-            healthTile.SelfDestroy();
-            PlayerHealthTile.SelfDestroy();
+            EndSlowMotion();
+            Platformer.InputLocked = false;
 
             base.OnDestroy();
         }
+
+        #region States
+
+        private void SetStateRoutine(States state, Func<IEnumerator> routine)
+            => stateMachine.SetStateFunctions(state, () => AddComponent(stateCoroutine = new Coroutine(routine())), null, StopStateRoutine);
+
+        //States can be interrupted at any point by a hit, so everything they leave behind is cleaned up here
+        private void StopStateRoutine()
+        {
+            if (stateCoroutine?.ParentEntity != null)
+                stateCoroutine.SelfDestroy();
+
+            chargeSound?.Stop();
+            chargeSound = null;
+
+            FadeBeam(0.5f);
+            Cannon.Color = Color.White;
+        }
+
+        private void ChooseAttackSequence()
+        {
+            attackSequence = attackSequences[Rand.NextInt(0, attackSequences.Length)];
+            attackIndex = 0;
+        }
+
+        private void EndAttack()
+        {
+            attackIndex++;
+            stateMachine.Switch(attackIndex < attackSequence.Length ? States.Waiting : States.Jumping);
+        }
+
+        private IEnumerator Waiting()
+        {
+            bool onWall = Math.Abs(Math.Sin(Rotation)) > 0.5f;
+            Sprite.Play(onWall ? "wallRight" : "idle");
+
+            yield return null;
+
+            stateMachine.Switch(attackSequence[attackIndex]);
+        }
+
+        #endregion
+
+        #region Movement
+
+        private IEnumerator Jumping()
+        {
+            JumpPoint floor = ChooseFloorPoint();
+            JumpPoint target = ChooseAttackPoint(floor);
+
+            AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
+
+            IEnumerator jump = JumpTo(floor, 0.4f, Ease.CubicIn);
+            while (jump.MoveNext())
+                yield return jump.Current;
+
+            jump = JumpTo(target, 0.5f, Ease.CubicOut);
+            while (jump.MoveNext())
+                yield return jump.Current;
+
+            ChooseAttackSequence();
+            stateMachine.Switch(States.Waiting);
+        }
+
+        private JumpPoint ChooseFloorPoint()
+        {
+            JumpPoint floor = MiddlePos.X - GameState.CurrentLevel.Pos.X < GameState.CurrentLevel.Size.X / 2 ? leftFloor : rightFloor;
+
+            if (Pos == leftFloor.Pos)
+                floor = rightFloor;
+            else if (Pos == rightFloor.Pos)
+                floor = leftFloor;
+
+            return IsSafe(floor) ? floor : centerFloor;
+        }
+
+        private JumpPoint ChooseAttackPoint(JumpPoint floor)
+        {
+            JumpPoint[] possible = attackPoints.Where((point) => point.Pos != Pos && point.Pos != floor.Pos && IsSafe(point)).ToArray();
+            return possible[Rand.NextInt(0, possible.Length)];
+        }
+
+        private bool IsSafe(JumpPoint point)
+            => Vector2.DistanceSquared(player.Pos, point.Pos) > safeJumpDistance * safeJumpDistance;
+
+        private IEnumerator JumpTo(JumpPoint target, float time, Func<float, float> verticalEase)
+        {
+            float jumpHeight = 0;
+            if ((Pos == leftFloor.Pos && target.Pos == rightFloor.Pos) || (Pos == rightFloor.Pos && target.Pos == leftFloor.Pos))
+            {
+                jumpHeight = 200;
+                verticalEase = Ease.None;
+            }
+
+            RotateTo(target.Rotation, time);
+            AddComponent(new Timer(time - landSoundAdvance, null, () => AddComponent(new Sound3D("SFX/Boss/JumpLandSlam", autoRemove: true))));
+
+            IEnumerator jump = BezierJump(target.Pos, time, jumpHeight, verticalEase);
+            while (jump.MoveNext())
+                yield return jump.Current;
+
+            SetRotation(target.Rotation);
+            Land();
+        }
+
+        private IEnumerator BezierJump(Vector2 to, float time, float jumpHeight, Func<float, float> verticalEase)
+        {
+            Vector2 from = Pos;
+            Vector2[] controlPoints = new Vector2[] { from, new Vector2((from.X + to.X) / 2, from.Y - jumpHeight), to };
+
+            for (float timer = 0; timer < time; timer += Engine.Deltatime)
+            {
+                Pos.X = MathHelper.Lerp(from.X, to.X, timer / time);
+                Pos.Y = Bezier.Quadratic(controlPoints, verticalEase(timer / time)).Y;
+                yield return null;
+            }
+
+            Pos = to;
+        }
+
+        private void Land()
+        {
+            Platformer.GameCam.LightShake();
+
+            boxCollider.RefreshVertices();
+            Vector2 feet1 = boxCollider.WorldVertices[2];
+            Vector2 feet2 = boxCollider.WorldVertices[3];
+            float direction = MathHelper.ToDegrees(Rotation);
+
+            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, feet1, feet2, 30, direction);
+            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, feet1, feet2, 30, direction + 180);
+        }
+
+        private void SetRotation(float rotation)
+        {
+            Rotation = rotation;
+            boxCollider.Rotation = rotation;
+            Sprite.Rotation = rotation;
+        }
+
+        private void RotateTo(float target, float time)
+            => Rotate(MathHelper.WrapAngle(target - Rotation), time);
+
+        private void Rotate(float amount, float time)
+        {
+            float from = Rotation;
+            AddComponent(new Timer(time, (timer) => SetRotation(from + amount * timer.AmountCompleted()), () => SetRotation(from + amount)));
+        }
+
+        #endregion
+
+        #region Attacks
+
+        private IEnumerator MachineGun()
+        {
+            const int bulletCount = 3;
+            const float range = 10;
+
+            Cannon.Color = Color.Yellow;
+            clockWise = !clockWise;
+
+            yield return new Coroutine.WaitForSeconds(1 * AttackTimeScale);
+            yield return new Coroutine.PausedUntil(() => !PlayerIsClose);
+
+            int sign = clockWise ? 1 : -1;
+            float initAngle = (player.MiddlePos - Cannon.MuzzlePos).ToAngleDegrees() - range / 2 * sign;
+
+            for (int i = 0; i < bulletCount; i++)
+            {
+                Shoot(new MachineGunBullet(Cannon.MuzzlePos, initAngle + i * range / bulletCount * sign));
+                Platformer.GameCam.Shake(0.3f, 0.7f);
+                yield return new Coroutine.WaitForSeconds(0.1f);
+            }
+
+            EndAttack();
+        }
+
+        private IEnumerator Missile()
+        {
+            Cannon.Color = Color.Orange;
+
+            yield return new Coroutine.WaitForSeconds(0.7f * AttackTimeScale);
+            yield return new Coroutine.PausedUntil(() => !PlayerIsClose);
+
+            Shoot(new HomingMissile(Cannon.MuzzlePos));
+            Cannon.Color = Color.White;
+
+            yield return new Coroutine.WaitForSeconds(1 * AttackTimeScale);
+
+            EndAttack();
+        }
+
+        private IEnumerator EnergyBeam()
+        {
+            IEnumerator charge = ChargeBeam(() => player.MiddlePos);
+            while (charge.MoveNext())
+                yield return charge.Current;
+
+            yield return new Coroutine.WaitForSeconds(0.3f * AttackTimeScale);
+            yield return new Coroutine.PausedUntil(() => !PlayerIsClose);
+
+            IEnumerator fire = FireBeam();
+            while (fire.MoveNext())
+                yield return fire.Current;
+
+            EndAttack();
+        }
+
+        private void Shoot(Entity projectile)
+        {
+            Engine.CurrentMap.Instantiate(projectile);
+            GameState.CurrentLevel.DestroyOnUnload(projectile);
+        }
+
+        private IEnumerator ChargeBeam(Func<Vector2> target)
+        {
+            Cannon.Color = Color.Green;
+            Cannon.Aim(target());
+
+            beam = (LineRenderer)AddComponent(new LineRenderer(Cannon.MuzzlePos, BeamEnd(target()), null, 1, Color.LightCoral));
+            chargeSound = (Sound3D)AddComponent(new Sound3D("SFX/Boss/ChargeBeam", autoRemove: true));
+
+            for (float timer = 0.7f * AttackTimeScale; timer >= 0; timer -= Engine.Deltatime)
+            {
+                Cannon.Aim(target());
+                beam.Positions[0] = Cannon.MuzzlePos;
+                beam.Positions[1] = BeamEnd(target());
+                yield return null;
+            }
+        }
+
+        private IEnumerator FireBeam()
+        {
+            chargeSound.Stop();
+            AddComponent(new Sound3D("SFX/Boss/BeamExplode", autoRemove: true));
+
+            Vector2 start = beam.Positions[0];
+            Vector2 end = beam.Positions[1];
+            float side1 = VectorHelper.Normal(start - end).ToAngleDegrees();
+            float side2 = VectorHelper.Normal2(start - end).ToAngleDegrees();
+
+            bool thick = false;
+            for (float timer = 0.5f; timer >= 0; timer -= Engine.Deltatime)
+            {
+                thick = !thick;
+                beam.Thickness = thick ? beamThickness + 1 : beamThickness;
+
+                Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Dust, start, 4);
+                Engine.CurrentMap.MiddlegroundSystem.Emit(beamFire, start, end, 1, side1);
+                Engine.CurrentMap.MiddlegroundSystem.Emit(beamFire, start, end, 1, side2);
+
+                if (Collision.LineBoxCollision((AABBCollider)player.Collider, start, end))
+                    player.Damage();
+
+                Platformer.GameCam.LightShake();
+                yield return null;
+            }
+
+            FadeBeam(0.3f);
+            yield return new Coroutine.WaitForSeconds(0.3f);
+        }
+
+        private void FadeBeam(float time)
+        {
+            if (beam == null)
+                return;
+
+            LineRenderer faded = beam;
+            int thickness = faded.Thickness;
+            beam = null;
+
+            AddComponent(new Timer(time, (timer) => faded.Thickness = (int)(thickness * timer.Value / timer.MaxValue), () => RemoveComponent(faded)));
+        }
+
+        private Vector2 BeamEnd(Vector2 target)
+        {
+            Vector2 end = Cannon.MuzzlePos + (target - Cannon.MuzzlePos).Normalized() * beamLength;
+            return Raycast.FastRay(Cannon.MuzzlePos, end, GameState.CurrentGrid.GridCollider).EndPoint;
+        }
+
+        private static ParticleType CreateBeamFire()
+        {
+            ParticleType fire = Particles.Fire.Copy();
+            fire.SpeedMin = 10;
+            fire.SpeedMax = 20;
+            fire.Acceleration = Vector2.Zero;
+            return fire;
+        }
+
+        #endregion
+
+        #region Health
+
+        public void Hit()
+        {
+            if (!CanBeHit)
+                return;
+
+            recovering = true;
+            AddComponent(new Timer(invincibilityTime, null, () => recovering = false));
+
+            //The interrupted routine must not run anymore, it could switch to another state
+            StopStateRoutine();
+            stateMachine.Switch(States.Hit);
+        }
+
+        private IEnumerator TakeHit()
+        {
+            Health--;
+            UpdateBossScreen(Health);
+
+            AddComponent(new Sound3D(Health <= 0 ? "SFX/Boss/HitFinal" : "SFX/Boss/Hit", autoRemove: true));
+
+            Sprite.Play("hit");
+            Sprite.Origin = new Vector2(Sprite.Width, Sprite.Height) / 2;
+            Sprite.OnChange = () =>
+            {
+                Sprite.Origin = halfSize;
+                Sprite.OnChange = null;
+            };
+
+            Platformer.Freeze(0.2f);
+            Platformer.GameCam.Shake(0.4f, 2);
+
+            yield return new Coroutine.WaitForSeconds(0.4f);
+
+            slowMotion = (Timer)AddComponent(new Timer(0.3f, (timer) => Platformer.TimeScale = 0.2f + timer.AmountCompleted() * 0.7f, EndSlowMotion));
+            AddComponent(new Timer(0.2f, (timer) => Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Spark, Collider.Bounds, 3)));
+            AddComponent(new Timer(1, (timer) => Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Fire, Collider.Bounds, 1)));
+
+            Engine.CurrentMap.MiddlegroundSystem.Emit(Particles.Explosion, Collider.Bounds, 20);
+            Platformer.GameCam.LightShake();
+
+            stateMachine.Switch(Health <= 0 ? States.Dead : States.Jumping);
+        }
+
+        private void EndSlowMotion()
+        {
+            if (slowMotion == null)
+                return;
+
+            slowMotion.Paused = true;
+            slowMotion = null;
+            Platformer.TimeScale = 1;
+        }
+
+        private Tile AddScreen(Vector2 levelPosition, int width, int height)
+        {
+            Tile screen = new Tile(GameState.CurrentLevel.Pos + levelPosition, width, height, new Sprite()) { Layer = -1 };
+            Engine.CurrentMap.Instantiate(screen);
+            GameState.CurrentLevel.DestroyOnUnload(screen);
+            return screen;
+        }
+
+        private void UpdateBossScreen(int health)
+            => bossScreen.Sprite.Texture = DataManager.Objects["scenery/bossScreen" + (initHealth - health + 1)];
+
+        private void UpdatePlayerScreen(int health)
+            => playerScreen.Sprite.Texture = DataManager.Objects["scenery/playerHealth" + (health + 1)];
+
+        #endregion
+
+        #region Cinematics
+
+        private IEnumerator Intro(bool skipEntrance)
+        {
+            if (!skipEntrance)
+            {
+                Vector2 landPos = Pos;
+                Pos += introJumpOffset;
+
+                IEnumerator jump = BezierJump(landPos, 0.4f, 0, Ease.CubicIn);
+                while (jump.MoveNext())
+                    yield return jump.Current;
+
+                Land();
+                yield return new Coroutine.WaitForSeconds(1);
+            }
+
+            player.Velocity += (player.MiddlePos - MiddlePos).Normalized() * 300 + new Vector2(0, -200);
+            Platformer.InputLocked = true;
+
+            PlayChaseMusic();
+            Audio.PlayEvent("SFX/Boss/Scream/Long");
+            Platformer.GameCam.Shake(screamRingCount * screamRingInterval, 1);
+
+            for (int i = 0; i < screamRingCount; i++)
+            {
+                screamRings.Add(1);
+                yield return new Coroutine.WaitForSeconds(screamRingInterval);
+            }
+
+            yield return new Coroutine.WaitForSeconds(screamEndTime);
+
+            screamRings.Clear();
+            Platformer.InputLocked = false;
+            stateMachine.Switch(States.Jumping);
+        }
+
+        private static void PlayChaseMusic()
+        {
+            Platformer.Music.getPlaybackState(out PLAYBACK_STATE state);
+            Platformer.Music.getDescription(out EventDescription description);
+            description.getPath(out string path);
+
+            if (state == PLAYBACK_STATE.PLAYING && path != null && path.Contains("Chase"))
+                return;
+
+            Audio.StopEvent(Platformer.Music);
+            Platformer.Music = Audio.PlayEvent("Soundtrack/Chase");
+        }
+
+        private IEnumerator Dying()
+        {
+            Dead = true;
+            Vector2 exitPos = GetExits().First().MiddlePos;
+
+            if (Pos != leftFloor.Pos)
+            {
+                AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
+                RotateTo(leftFloor.Rotation, 0.5f);
+                AddComponent(new Timer(0.5f - landSoundAdvance, null, () => AddComponent(new Sound3D("SFX/Boss/JumpLandSlam", autoRemove: true))));
+
+                IEnumerator jump = BezierJump(leftFloor.Pos, 0.5f, 50, Ease.None);
+                while (jump.MoveNext())
+                {
+                    Cannon.Aim(exitPos);
+                    yield return jump.Current;
+                }
+
+                Land();
+            }
+
+            for (float timer = 1.5f; timer >= 0; timer -= Engine.Deltatime)
+            {
+                Cannon.Aim(exitPos);
+                yield return null;
+            }
+
+            IEnumerator charge = ChargeBeam(() => exitPos);
+            while (charge.MoveNext())
+                yield return charge.Current;
+
+            yield return new Coroutine.WaitForSeconds(0.7f);
+
+            OpenExit();
+            player.Health = 1;
+            UpdatePlayerScreen(player.Health);
+
+            IEnumerator fire = FireBeam();
+            while (fire.MoveNext())
+                yield return fire.Current;
+
+            Cannon.Color = Color.White;
+            yield return new Coroutine.WaitForSeconds(1);
+
+            AddComponent(new Sound3D("SFX/Boss/Jump", autoRemove: true));
+
+            Rotate(MathHelper.TwoPi, 1);
+
+            Vector2 outsidePos = new Vector2(GameState.CurrentLevel.Pos.X + GameState.CurrentLevel.Size.X + width, exitPos.Y);
+            IEnumerator leave = BezierJump(outsidePos, 1, 220, Ease.None);
+            while (leave.MoveNext())
+            {
+                Cannon.Aim(outsidePos);
+                yield return leave.Current;
+            }
+
+            SelfDestroy();
+        }
+
+        private static IEnumerable<Platform> GetExits()
+            => GameState.CurrentLevel.EntityData.OfType<Platform>();
+
+        private static void OpenExit()
+        {
+            foreach (Platform exit in GetExits())
+                exit.SelfDestroy();
+        }
+
+        #endregion
     }
 }

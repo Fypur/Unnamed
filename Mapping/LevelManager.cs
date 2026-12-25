@@ -262,8 +262,10 @@ namespace Unnamed
                 entities.Add(new ChapterTransition(chapterTransition.Position, chapterTransition.Size, chapterTransition.ToLevel));
 
             foreach (LDtkTypes.Boss boss in ldtkLevel.GetEntities<LDtkTypes.Boss>())
-                if (boss.Id == 0)
-                    entities.Add(new Boss(boss.Position));
+                entities.Add(new Boss(boss.Position, AlignToCenter(boss.JumpPos)));
+
+            foreach (LDtkTypes.ClosingGate closingGate in ldtkLevel.GetEntities<LDtkTypes.ClosingGate>())
+                AddClosingGate(closingGate, entities);
 
             foreach (LDtkTypes.Platform platform in ldtkLevel.GetEntities<LDtkTypes.Platform>())
                 AttachChildren(platform.Iid, platform.Children);
@@ -272,6 +274,24 @@ namespace Unnamed
                 AttachChildren(fallingPlatform.Iid, fallingPlatform.Children);
 
             return new Level(ldtkLevel.Iid, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
+        }
+
+        private static void AddClosingGate(LDtkTypes.ClosingGate closingGate, List<Entity> entities)
+        {
+            bool alreadyClosed = ClosingGate.ClosedGates.ContainsKey(closingGate.Iid);
+            ClosingGate gate = new ClosingGate(closingGate.Position, closingGate.Width(), closingGate.Height(), closingGate.Iid);
+
+            Vector2 triggerPos = closingGate.TriggerTopLeft - new Vector2(gridSize / 2);
+            SpecialTrigger trigger = new SpecialTrigger(triggerPos, closingGate.TriggerBottomRight - closingGate.TriggerTopLeft, null);
+            trigger.OnTriggerEnterAction = (player) =>
+            {
+                gate.Close();
+                Engine.CurrentMap.Data.GetEntity<Boss>()?.Start(alreadyClosed);
+                trigger.SelfDestroy();
+            };
+
+            entities.Add(gate);
+            entities.Add(trigger);
         }
 
         private static bool CanSpawn(Guid iid)

@@ -7,13 +7,11 @@ namespace Unnamed
     {
         private const int length = 10;
         private const float speed = 170f;
+
         public MachineGunBullet(Vector2 position, float rotation) : base(position, new BoxCollider(-new Vector2(length / 2f, 0.5f), length, 1, rotation, Vector2.Zero), new Sprite(Color.Yellow))
         {
             Sprite.Rotation = MathHelper.ToRadians(rotation);
             Sprite.Origin = Vector2.One / 2;
-
-            RemoveComponent(Collider);
-            AddComponent(Collider);
 
             Velocity = VectorHelper.AngleToVector(rotation) * speed;
         }

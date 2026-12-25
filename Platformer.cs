@@ -33,6 +33,7 @@ namespace Unnamed
         public static BloomFilter BloomFilter;
         public static float TimeScale = 1;
         public static bool CanPause = true;
+        public static bool InputLocked = false;
         private static Timer freezeTimer;
         private static bool freezePaused;
         private static Input.State freezeState;
@@ -80,7 +81,7 @@ namespace Unnamed
             BloomFilter.BloomPreset = BloomFilter.BloomPresets.SuperWide;
 
 #if DEBUG
-            InitLevel = LevelArgument ?? "Lvl3";
+            InitLevel = LevelArgument ?? "Lvl70";
             InitWorld = (int)LevelManager.FindWorld(InitLevel);
             WorldsUnlocked = 3;
             StartGame();
@@ -112,7 +113,7 @@ namespace Unnamed
 
         protected override void Update(GameTime gameTime)
         {
-            if (IsActive)
+            if (IsActive && !InputLocked)
                 Input.UpdateState();
             else
                 Input.CurrentState = new Input.State();
@@ -254,7 +255,7 @@ namespace Unnamed
             }*/
 #endif
 
-            if (IsActive)
+            if (IsActive && !InputLocked)
                 Input.UpdateOldState();
             else
                 Input.OldState = new Input.State();
@@ -450,9 +451,9 @@ namespace Unnamed
                 Music = Audio.PlayEvent("Soundtrack/MusicAtmo");
             else if (LevelManager.CurrentWorld == GameWorld.Boss)
             {
-                if (int.TryParse(InitLevel.Substring(InitLevel.Length - 2), out int last) && (last == 69 || last == 70 || last == 73))
+                if (int.TryParse(InitLevel.Substring(InitLevel.Length - 2), out int last) && (last == 69 || last == 70 || last == 72))
                 {
-                    if (last != 73)
+                    if (last != 72)
                         Music = Audio.PlayEvent("Soundtrack/Prefight");
                 }
                 else

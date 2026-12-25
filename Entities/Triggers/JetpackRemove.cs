@@ -31,7 +31,7 @@ namespace Unnamed
         {
             //Platformer.player.CanMove = false;
 
-            boss = new Boss(new Vector2(6415, -2300));
+            boss = new Boss(new Vector2(6415, -2300), null);
             boss.Active = false;
             boss.Sprite.SpriteEffect = Microsoft.Xna.Framework.Graphics.SpriteEffects.FlipHorizontally;
 
@@ -49,7 +49,7 @@ namespace Unnamed
             while (true)
             {
                 boss.Collider.Update();
-                boss.SetCannonPos(0.2f);
+                boss.Cannon.Aim(Platformer.Player.MiddlePos, 0.2f);
                 boss.Pos = Input.MousePos;
                 yield return null;
             }

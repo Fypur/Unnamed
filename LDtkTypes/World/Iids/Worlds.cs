@@ -67,11 +67,11 @@ public static class Worlds
         public static readonly System.Guid Lvl55 = System.Guid.Parse("18593bc0-02f0-11ed-8b14-e7d5af607207");
         public static readonly System.Guid Lvl57 = System.Guid.Parse("e8494c60-02f0-11ed-950f-8d3e856b5577");
         public static readonly System.Guid Lvl58 = System.Guid.Parse("f5614000-02f0-11ed-98f0-e541299d86ae");
-        public static readonly System.Guid Lvl75 = System.Guid.Parse("2a6b6fa0-02f0-11ed-98f0-2315c7b51b73");
+        public static readonly System.Guid Lvl73 = System.Guid.Parse("2a6b6fa0-02f0-11ed-98f0-2315c7b51b73");
         public static readonly System.Guid Test = System.Guid.Parse("efbe4380-02f0-11ed-98f0-efb1d337581d");
-        public static readonly System.Guid Lvl76 = System.Guid.Parse("930bc610-02f0-11ed-b8f8-63cd9666263d");
-        public static readonly System.Guid Lvl77 = System.Guid.Parse("141ea7f0-02f0-11ed-bfd5-41825b3b763f");
-        public static readonly System.Guid Lvl78 = System.Guid.Parse("a2355bb0-1460-11ee-b6a8-bb05ddf2aace");
+        public static readonly System.Guid Lvl75 = System.Guid.Parse("930bc610-02f0-11ed-b8f8-63cd9666263d");
+        public static readonly System.Guid Lvl76 = System.Guid.Parse("141ea7f0-02f0-11ed-bfd5-41825b3b763f");
+        public static readonly System.Guid Lvl77 = System.Guid.Parse("a2355bb0-1460-11ee-b6a8-bb05ddf2aace");
     }
     public static class Swing
     {
@@ -146,14 +146,12 @@ public static class Worlds
         public static readonly System.Guid Filler30 = System.Guid.Parse("d2a84c60-3b70-11ee-8882-339149386484");
         public static readonly System.Guid Filler31 = System.Guid.Parse("f85b2d60-3b70-11ee-8882-4dfa3a0ef3f1");
         public static readonly System.Guid Filler32 = System.Guid.Parse("02fd7f70-3b70-11ee-8882-ef91c299439d");
-        public static readonly System.Guid Lvl79 = System.Guid.Parse("eda05cf0-6280-11ee-bead-fb8e08b7aa3f");
+        public static readonly System.Guid Lvl78 = System.Guid.Parse("eda05cf0-6280-11ee-bead-fb8e08b7aa3f");
     }
     public static class Boss
     {
         public static readonly System.Guid Iid = System.Guid.Parse("be79b2f0-ed50-11ed-9715-f59c6d1d1d88");
 
-        public static readonly System.Guid BossRoom = System.Guid.Parse("b5ebde70-ed50-11ed-96eb-4b466b31ad93");
-        public static readonly System.Guid BossRoom2 = System.Guid.Parse("ba3ffc80-ed50-11ed-9715-db9ee56f3167");
         public static readonly System.Guid Chase = System.Guid.Parse("f3ab40b0-ed50-11ed-9715-5f97038aa3bb");
         public static readonly System.Guid Lvl65 = System.Guid.Parse("ee7ad250-ed50-11ed-a0da-a50057c597c2");
         public static readonly System.Guid Lvl66 = System.Guid.Parse("429ac420-ed50-11ed-be12-3d57cf78585f");
@@ -163,8 +161,7 @@ public static class Worlds
         public static readonly System.Guid Lvl69 = System.Guid.Parse("b1767830-ed50-11ed-bda8-033308489f7a");
         public static readonly System.Guid Lvl70 = System.Guid.Parse("18790070-ed50-11ed-9783-edea66013b46");
         public static readonly System.Guid Lvl71 = System.Guid.Parse("50d7f020-1460-11ee-8446-11edabdc5f83");
-        public static readonly System.Guid Lvl72 = System.Guid.Parse("e500e620-1460-11ee-9f7a-177e74731e6b");
-        public static readonly System.Guid Lvl73 = System.Guid.Parse("2048d5f0-1460-11ee-95f4-e5f9c33e429a");
+        public static readonly System.Guid Lvl72 = System.Guid.Parse("2048d5f0-1460-11ee-95f4-e5f9c33e429a");
         public static readonly System.Guid Filler55 = System.Guid.Parse("4ed08680-3b70-11ee-b629-bbe629af103d");
         public static readonly System.Guid Filler57 = System.Guid.Parse("767b66f0-3b70-11ee-b629-5b03afa5d194");
         public static readonly System.Guid Filler58 = System.Guid.Parse("ad219350-3b70-11ee-b629-2d2ef243ba99");
@@ -185,7 +182,7 @@ public static class Worlds
         public static readonly System.Guid Iid = System.Guid.Parse("51547760-ed50-11ed-be12-af7256309b48");
 
         public static readonly System.Guid Lvl74 = System.Guid.Parse("0f029a30-fec0-11ee-b6d1-2b89cc227425");
-        public static readonly System.Guid Lvl80 = System.Guid.Parse("711b7be0-8560-11f0-a38d-a3a6034dade5");
+        public static readonly System.Guid Lvl79 = System.Guid.Parse("711b7be0-8560-11f0-a38d-a3a6034dade5");
     }
 }
 #pragma warning restore

@@ -24,20 +24,19 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
 
 ## Replace SpecialTrigger in LDtk
-`SpecialTrigger` is no longer loaded, and the boss levels crash until TypeId 0 has a replacement. Create a dedicated LDtk entity for each type still wanted, then delete the `SpecialTrigger` entity and its 54 placements from `World.ldtk`.
+`SpecialTrigger` is no longer loaded. Create a dedicated LDtk entity for each type still wanted, then delete the `SpecialTrigger` entity and its 41 placements from `World.ldtk`.
 
 The old behaviour is in `OldUnnamed/Utility/Levels.cs` (the `uploaded-files` folder). `Line` points to that file.
 
 | TypeId | Placed | Line | What it created |
 |---|---|---|---|
-| 0 | 14 | 250 | `IdentifierTrigger`. **`Boss.cs:105` needs these: it reads `idTrigs[0]`, so it crashes without them.** |
+| 0 | 3 | 250 | `IdentifierTrigger`. The boss uses its own `JumpPos` field instead |
 | 1 | 0 | 253 | `JetpackActivator` (never placed, can be dropped) |
 | 3 | 9 | 256 | `SpawnTrigger` spawning `ChaseMissile`s |
 | 4 | 7 | 269 | `SpawnTrigger` spawning `ChaseBoss` (class deleted) |
-| 5 | 8 | 273 | `SpawnTrigger` spawning `PushingFire` (class deleted), with variants per `Id` |
+| 5 | 8 | 273 | `SpawnTrigger` spawning `PushingFire` (class deleted), with variants per `Id`. The boss also spawned one from the left of `Boss3` when it broke the exit (`Boss.Dying`) |
 | 6 | 5 | 315 | Custom inline code |
 | 7 | 3 | 341 | Custom inline code |
-| 8 | 2 | 360 | `ClosingGate` |
 | 9 | 2 | 382 | `JetpackPickUp` (class deleted) |
 | 10 | 1 | 386 | `Ghost` |
 | 11 | 1 | 389 | `EndCinematic` (class deleted) |
