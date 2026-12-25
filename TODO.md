@@ -64,3 +64,4 @@ The old behaviour is in `OldUnnamed/Utility/Levels.cs` (the `uploaded-files` fol
 - [x] `Content/World/World.ldtk` is a second, different copy of `Content/World.ldtk`. Decide whether to keep it.
 - [x] 10 content files aren't in `Content.mgcb` and have no direct code references: `Bold.spritefont`, `Boss/atlas`, `Objects/AllDirDecal`, `Objects/Screens`, `scenery/jetpackTransform`, `scenery/littleScreen`, `scenery/screen/glitch-two`, `Player/exampleswing`, `bg/bg.png`, `pillar`.
 - [ ] About 330 lines of commented-out code in Unnamed and 160 in Fiourp.
+- [ ] Remove the 3 unused fields the build warns about (CS0169): `JetpackRemove.positions`, `Platformer.PreviousPauseOldState`, `ParallaxBackground.OldCamSize`.
