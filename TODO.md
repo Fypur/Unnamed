@@ -6,8 +6,8 @@
 
 ## Level loading still to bring back
 `LevelManager` only loads part of what the old `Levels.cs` did. The old code is in `uploaded-files/Utility/Levels.cs`.
-- [ ] `Key` and `Cage` have no placements and can probably be dropped from `World.ldtk`.
-- [ ] `RAM` is deleted, so the 6 `Collectable` placements in `World.ldtk`, the `Collectable` base class and `GameState.CollectedEntityIids` are unused. Remove them or add a new collectable.
+- [x] `Key` and `Cage` have no placements and can probably be dropped from `World.ldtk`.
+- [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class and `GameState.CollectedEntityIids` are unused. Remove them or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity.
 - [ ] Release has no way to start the game: `StartGame()` is only called in Debug, since the main menu is gone.
 - [ ] Saves are written to `Saves/` inside the game folder (`Utility/Saving.cs`). In a macOS `.app` that folder can be read-only, so saving would fail. Move saves to the user's data folder (`Environment.SpecialFolder.ApplicationData`).
@@ -22,6 +22,9 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [ ] `CycleMover` finds the start point from the entity's center but then moves its top-left corner along the path. Entities placed off their path (the `Lvl41` platform) start slightly further along it than where they are placed.
 
 - [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
+
+- [ ] Lighting collision code fixes and cleanup (`Fiourp/Utility/Lighting.cs`, `FlushLights`).
+- [ ] Swinging point perimeter code fixes and cleanup (`Polygon.GetCircleVisibilityPolygon`, used by `SwingingPoint`).
 
 ## Replace SpecialTrigger in LDtk
 `SpecialTrigger` is no longer loaded. Create a dedicated LDtk entity for each type still wanted, then delete the `SpecialTrigger` entity and its 41 placements from `World.ldtk`.
@@ -43,6 +46,7 @@ The old behaviour is in `OldUnnamed/Utility/Levels.cs` (the `uploaded-files` fol
 | 12 | 1 | 392 | Custom inline code |
 | 100 | 1 | none | No case in the old switch, so it did nothing |
 
+- [ ] Recreate `PushingFire` (class deleted), needed by TypeId 5 and by the boss breaking the exit (`Boss.Dying`).
 - [ ] Consider renaming the C# `SpecialTrigger` class, which is a generic callback trigger used by `StreetLight` and `FallingPlatform`. It has nothing to do with the LDtk entity of the same name.
 
 ## Fiourp independence from Unnamed
