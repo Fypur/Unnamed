@@ -14,6 +14,7 @@ namespace Unnamed
 
         private bool swinged;
         private PolygonPoint[] polygon;
+        private Vector2 polygonMiddle;
         private Vector2 previousExactPos;
 
         public float MaxSwingDistance { get; set; }
@@ -42,6 +43,7 @@ namespace Unnamed
             SwingingPoints.Add(this);
             AddComponent(new CircleLight(AABBCollider.HalfSize, Math.Min(MaxSwingDistance, 100), new Color(Color.LightBlue, 50), new Color(Color.LightBlue, 0)));
             polygon = Polygon.GetCircleVisibilityPolygon(MiddlePos, MaxSwingDistance, GameState.CurrentGrid.GridCollider);
+            polygonMiddle = MiddlePos;
         }
 
         public override void OnDestroy()
@@ -67,99 +69,100 @@ namespace Unnamed
         {
             base.Update();
 
-            //if(ExactPos != PreviousExactPos)
+            if (MiddlePos != polygonMiddle)
             {
                 polygon = Polygon.GetCircleVisibilityPolygon(MiddlePos, MaxSwingDistance, GameState.CurrentGrid.GridCollider);
+                polygonMiddle = MiddlePos;
+            }
 
-                if (!swinged)
+            if (!swinged)
+                return;
+
+            List<Vector2> cornersToCheck = new List<Vector2>(GameState.CurrentGrid.GridCollider.Corners);
+
+            RemoveGrapplingPoints();
+
+            Player player = Platformer.Player;
+
+            if (player.SwingPositions.Count > 1)
+                cornersToCheck.Remove(player.SwingPositions[1]);
+
+            AddGrapplingPoints(cornersToCheck, player.SwingPositions.Count > 1 ? player.SwingPositions[1] : player.MiddleExactPos);
+
+
+
+            void AddGrapplingPoints(List<Vector2> cornersToCheck, Vector2 checkingFrom)
+            {
+                float angle = VectorHelper.GetAngle(checkingFrom - previousExactPos - AABBCollider.HalfSize, checkingFrom - ExactPos - AABBCollider.HalfSize);
+
+                if (angle == 0)
                     return;
 
-                List<Vector2> cornersToCheck = new List<Vector2>(GameState.CurrentGrid.GridCollider.Corners);
+                float distanceFromPoint = Vector2.DistanceSquared(ExactPos + AABBCollider.HalfSize, checkingFrom);
 
-                RemoveGrapplingPoints();
+                float closestAngle = angle;
+                Vector2? closestPoint = null;
 
+                List<Vector2> nextCorners = new List<Vector2>();
+
+                foreach (Vector2 corner in cornersToCheck)
+                {
+                    float cornerDistance = Vector2.DistanceSquared(checkingFrom, corner);
+                    if (cornerDistance > distanceFromPoint)
+                    {
+                        continue;
+                    }
+
+                    float pointAngle = VectorHelper.GetAngle(checkingFrom - previousExactPos - AABBCollider.HalfSize, checkingFrom - corner);
+
+                    if (pointAngle * Math.Sign(angle) >= 0 && pointAngle * Math.Sign(angle) <= angle * Math.Sign(angle))
+                    {
+                        if (pointAngle * Math.Sign(closestAngle) <= closestAngle * Math.Sign(closestAngle))
+                        {
+                            closestAngle = pointAngle;
+                            closestPoint = corner;
+                        }
+
+                        nextCorners.Add(corner);
+                    }
+                }
+
+                if (closestPoint is Vector2 foundCorner)
+                {
+                    player.SwingPositions.Insert(1, foundCorner);
+                    player.SwingPositionsSign.Insert(1, -Math.Sign(angle));
+
+                    nextCorners.Remove(foundCorner);
+
+                    if (nextCorners.Count > 0)
+                        AddGrapplingPoints(nextCorners, foundCorner);
+                }
+            }
+
+            void RemoveGrapplingPoints()
+            {
                 Player player = Platformer.Player;
 
-                if (player.SwingPositions.Count > 1)
-                    cornersToCheck.Remove(player.SwingPositions[1]);
 
-                AddGrapplingPoints(cornersToCheck, player.SwingPositions.Count > 1 ? player.SwingPositions[1] : player.MiddleExactPos);
+                //Debug.LogUpdate(p.SwingPositions.Count, p.SwingPositionsSign.Count);
 
-
-
-                void AddGrapplingPoints(List<Vector2> cornersToCheck, Vector2 checkingFrom)
+                for (int i = 1; i < player.SwingPositions.Count; i++)
                 {
-                    float angle = VectorHelper.GetAngle(checkingFrom - previousExactPos - AABBCollider.HalfSize, checkingFrom - ExactPos - AABBCollider.HalfSize);
+                    Vector2 prevPos = (i == player.SwingPositions.Count - 1) ? player.MiddleExactPos : player.SwingPositions[i + 1];
+                    float grappleAngle = VectorHelper.GetAngle(prevPos - MiddleExactPos, prevPos - player.SwingPositions[i]);
 
-                    if (angle == 0)
-                        return;
-
-                    float distanceFromPoint = Vector2.DistanceSquared(ExactPos + AABBCollider.HalfSize, checkingFrom);
-
-                    float closestAngle = angle;
-                    Vector2? closestPoint = null;
-
-                    List<Vector2> nextCorners = new List<Vector2>();
-
-                    foreach (Vector2 corner in cornersToCheck)
+                    //Debug.LogUpdate(p.SwingPositionsSign[i]);
+                    if (Math.Sign(grappleAngle) == -player.SwingPositionsSign[i])
                     {
-                        float cornerDistance = Vector2.DistanceSquared(checkingFrom, corner);
-                        if (cornerDistance > distanceFromPoint)
-                        {
-                            continue;
-                        }
-
-                        float pointAngle = VectorHelper.GetAngle(checkingFrom - previousExactPos - AABBCollider.HalfSize, checkingFrom - corner);
-
-                        if (pointAngle * Math.Sign(angle) >= 0 && pointAngle * Math.Sign(angle) <= angle * Math.Sign(angle))
-                        {
-                            if (pointAngle * Math.Sign(closestAngle) <= closestAngle * Math.Sign(closestAngle))
-                            {
-                                closestAngle = pointAngle;
-                                closestPoint = corner;
-                            }
-
-                            nextCorners.Add(corner);
-                        }
+                        cornersToCheck.Remove(player.SwingPositions[i]);
+                        player.SwingPositions.RemoveAt(i);
+                        player.SwingPositionsSign.RemoveAt(i);
                     }
-
-                    if (closestPoint is Vector2 foundCorner)
-                    {
-                        player.SwingPositions.Insert(1, foundCorner);
-                        player.SwingPositionsSign.Insert(1, -Math.Sign(angle));
-
-                        nextCorners.Remove(foundCorner);
-
-                        if (nextCorners.Count > 0)
-                            AddGrapplingPoints(nextCorners, foundCorner);
-                    }
+                    else
+                        break;
                 }
-
-                void RemoveGrapplingPoints()
-                {
-                    Player player = Platformer.Player;
-
-
-                    //Debug.LogUpdate(p.SwingPositions.Count, p.SwingPositionsSign.Count);
-
-                    for (int i = 1; i < player.SwingPositions.Count; i++)
-                    {
-                        Vector2 prevPos = (i == player.SwingPositions.Count - 1) ? player.MiddleExactPos : player.SwingPositions[i + 1];
-                        float grappleAngle = VectorHelper.GetAngle(prevPos - MiddleExactPos, prevPos - player.SwingPositions[i]);
-
-                        //Debug.LogUpdate(p.SwingPositionsSign[i]);
-                        if (Math.Sign(grappleAngle) == -player.SwingPositionsSign[i])
-                        {
-                            cornersToCheck.Remove(player.SwingPositions[i]);
-                            player.SwingPositions.RemoveAt(i);
-                            player.SwingPositionsSign.RemoveAt(i);
-                        }
-                        else
-                            break;
-                    }
-                }
-
             }
+
 
             previousExactPos = ExactPos;
         }
