@@ -23,8 +23,10 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 
 - [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
 
-- [ ] Lighting collision code fixes and cleanup (`Fiourp/Utility/Lighting.cs`, `FlushLights`).
-- [ ] Swinging point perimeter code fixes and cleanup (`Polygon.GetCircleVisibilityPolygon`, used by `SwingingPoint`).
+- [x] Lighting collision code fixes and cleanup (`Fiourp/Utility/Lighting.cs`, `FlushLights`).
+- [x] Swinging point perimeter code fixes and cleanup (`Polygon.GetCircleVisibilityPolygon`, used by `SwingingPoint`).
+- [ ] Rope wrapping on moving grappling points: in `SwingingPoint.Update`, `if (!swinged) return;` exits before `previousExactPos = ExactPos;`, so `previousExactPos` isn't updated while the point isn't being swung. On the first frame of a swing, `AddGrapplingPoints` compares the current position with an old one and can wrap the rope around the wrong corners. Static points aren't affected.
+- [ ] The dotted line from a swinging point to the player (`SwingingPoint.Render`) does a raycast every frame, even when the point is off screen. Cull it like the perimeter.
 
 ## Replace SpecialTrigger in LDtk
 `SpecialTrigger` is no longer loaded. Create a dedicated LDtk entity for each type still wanted, then delete the `SpecialTrigger` entity and its 41 placements from `World.ldtk`.
