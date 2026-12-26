@@ -9,6 +9,8 @@ namespace Unnamed
         private readonly float maxSpeed = 100;
         private readonly float acceleration = 10;
         private readonly float friction = 0.1f;
+        private const float fallShakeTime = 0.4f;
+        private const float fallGravityScale = 0.7f;
 
         public enum SpeedTypes { Slow, Normal, Fast, VeryFast }
 
@@ -68,6 +70,16 @@ namespace Unnamed
 
         void ISwinged.OnStopSwing(Kinematic unGrappledEntity)
             => isMoving = false;
+
+        public void Fall()
+        {
+            AddComponent(new SpriteShaker(fallShakeTime, 4, Sprite));
+            AddComponent(new Timer(fallShakeTime, null, () =>
+            {
+                GravityScale = fallGravityScale;
+                Attached = false;
+            }));
+        }
 
         public void Trigger()
         {

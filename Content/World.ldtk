@@ -11,7 +11,7 @@
 	"iid": "e3647810-7820-11ed-84cb-1b0954c22a47",
 	"jsonVersion": "1.5.3",
 	"appBuildId": 473703,
-	"nextUid": 1527,
+	"nextUid": 1539,
 	"identifierStyle": "Capitalize",
 	"toc": [],
 	"worldLayout": null,
@@ -13252,6 +13252,116 @@
 			]
 		},
 		{
+			"identifier": "ActivationTrigger",
+			"uid": 1527,
+			"tags": ["Special"],
+			"exportToToc": false,
+			"allowOutOfBounds": false,
+			"doc": null,
+			"width": 8,
+			"height": 8,
+			"resizableX": true,
+			"resizableY": true,
+			"minWidth": 8,
+			"maxWidth": null,
+			"minHeight": 8,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 1,
+			"fillOpacity": 1,
+			"lineOpacity": 1,
+			"hollow": true,
+			"color": "#2CE8F5",
+			"renderMode": "Rectangle",
+			"showName": true,
+			"tilesetId": null,
+			"tileRenderMode": "FitInside",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0,
+			"pivotY": 0,
+			"fieldDefs": [
+				{
+					"identifier": "Children",
+					"doc": null,
+					"__type": "Array<EntityRef>",
+					"uid": 1530,
+					"type": "F_EntityRef",
+					"isArray": true,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "RefLinkBetweenCenters",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "DashedLine",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": false,
+					"allowOutOfLevelRef": false,
+					"allowedRefs": "Any",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				},
+				{
+					"identifier": "WaitForMovement",
+					"doc": null,
+					"__type": "Bool",
+					"uid": 1532,
+					"type": "F_Bool",
+					"isArray": false,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "Hidden",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				}
+			]
+		},
+		{
 			"identifier": "GlassWall",
 			"uid": 105,
 			"tags": [ "Solid", "Jetpack" ],
@@ -15370,6 +15480,229 @@
 					"regex": null,
 					"acceptFileTypes": null,
 					"defaultOverride": { "id": "V_Float", "params": [1] },
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				}
+			]
+		},
+		{
+			"identifier": "PushingFire",
+			"uid": 1533,
+			"tags": ["Special"],
+			"exportToToc": false,
+			"allowOutOfBounds": true,
+			"doc": null,
+			"width": 8,
+			"height": 8,
+			"resizableX": true,
+			"resizableY": true,
+			"minWidth": 8,
+			"maxWidth": null,
+			"minHeight": 8,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 1,
+			"fillOpacity": 1,
+			"lineOpacity": 1,
+			"hollow": true,
+			"color": "#D8373F",
+			"renderMode": "Rectangle",
+			"showName": true,
+			"tilesetId": null,
+			"tileRenderMode": "FitInside",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 1,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0,
+			"pivotY": 0,
+			"fieldDefs": [
+				{
+					"identifier": "Direction",
+					"doc": null,
+					"__type": "LocalEnum.Direction",
+					"uid": 1534,
+					"type": "F_Enum(19)",
+					"isArray": false,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "Hidden",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				},
+				{
+					"identifier": "Speed",
+					"doc": null,
+					"__type": "Float",
+					"uid": 1535,
+					"type": "F_Float",
+					"isArray": false,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "Hidden",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				},
+				{
+					"identifier": "StartActive",
+					"doc": null,
+					"__type": "Bool",
+					"uid": 1536,
+					"type": "F_Bool",
+					"isArray": false,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "Hidden",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": {
+						"id": "V_Bool",
+						"params": [ true ]
+					},
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				}
+			]
+		},
+		{
+			"identifier": "Ghost",
+			"uid": 1537,
+			"tags": ["Special"],
+			"exportToToc": false,
+			"allowOutOfBounds": false,
+			"doc": null,
+			"width": 8,
+			"height": 13,
+			"resizableX": false,
+			"resizableY": false,
+			"minWidth": null,
+			"maxWidth": null,
+			"minHeight": null,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 1,
+			"fillOpacity": 1,
+			"lineOpacity": 1,
+			"hollow": false,
+			"color": "#808387",
+			"renderMode": "Rectangle",
+			"showName": true,
+			"tilesetId": null,
+			"tileRenderMode": "FitInside",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0.5,
+			"pivotY": 1,
+			"fieldDefs": [
+				{
+					"identifier": "Replay",
+					"doc": null,
+					"__type": "FilePath",
+					"uid": 1538,
+					"type": "F_Path",
+					"isArray": false,
+					"canBeNull": true,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "Hidden",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
 					"textLanguageMode": null,
 					"symmetricalRef": false,
 					"autoChainRef": true,
@@ -35853,27 +36186,6 @@
 						"overrideTilesetUid": null,
 						"gridTiles": [],
 						"entityInstances": [
-							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [8,0],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "0bb67bb0-dbe0-11ec-9515-894b53bd0a26",
-								"width": 136,
-								"height": 112,
-								"defUid": 102,
-								"px": [64,0],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 0, "__tile": null, "defUid": 103, "realEditorValues": [] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": 1616,
-								"__worldY": -184
-							},
 							{
 								"__identifier": "JumpThru",
 								"__grid": [15,3],
@@ -186283,59 +186595,55 @@
 								"__worldY": 120
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [16,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "c4c709b0-ed50-11ed-affc-3127e5cdf85a",
 								"width": 24,
 								"height": 264,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [128,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "70ef1180-ed50-11ed-affc-3373ad9e72ed",
 										"layerIid": "f3ab40b1-ed50-11ed-9715-2dd6126343bd",
 										"levelIid": "f3ab40b0-ed50-11ed-9715-5f97038aa3bb",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["70ef1180-ed50-11ed-affc-3373ad9e72ed"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 608,
 								"__worldY": 0
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [25,2],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "5f348ec0-ed50-11ed-befe-d563ae485bc6",
 								"width": 72,
 								"height": 24,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [200,16],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "80dc47c0-ed50-11ed-befe-9b406ee3fe68",
 										"layerIid": "f3ab40b1-ed50-11ed-9715-2dd6126343bd",
 										"levelIid": "f3ab40b0-ed50-11ed-9715-5f97038aa3bb",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["80dc47c0-ed50-11ed-befe-9b406ee3fe68"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 680,
 								"__worldY": 16
@@ -186369,30 +186677,28 @@
 								"__worldY": 32
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [29,2],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "aefbd620-ed50-11ed-befe-93ec541366b7",
 								"width": 40,
 								"height": 24,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [232,16],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "b42dcae0-ed50-11ed-befe-9757ef2beaaa",
 										"layerIid": "f3ab40b1-ed50-11ed-9715-2dd6126343bd",
 										"levelIid": "f3ab40b0-ed50-11ed-9715-5f97038aa3bb",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["b42dcae0-ed50-11ed-befe-9757ef2beaaa"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 712,
 								"__worldY": 16
@@ -186423,30 +186729,28 @@
 								"__worldY": 0
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [27,10],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "acd12690-ed50-11ed-befe-e5489f4c0000",
 								"width": 376,
 								"height": 48,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [216,80],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "b4bc47e0-ed50-11ed-befe-139c9f3d37b7",
 										"layerIid": "f3ab40b1-ed50-11ed-9715-2dd6126343bd",
 										"levelIid": "f3ab40b0-ed50-11ed-9715-5f97038aa3bb",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["b4bc47e0-ed50-11ed-befe-139c9f3d37b7"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 696,
 								"__worldY": 80
@@ -186546,27 +186850,6 @@
 								}] }],
 								"__worldX": 816,
 								"__worldY": 64
-							},
-							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [65,18],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "ad80f510-1460-11ee-a973-f519bcc3343f",
-								"width": 8,
-								"height": 8,
-								"defUid": 102,
-								"px": [520,144],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 0, "__tile": null, "defUid": 103, "realEditorValues": [] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": 1000,
-								"__worldY": 144
 							},
 							{
 								"__identifier": "InvisibleWall",
@@ -187963,27 +188246,6 @@
 								],
 								"__worldX": 1744,
 								"__worldY": 104
-							},
-							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [31,0],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "f04f27a0-ed50-11ed-8997-379d2bd19d08",
-								"width": 24,
-								"height": 256,
-								"defUid": 102,
-								"px": [248,0],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 0, "__tile": null, "defUid": 103, "realEditorValues": [] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": 1528,
-								"__worldY": 72
 							},
 							{
 								"__identifier": "RespawnArea",
@@ -189560,22 +189822,28 @@
 								"__worldY": 176
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [66,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "cc5c4e80-1460-11ee-b815-6f1418f13178",
 								"width": 16,
 								"height": 272,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [528,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 7, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [7] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
+										"entityIid": "d3d3a3a0-ed50-11ed-81aa-b731be3848cb",
+										"layerIid": "429ac421-ed50-11ed-be12-61ab16767975",
+										"levelIid": "429ac420-ed50-11ed-be12-3d57cf78585f",
+										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
+										"id": "V_String",
+										"params": ["d3d3a3a0-ed50-11ed-81aa-b731be3848cb"]
+									}] },
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 2376,
 								"__worldY": 128
@@ -191911,49 +192179,48 @@
 								"__worldY": 328
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [2,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "83565d00-ed50-11ed-a970-899183b14405",
 								"width": 96,
 								"height": 176,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [16,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 6, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [6] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "41809a20-ed50-11ed-9415-9f8bd2e8576e",
 										"layerIid": "08113ba0-ed50-11ed-9415-61009558bb1b",
 										"levelIid": "08111490-ed50-11ed-9415-cfc62fb767f1",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["41809a20-ed50-11ed-9415-9f8bd2e8576e"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1532, "realEditorValues": [{
+										"id": "V_Bool",
+										"params": [ true ]
+									}] }
 								],
 								"__worldX": 2624,
 								"__worldY": 192
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [69,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "8941ddc0-ed50-11ed-a970-efa6658d2005",
 								"width": 16,
 								"height": 536,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [552,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 6, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [6] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [
 										{
 											"entityIid": "10d20700-ed50-11ed-9415-455a2de8af3f",
@@ -191979,7 +192246,7 @@
 											"levelIid": "08111490-ed50-11ed-9415-cfc62fb767f1",
 											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
 										}
-									], "__tile": null, "defUid": 1406, "realEditorValues": [ {
+									], "__tile": null, "defUid": 1530, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["10d20700-ed50-11ed-9415-455a2de8af3f"]
 									}, {
@@ -191992,26 +192259,24 @@
 										"id": "V_String",
 										"params": ["15fb7040-ed50-11ed-9415-297d03127190"]
 									} ] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 3160,
 								"__worldY": 192
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [83,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "54d1aec0-ed50-11ed-a970-5769767d6a6d",
 								"width": 16,
 								"height": 536,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [664,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 6, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [6] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [ {
 										"entityIid": "0208eea0-ed50-11ed-9415-9ff240fbb0fd",
 										"layerIid": "08113ba0-ed50-11ed-9415-61009558bb1b",
@@ -192022,14 +192287,14 @@
 										"layerIid": "08113ba0-ed50-11ed-9415-61009558bb1b",
 										"levelIid": "08111490-ed50-11ed-9415-cfc62fb767f1",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									} ], "__tile": null, "defUid": 1406, "realEditorValues": [ {
+									} ], "__tile": null, "defUid": 1530, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["0208eea0-ed50-11ed-9415-9ff240fbb0fd"]
 									}, {
 										"id": "V_String",
 										"params": ["3ab5e780-ed50-11ed-9415-4b24113565fd"]
 									} ] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 3272,
 								"__worldY": 192
@@ -192059,22 +192324,28 @@
 								"__worldY": 192
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [60,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "5ae733a0-1460-11ee-b815-ed2988800012",
 								"width": 16,
 								"height": 536,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [480,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 7, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [7] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
+										"entityIid": "bd4727f0-ed50-11ed-9415-2736d70e9e06",
+										"layerIid": "08113ba0-ed50-11ed-9415-61009558bb1b",
+										"levelIid": "08111490-ed50-11ed-9415-cfc62fb767f1",
+										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
+										"id": "V_String",
+										"params": ["bd4727f0-ed50-11ed-9415-2736d70e9e06"]
+									}] },
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 3088,
 								"__worldY": 192
@@ -196104,22 +196375,28 @@
 								"__worldY": 576
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [48,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "384754f0-ed50-11ed-8ebd-7959ee657d50",
 								"width": 16,
 								"height": 344,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [384,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 7, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [7] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
+										"entityIid": "f9c645d0-ed50-11ed-8ebd-0dc0a87bc9a1",
+										"layerIid": "f9667b60-ed50-11ed-a6b9-792ed2e94755",
+										"levelIid": "f9665450-ed50-11ed-a6b9-a7919e58e468",
+										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
+										"id": "V_String",
+										"params": ["f9c645d0-ed50-11ed-8ebd-0dc0a87bc9a1"]
+									}] },
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 4080,
 								"__worldY": 344
@@ -201124,6 +201401,25 @@
 								}] }],
 								"__worldX": -448,
 								"__worldY": -24
+							},
+							{
+								"__identifier": "Ghost",
+								"__grid": [9,34],
+								"__pivot": [0.5,1],
+								"__tags": ["Special"],
+								"__tile": null,
+								"__smartColor": "#808387",
+								"iid": "011946d0-e4f0-11f1-8cb7-75da8557d2e1",
+								"width": 8,
+								"height": 13,
+								"defUid": 1537,
+								"px": [76,280],
+								"fieldInstances": [{ "__identifier": "Replay", "__type": "FilePath", "__value": "Other/recorded.csv", "__tile": null, "defUid": 1538, "realEditorValues": [{
+									"id": "V_String",
+									"params": ["Other/recorded.csv"]
+								}] }],
+								"__worldX": -660,
+								"__worldY": 248
 							}
 						]
 					},
@@ -204265,20 +204561,18 @@
 								"__worldY": 528
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [5,219],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "302b0c10-1460-11ee-b995-4b0169c9bd72",
 								"width": 264,
 								"height": 16,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [40,1752],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 6, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [6] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [null] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [
 										{
 											"entityIid": "43d4ebf0-1460-11ee-b995-5d834c0607f0",
@@ -204322,7 +204616,7 @@
 											"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
 											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
 										}
-									], "__tile": null, "defUid": 1406, "realEditorValues": [
+									], "__tile": null, "defUid": 1530, "realEditorValues": [
 										{
 											"id": "V_String",
 											"params": ["43d4ebf0-1460-11ee-b995-5d834c0607f0"]
@@ -204352,7 +204646,7 @@
 											"params": ["096ebb40-1460-11ee-b995-4f6cd04ce843"]
 										}
 									] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 4608,
 								"__worldY": 376
@@ -204933,30 +205227,28 @@
 								"__worldY": -688
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [10,134],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "3841c700-1460-11ee-9a6a-b767913c1212",
 								"width": 224,
 								"height": 8,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [80,1072],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 6, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [6] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "46ff46a0-1460-11ee-9a6a-71cd71a7578e",
 										"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
 										"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["46ff46a0-1460-11ee-9a6a-71cd71a7578e"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 4648,
 								"__worldY": -304
@@ -205113,20 +205405,18 @@
 								"__worldY": -272
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [10,127],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "04c96440-1460-11ee-a973-3b5322170fad",
 								"width": 224,
 								"height": 8,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [80,1016],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [
 										{
 											"entityIid": "d3702eb0-1460-11ee-a973-35594273da3f",
@@ -205152,7 +205442,7 @@
 											"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
 											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
 										}
-									], "__tile": null, "defUid": 1406, "realEditorValues": [ {
+									], "__tile": null, "defUid": 1530, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["d3702eb0-1460-11ee-a973-35594273da3f"]
 									}, {
@@ -205165,26 +205455,24 @@
 										"id": "V_String",
 										"params": ["6576ecc0-1460-11ee-a973-f7bc2930e444"]
 									} ] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 4648,
 								"__worldY": -360
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [17,115],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "0b2a6320-1460-11ee-a973-37e66af618a0",
 								"width": 8,
 								"height": 104,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [136,920],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [
 										{
 											"entityIid": "efa08580-1460-11ee-a973-0112b94d1181",
@@ -205210,7 +205498,7 @@
 											"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
 											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
 										}
-									], "__tile": null, "defUid": 1406, "realEditorValues": [ {
+									], "__tile": null, "defUid": 1530, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["efa08580-1460-11ee-a973-0112b94d1181"]
 									}, {
@@ -205223,44 +205511,34 @@
 										"id": "V_String",
 										"params": ["718f3d00-1460-11ee-a973-614f420773d2"]
 									} ] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 4704,
 								"__worldY": -456
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [24,99],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "15bef990-1460-11ee-a973-5b8065523bd5",
 								"width": 64,
 								"height": 80,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [192,792],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [ {
+									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "f6f1fee0-1460-11ee-a973-e98d8f5d5877",
 										"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
 										"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
 										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									}, {
-										"entityIid": "02f41290-1460-11ee-a973-295528b75d9a",
-										"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
-										"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
-										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
-									} ], "__tile": null, "defUid": 1406, "realEditorValues": [ {
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["f6f1fee0-1460-11ee-a973-e98d8f5d5877"]
-									}, {
-										"id": "V_String",
-										"params": ["02f41290-1460-11ee-a973-295528b75d9a"]
-									} ] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									}] },
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 4760,
 								"__worldY": -584
@@ -205804,27 +206082,6 @@
 								],
 								"__worldX": 4568,
 								"__worldY": 552
-							},
-							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [4,237],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "6f134bb0-3b70-11ee-882f-dbd51aa4f9d8",
-								"width": 88,
-								"height": 80,
-								"defUid": 102,
-								"px": [32,1896],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 100, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [100] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": 4600,
-								"__worldY": 520
 							}
 						]
 					},
@@ -224842,30 +225099,28 @@
 						"gridTiles": [],
 						"entityInstances": [
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [53,5],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "f56e4d00-8560-11f0-a38d-813d0e65193b",
 								"width": 32,
 								"height": 80,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [424,40],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "0cea4380-8560-11f0-a38d-1d57a8340e57",
 										"layerIid": "711b7be1-8560-11f0-a38d-8b78a1f1303c",
 										"levelIid": "711b7be0-8560-11f0-a38d-a3a6034dade5",
 										"worldIid": "51547760-ed50-11ed-be12-af7256309b48"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["0cea4380-8560-11f0-a38d-1d57a8340e57"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 424,
 								"__worldY": 40
@@ -224899,30 +225154,28 @@
 								"__worldY": 8
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "ActivationTrigger",
 								"__grid": [63,9],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#2CE8F5",
 								"iid": "4f5cea10-8560-11f0-a38d-d9149d59e59a",
 								"width": 24,
 								"height": 48,
-								"defUid": 102,
+								"defUid": 1527,
 								"px": [504,72],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 3, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
 									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [{
 										"entityIid": "527d63f0-8560-11f0-a38d-2fe95346a3ec",
 										"layerIid": "711b7be1-8560-11f0-a38d-8b78a1f1303c",
 										"levelIid": "711b7be0-8560-11f0-a38d-a3a6034dade5",
 										"worldIid": "51547760-ed50-11ed-be12-af7256309b48"
-									}], "__tile": null, "defUid": 1406, "realEditorValues": [{
+									}], "__tile": null, "defUid": 1530, "realEditorValues": [{
 										"id": "V_String",
 										"params": ["527d63f0-8560-11f0-a38d-2fe95346a3ec"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "WaitForMovement", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1532, "realEditorValues": [] }
 								],
 								"__worldX": 504,
 								"__worldY": 72

@@ -203,7 +203,7 @@ namespace Unnamed
                         _ => SwingTriggered.SpeedTypes.Normal
                     };
 
-                    entities.Add(new SwingTriggered(swingTriggered.Positions, swingTriggered.MaxSwingDistance, swingTriggered.Position, swingTriggered.Width(), swingTriggered.Height(), speed));
+                    AddPossibleChild(swingTriggered.Iid, new SwingTriggered(swingTriggered.Positions, swingTriggered.MaxSwingDistance, swingTriggered.Position, swingTriggered.Width(), swingTriggered.Height(), speed));
                 }
             }
 
@@ -272,6 +272,21 @@ namespace Unnamed
 
             foreach (LDtkTypes.FallingPlatform fallingPlatform in ldtkLevel.GetEntities<LDtkTypes.FallingPlatform>())
                 AttachChildren(fallingPlatform.Iid, fallingPlatform.Children);
+
+            //Not added to the entities, missiles are spawned by their ActivationTrigger
+            foreach (LDtkTypes.ChaseMissile missile in ldtkLevel.GetEntities<LDtkTypes.ChaseMissile>())
+                possibleChildren[missile.Iid] = new ChaseMissile(missile.ControlPoints.Prepend(missile.Position).ToArray(), missile.Time);
+
+            foreach (LDtkTypes.ActivationTrigger activationTrigger in ldtkLevel.GetEntities<LDtkTypes.ActivationTrigger>())
+            {
+                List<Entity> children = new();
+
+                foreach (EntityReference child in activationTrigger.Children)
+                    if (possibleChildren.TryGetValue(child.EntityIid, out Entity childEntity))
+                        children.Add(childEntity);
+
+                entities.Add(new ActivationTrigger(activationTrigger.Position, activationTrigger.Size, children, activationTrigger.WaitForMovement));
+            }
 
             return new Level(ldtkLevel.Iid, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
         }
