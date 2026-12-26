@@ -11,7 +11,7 @@
 	"iid": "e3647810-7820-11ed-84cb-1b0954c22a47",
 	"jsonVersion": "1.5.3",
 	"appBuildId": 473703,
-	"nextUid": 1539,
+	"nextUid": 1544,
 	"identifierStyle": "Capitalize",
 	"toc": [],
 	"worldLayout": null,
@@ -13068,11 +13068,11 @@
 			]
 		},
 		{
-			"identifier": "SpecialTrigger",
-			"uid": 102,
+			"identifier": "CutsceneTrigger",
+			"uid": 1539,
 			"tags": ["Special"],
 			"exportToToc": false,
-			"allowOutOfBounds": false,
+			"allowOutOfBounds": true,
 			"doc": null,
 			"width": 8,
 			"height": 8,
@@ -13087,7 +13087,7 @@
 			"fillOpacity": 1,
 			"lineOpacity": 1,
 			"hollow": true,
-			"color": "#0A43F3",
+			"color": "#B55088",
 			"renderMode": "Rectangle",
 			"showName": true,
 			"tilesetId": null,
@@ -13102,16 +13102,16 @@
 			"pivotY": 0,
 			"fieldDefs": [
 				{
-					"identifier": "TypeId",
+					"identifier": "Type",
 					"doc": null,
-					"__type": "Int",
-					"uid": 103,
-					"type": "F_Int",
+					"__type": "LocalEnum.CutsceneType",
+					"uid": 1540,
+					"type": "F_Enum(1542)",
 					"isArray": false,
 					"canBeNull": false,
 					"arrayMinLength": null,
 					"arrayMaxLength": null,
-					"editorDisplayMode": "Hidden",
+					"editorDisplayMode": "ValueOnly",
 					"editorDisplayScale": 1,
 					"editorDisplayPos": "Above",
 					"editorLinkStyle": "StraightArrow",
@@ -13134,80 +13134,6 @@
 					"autoChainRef": true,
 					"allowOutOfLevelRef": true,
 					"allowedRefs": "OnlySame",
-					"allowedRefsEntityUid": null,
-					"allowedRefTags": [],
-					"tilesetUid": null
-				},
-				{
-					"identifier": "Id",
-					"doc": null,
-					"__type": "Int",
-					"uid": 1394,
-					"type": "F_Int",
-					"isArray": false,
-					"canBeNull": false,
-					"arrayMinLength": null,
-					"arrayMaxLength": null,
-					"editorDisplayMode": "Hidden",
-					"editorDisplayScale": 1,
-					"editorDisplayPos": "Above",
-					"editorLinkStyle": "StraightArrow",
-					"editorDisplayColor": null,
-					"editorAlwaysShow": false,
-					"editorShowInWorld": true,
-					"editorCutLongValues": true,
-					"editorTextSuffix": null,
-					"editorTextPrefix": null,
-					"useForSmartColor": false,
-					"exportToToc": false,
-					"searchable": false,
-					"min": null,
-					"max": null,
-					"regex": null,
-					"acceptFileTypes": null,
-					"defaultOverride": null,
-					"textLanguageMode": null,
-					"symmetricalRef": false,
-					"autoChainRef": true,
-					"allowOutOfLevelRef": true,
-					"allowedRefs": "OnlySame",
-					"allowedRefsEntityUid": null,
-					"allowedRefTags": [],
-					"tilesetUid": null
-				},
-				{
-					"identifier": "Children",
-					"doc": null,
-					"__type": "Array<EntityRef>",
-					"uid": 1406,
-					"type": "F_EntityRef",
-					"isArray": true,
-					"canBeNull": false,
-					"arrayMinLength": null,
-					"arrayMaxLength": null,
-					"editorDisplayMode": "RefLinkBetweenCenters",
-					"editorDisplayScale": 1,
-					"editorDisplayPos": "Above",
-					"editorLinkStyle": "DashedLine",
-					"editorDisplayColor": null,
-					"editorAlwaysShow": false,
-					"editorShowInWorld": true,
-					"editorCutLongValues": true,
-					"editorTextSuffix": null,
-					"editorTextPrefix": null,
-					"useForSmartColor": false,
-					"exportToToc": false,
-					"searchable": false,
-					"min": null,
-					"max": null,
-					"regex": null,
-					"acceptFileTypes": null,
-					"defaultOverride": null,
-					"textLanguageMode": null,
-					"symmetricalRef": false,
-					"autoChainRef": false,
-					"allowOutOfLevelRef": true,
-					"allowedRefs": "Any",
 					"allowedRefsEntityUid": null,
 					"allowedRefTags": [],
 					"tilesetUid": null
@@ -13216,7 +13142,7 @@
 					"identifier": "Positions",
 					"doc": null,
 					"__type": "Array<Point>",
-					"uid": 1416,
+					"uid": 1541,
 					"type": "F_Point",
 					"isArray": true,
 					"canBeNull": true,
@@ -13250,6 +13176,41 @@
 					"tilesetUid": null
 				}
 			]
+		},
+		{
+			"identifier": "JetpackPickUp",
+			"uid": 1543,
+			"tags": ["Special", "Jetpack"],
+			"exportToToc": false,
+			"allowOutOfBounds": true,
+			"doc": null,
+			"width": 8,
+			"height": 8,
+			"resizableX": false,
+			"resizableY": false,
+			"minWidth": null,
+			"maxWidth": null,
+			"minHeight": null,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 1,
+			"fillOpacity": 1,
+			"lineOpacity": 1,
+			"hollow": false,
+			"color": "#FEE761",
+			"renderMode": "Rectangle",
+			"showName": true,
+			"tilesetId": null,
+			"tileRenderMode": "FitInside",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0.5,
+			"pivotY": 0.5,
+			"fieldDefs": []
 		},
 		{
 			"identifier": "ActivationTrigger",
@@ -15878,7 +15839,8 @@
 			{ "id": "VeryFast", "tileRect": null, "color": 0 }
 		], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
 		{ "identifier": "ParticleTypes", "uid": 583, "values": [{ "id": "Waterfall", "tileRect": null, "color": 1007542 }], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
-		{ "identifier": "TrigDecalType", "uid": 1431, "values": [ { "id": "StreetLight", "tileRect": { "tilesetUid": 412, "x": 0, "y": 0, "w": 16, "h": 40 }, "color": 12470831 }, { "id": "FallingMachine", "tileRect": { "tilesetUid": 412, "x": 40, "y": 64, "w": 16, "h": 24 }, "color": 14120515 } ], "iconTilesetUid": 412, "externalRelPath": null, "externalFileChecksum": null, "tags": [] }
+		{ "identifier": "TrigDecalType", "uid": 1431, "values": [ { "id": "StreetLight", "tileRect": { "tilesetUid": 412, "x": 0, "y": 0, "w": 16, "h": 40 }, "color": 12470831 }, { "id": "FallingMachine", "tileRect": { "tilesetUid": 412, "x": 40, "y": 64, "w": 16, "h": 24 }, "color": 14120515 } ], "iconTilesetUid": 412, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
+		{ "identifier": "CutsceneType", "uid": 1542, "values": [ { "id": "ChaseLvl65", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl66", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl68", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Bottom", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Middle", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Top", "tileRect": null, "color": 14891578 }, { "id": "JetpackStolen", "tileRect": null, "color": 16242236 }, { "id": "EndingIntro", "tileRect": null, "color": 2943221 }, { "id": "Ending", "tileRect": null, "color": 2943221 } ], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] }
 	], "externalEnums": [], "levelFields": [
 		{
 			"identifier": "CamWidth",
@@ -36304,23 +36266,18 @@
 								"__worldY": -136
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "JetpackPickUp",
 								"__grid": [16,13],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
+								"__pivot": [0.5,0.5],
+								"__tags": ["Special","Jetpack"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#FEE761",
 								"iid": "60dad450-3b70-11ee-931d-c1fbf814263a",
 								"width": 8,
 								"height": 8,
-								"defUid": 102,
+								"defUid": 1543,
 								"px": [128,108],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 9, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [9] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 1, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [1] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
+								"fieldInstances": [],
 								"__worldX": 1680,
 								"__worldY": -76
 							}
@@ -90164,22 +90121,20 @@
 								"__worldY": -2200
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [38,1],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "3e11d420-3b70-11ee-b629-2f914ac0e025",
 								"width": 40,
 								"height": 96,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [304,8],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 6, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [6] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 49, "cy": 0 }, { "cx": 39, "cy": 12 }, { "cx": 48, "cy": 12 }, { "cx": 34, "cy": 0 } ], "__tile": null, "defUid": 1416, "realEditorValues": [ {
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "JetpackStolen", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["JetpackStolen"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 49, "cy": 0 }, { "cx": 39, "cy": 12 }, { "cx": 48, "cy": 12 }, { "cx": 34, "cy": 0 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["49,0"]
 									}, {
@@ -161617,23 +161572,18 @@
 								"__worldY": 960
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "JetpackPickUp",
 								"__grid": [10,14],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
+								"__pivot": [0.5,0.5],
+								"__tags": ["Special","Jetpack"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#FEE761",
 								"iid": "a0cb01d0-3b70-11ee-8d01-411a0b92f973",
 								"width": 8,
 								"height": 8,
-								"defUid": 102,
+								"defUid": 1543,
 								"px": [81,117],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 9, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [9] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 1, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [1] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
+								"fieldInstances": [],
 								"__worldX": 7665,
 								"__worldY": 1077
 							},
@@ -188175,22 +188125,20 @@
 								"__worldY": 168
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [6,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "01b156f0-ed50-11ed-a0da-437aa84be4c0",
 								"width": 24,
 								"height": 152,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [48,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 26, "cy": 0 }, { "cx": 22, "cy": 11 }, { "cx": 46, "cy": 25 } ], "__tile": null, "defUid": 1416, "realEditorValues": [ {
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl65", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl65"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 26, "cy": 0 }, { "cx": 22, "cy": 11 }, { "cx": 46, "cy": 25 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["26,0"]
 									}, {
@@ -189653,22 +189601,20 @@
 								"__worldY": 256
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [8,2],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "48a835c0-ed50-11ed-bf0e-b166f755bb57",
 								"width": 16,
 								"height": 256,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [64,16],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 1, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [1] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 14, "cy": 33 }, { "cx": 22, "cy": 17 }, { "cx": 40, "cy": 24 }, { "cx": 29, "cy": 27 } ], "__tile": null, "defUid": 1416, "realEditorValues": [ {
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl66", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl66"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 14, "cy": 33 }, { "cx": 22, "cy": 17 }, { "cx": 40, "cy": 24 }, { "cx": 29, "cy": 27 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["14,33"]
 									}, {
@@ -196249,28 +196195,26 @@
 								"__worldY": 344
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [9,21],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "17496d50-ed50-11ed-8ebd-57d0c1b0b7fd",
 								"width": 24,
 								"height": 184,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [72,168],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [2] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl68", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl68"] }] },
 									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [
 										{ "cx": 16, "cy": 42 },
 										{ "cx": 25, "cy": 33 },
 										{ "cx": 38, "cy": 32 },
 										{ "cx": 53, "cy": 22 },
 										{ "cx": 87, "cy": 13 }
-									], "__tile": null, "defUid": 1416, "realEditorValues": [
+									], "__tile": null, "defUid": 1541, "realEditorValues": [
 										{
 											"id": "V_String",
 											"params": ["16,42"]
@@ -204713,22 +204657,20 @@
 								"__worldY": 40
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [19,197],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "d43c8ae0-1460-11ee-b995-87d4058c83a9",
 								"width": 168,
 								"height": 16,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [152,1576],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 3, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 26, "cy": 167 }, { "cx": 34, "cy": 194 }, { "cx": 23, "cy": 179 } ], "__tile": null, "defUid": 1416, "realEditorValues": [ {
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl71Bottom", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl71Bottom"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 26, "cy": 167 }, { "cx": 34, "cy": 194 }, { "cx": 23, "cy": 179 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["26,167"]
 									}, {
@@ -204762,22 +204704,20 @@
 								"__worldY": -24
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [18,148],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "222052f0-1460-11ee-b995-df83383df0f2",
 								"width": 32,
 								"height": 88,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [144,1184],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 4, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 23, "cy": 179 }, { "cx": 33, "cy": 156 } ], "__tile": null, "defUid": 1416, "realEditorValues": [ {
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl71Middle", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl71Middle"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 23, "cy": 179 }, { "cx": 33, "cy": 156 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["23,179"]
 									}, {
@@ -205142,21 +205082,19 @@
 								"__worldY": -608
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [2,86],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "01512420-1460-11ee-9a6a-bbe493f85643",
 								"width": 296,
 								"height": 16,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [16,688],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 4, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [4] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 5, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl71Top", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl71Top"] }] },
 									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [
 										{ "cx": 17, "cy": 103 },
 										{ "cx": 8, "cy": 86 },
@@ -205165,7 +205103,7 @@
 										{ "cx": 30, "cy": 65 },
 										{ "cx": 8, "cy": 56 },
 										{ "cx": 27, "cy": 29 }
-									], "__tile": null, "defUid": 1416, "realEditorValues": [
+									], "__tile": null, "defUid": 1541, "realEditorValues": [
 										{
 											"id": "V_String",
 											"params": ["17,103"]
@@ -212256,22 +212194,20 @@
 								"__worldY": -1392
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [24,4],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "04d35750-3b70-11ee-9a9c-d5d98540e1a4",
 								"width": 128,
 								"height": 152,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [192,32],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 11, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [11] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 28, "cy": 16 }, { "cx": 32, "cy": 12 }, { "cx": 36, "cy": 22 } ], "__tile": null, "defUid": 1416, "realEditorValues": [ {
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "Ending", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["Ending"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 28, "cy": 16 }, { "cx": 32, "cy": 12 }, { "cx": 36, "cy": 22 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
 										"params": ["28,16"]
 									}, {
@@ -212321,22 +212257,20 @@
 								"__worldY": -1424
 							},
 							{
-								"__identifier": "SpecialTrigger",
+								"__identifier": "CutsceneTrigger",
 								"__grid": [0,22],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
+								"__smartColor": "#B55088",
 								"iid": "c0b34b00-3b70-11ee-9fa9-d943b74e7f7b",
 								"width": 120,
 								"height": 24,
-								"defUid": 102,
+								"defUid": 1539,
 								"px": [0,176],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 12, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [12] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [null] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "EndingIntro", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["EndingIntro"] }] },
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1541, "realEditorValues": [] }
 								],
 								"__worldX": 4752,
 								"__worldY": -1384

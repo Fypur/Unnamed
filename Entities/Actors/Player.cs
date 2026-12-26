@@ -1405,6 +1405,14 @@ namespace Unnamed
         public bool Is(States state)
             => stateMachine.Is(state);
 
+        //A state switch only plays its animation on the next update, which would replace this one
+        public void PlayOverState(string animation)
+        {
+            stateMachine.Switch(States.Idle);
+            stateMachine.Update();
+            Sprite.Play(animation);
+        }
+
         public void HitStop(float time, Action OnEnd = null)
         {
             CanMove = false;

@@ -273,6 +273,29 @@ namespace Unnamed
                 entities.Add(new Ghost(ghost.Position - ghost.Size * ghost.Pivot, replay));
             }
 
+            foreach (LDtkTypes.CutsceneTrigger cutscene in ldtkLevel.GetEntities<LDtkTypes.CutsceneTrigger>())
+            {
+                CutsceneTrigger.Types type = cutscene.Type switch
+                {
+                    LDtkTypes.CutsceneType.ChaseLvl65 => CutsceneTrigger.Types.ChaseLvl65,
+                    LDtkTypes.CutsceneType.ChaseLvl66 => CutsceneTrigger.Types.ChaseLvl66,
+                    LDtkTypes.CutsceneType.ChaseLvl68 => CutsceneTrigger.Types.ChaseLvl68,
+                    LDtkTypes.CutsceneType.ChaseLvl71Bottom => CutsceneTrigger.Types.ChaseLvl71Bottom,
+                    LDtkTypes.CutsceneType.ChaseLvl71Middle => CutsceneTrigger.Types.ChaseLvl71Middle,
+                    LDtkTypes.CutsceneType.ChaseLvl71Top => CutsceneTrigger.Types.ChaseLvl71Top,
+                    LDtkTypes.CutsceneType.JetpackStolen => CutsceneTrigger.Types.JetpackStolen,
+                    LDtkTypes.CutsceneType.EndingIntro => CutsceneTrigger.Types.EndingIntro,
+                    LDtkTypes.CutsceneType.Ending => CutsceneTrigger.Types.Ending,
+                    _ => throw new Exception("CutsceneTrigger type does not exist: " + cutscene.Type)
+                };
+
+                entities.Add(new CutsceneTrigger(cutscene.Position, cutscene.Size, type));
+            }
+
+            foreach (LDtkTypes.JetpackPickUp pickUp in ldtkLevel.GetEntities<LDtkTypes.JetpackPickUp>())
+                if (CanSpawn(pickUp.Iid))
+                    entities.Add(new JetpackPickUp(pickUp.Position, pickUp.Iid));
+
             foreach (LDtkTypes.ClosingGate closingGate in ldtkLevel.GetEntities<LDtkTypes.ClosingGate>())
                 AddClosingGate(closingGate, entities);
 
