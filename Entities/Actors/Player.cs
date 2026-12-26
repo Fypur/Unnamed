@@ -55,7 +55,7 @@ namespace Unnamed
         private const float wallJumpPixelGap = 4;
         private const int maxBonkOffset = 3;
 
-        public static readonly ParticleType Dust = Particles.Dust.Copy();
+        public static readonly ParticleType Dust = Particles.NonFadingDust.Copy();
 
         #endregion
 

@@ -25,6 +25,8 @@ namespace Unnamed
             SizeChange = ParticleType.FadeModes.EndSmooth
         };
 
+        public static readonly ParticleType NonFadingDust = new ParticleType(Dust) { FadeMode = ParticleType.FadeModes.None };
+
         public static readonly ParticleType LightBigDust = new ParticleType()
         {
             Color = new Color(Color.White, 50),

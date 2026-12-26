@@ -102,7 +102,7 @@ namespace Unnamed
 
         private static ParticleType CreateDustParticle()
         {
-            ParticleType particle = Particles.Dust.Copy();
+            ParticleType particle = Particles.NonFadingDust.Copy();
             particle.Color = Color.Green;
             return particle;
         }

@@ -11,7 +11,7 @@ namespace Unnamed
         private const float maxFallingSpeed = 160;
         private const float shakeTime = 0.5f;
         private const float respawnTime = 3f;
-        private static readonly ParticleType Dust = Particles.Dust.Copy();
+        private static readonly ParticleType Dust = Particles.NonFadingDust.Copy();
 
         private float gravityScale = 0;
         public bool Respawning;
