@@ -201357,27 +201357,6 @@
 								"__worldY": 128
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [10,36],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "f31b77d0-3b70-11ee-931d-97d1693b1246",
-								"width": 8,
-								"height": 8,
-								"defUid": 102,
-								"px": [80,288],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 10, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [10] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": -656,
-								"__worldY": 256
-							},
-							{
 								"__identifier": "RespawnArea",
 								"__grid": [36,1],
 								"__pivot": [0,0],
@@ -201407,12 +201386,12 @@
 								"width": 8,
 								"height": 13,
 								"defUid": 1537,
-								"px": [76,280],
+								"px": [72,280],
 								"fieldInstances": [{ "__identifier": "Replay", "__type": "FilePath", "__value": "Other/recorded.csv", "__tile": null, "defUid": 1538, "realEditorValues": [{
 									"id": "V_String",
 									"params": ["Other/recorded.csv"]
 								}] }],
-								"__worldX": -660,
+								"__worldX": -664,
 								"__worldY": 248
 							}
 						]

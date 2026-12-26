@@ -16,6 +16,8 @@ namespace Unnamed
 
         public const int PlayerWidth = 8;
         public const int PlayerHeight = 13;
+        public static readonly Vector2 SpriteOrigin = Vector2.One * 8;
+        public static readonly Vector2 SpriteOffset = Vector2.One * 5;
 
         private const float maxSpeed = 90;
         private const float maxFallingSpeed = 260;
@@ -94,6 +96,7 @@ namespace Unnamed
         private int xMovingRaw;
         private int yMovingRaw;
         public int Facing = 1;
+        public bool IsFlipped => stateMachine.Is(States.WallSliding) ? onRightWall : Facing == -1;
 
         private bool normalMouvement = true;
         private bool cancelJump;
@@ -139,8 +142,8 @@ namespace Unnamed
             Sprite.Play("idle");
             //Sprite.Offset = new Vector2(-3, -3);
 
-            Sprite.Origin = Vector2.One * 8;
-            Sprite.Offset = Vector2.One * 5;
+            Sprite.Origin = SpriteOrigin;
+            Sprite.Offset = SpriteOffset;
             //Sprite.Origin = HalfSize;
 
             stateMachine = new StateMachine<States>(States.Idle);
@@ -1374,20 +1377,7 @@ namespace Unnamed
 
         public override void Render()
         {
-            if (stateMachine.Is(States.WallSliding))
-            {
-                if (!onRightWall)
-                    Sprite.SpriteEffect = SpriteEffects.None;
-                else
-                    Sprite.SpriteEffect = SpriteEffects.FlipHorizontally;
-            }
-            else
-            {
-                if (Facing == 1)
-                    Sprite.SpriteEffect = SpriteEffects.None;
-                else if (Facing == -1)
-                    Sprite.SpriteEffect = SpriteEffects.FlipHorizontally;
-            }
+            Sprite.SpriteEffect = IsFlipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
 
             if (!stateMachine.Is(States.Dead))
                 Sprite.Color = Color.Lerp(Color.OrangeRed, Color.White, jetpackTime / maxJetpackTime);

@@ -134,6 +134,9 @@ namespace Unnamed
 
             if (!Paused)
             {
+#if DEBUG
+                GhostRecorder.Update();
+#endif
                 freezeTimer?.Update();
 
                 if (!freezePaused)
@@ -564,7 +567,7 @@ namespace Unnamed
         }
 
 #if DEBUG
-        private static string FindSourceContentDirectory()
+        public static string FindSourceContentDirectory()
         {
             for (DirectoryInfo dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
                 if (File.Exists(Path.Combine(dir.FullName, "Unnamed.csproj")))

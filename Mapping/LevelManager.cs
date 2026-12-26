@@ -267,6 +267,12 @@ namespace Unnamed
             foreach (LDtkTypes.Boss boss in ldtkLevel.GetEntities<LDtkTypes.Boss>())
                 entities.Add(new Boss(boss.Position, AlignToCenter(boss.JumpPos)));
 
+            foreach (LDtkTypes.Ghost ghost in ldtkLevel.GetEntities<LDtkTypes.Ghost>())
+            {
+                string replay = string.IsNullOrEmpty(ghost.Replay) ? $"Other/{ldtkLevel.Identifier}-{ghost.Iid.ToString()[..8]}.csv" : ghost.Replay;
+                entities.Add(new Ghost(ghost.Position - ghost.Size * ghost.Pivot, replay));
+            }
+
             foreach (LDtkTypes.ClosingGate closingGate in ldtkLevel.GetEntities<LDtkTypes.ClosingGate>())
                 AddClosingGate(closingGate, entities);
 

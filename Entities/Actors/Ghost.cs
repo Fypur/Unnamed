@@ -1,103 +1,110 @@
 ﻿using Fiourp;
-using Microsoft.VisualBasic.FileIO;
 using Microsoft.Xna.Framework;
-using System;
-using System.Collections;
-using System.IO;
-using System.Linq;
+using Microsoft.Xna.Framework.Graphics;
 
 namespace Unnamed
 {
-    public class Ghost : Actor
+    public class Ghost : Entity
     {
-        private Vector2[] positions;
-        private float[] rotations;
-        private string[] textureIds;
-        private int[] textureFrames;
-        private bool[] jetpacking;
+        private static readonly ParticleType jetpackParticle = CreateJetpackParticle();
+        private static readonly ParticleType dustParticle = CreateDustParticle();
 
-        private static ParticleType greenJetpack = Particles.Jetpack.Copy();
-        private static ParticleType greenDust = Particles.Dust.Copy();
+        public readonly Vector2 StartPos;
+        public readonly string ReplayPath;
 
-        public Ghost(string filePath) : base(Vector2.Zero, new AABBCollider(Vector2.Zero, Player.PlayerWidth, Player.PlayerHeight), new Sprite(Color.Green))
+        private readonly Sprite sprite;
+        private GhostFrame[] frames;
+        private float frameTime;
+
+        private Rectangle Bounds => new Rectangle(Pos.ToPoint(), new Point(Player.PlayerWidth, Player.PlayerHeight));
+
+        public Ghost(Vector2 startPos, string replayPath) : base(startPos)
         {
-            int lineCount = File.ReadLines(filePath).Count();
+            StartPos = startPos;
+            ReplayPath = replayPath;
+            Layer = 1;
 
-            positions = new Vector2[lineCount];
-            rotations = new float[lineCount];
-            textureIds = new string[lineCount];
-            textureFrames = new int[lineCount];
-            jetpacking = new bool[lineCount];
+            sprite = (Sprite)AddComponent(new Sprite(Color.Green));
+            sprite.Origin = Player.SpriteOrigin;
+            sprite.Offset = Player.SpriteOffset;
 
-            greenJetpack.Color = Color.Green;
-            greenDust.Color = Color.Green;
-
-            //https://stackoverflow.com/questions/2081418/parsing-csv-files-in-c-with-header
-            using (TextFieldParser parser = new TextFieldParser(filePath))
-            {
-                parser.TextFieldType = FieldType.Delimited;
-                parser.SetDelimiters(".");
-
-                for (int i = 0; !parser.EndOfData; i++)
-                {
-                    string[] fields = parser.ReadFields();
-
-                    positions[i] = new Vector2((int)float.Parse(fields[0]), (int)float.Parse(fields[1]));
-                    rotations[i] = float.Parse(fields[2]);
-                    textureIds[i] = fields[3].Substring(0, fields[3].Length - 1);
-                    textureFrames[i] = int.Parse(fields[3].Substring(fields[3].Length - 1));
-                    jetpacking[i] = fields[4] == "True";
-                }
-            }
-
-            Sprite.Origin = Vector2.One * 8;
-            Sprite.Offset = Vector2.One * 5;
-
-            Pos = positions[0];
-            Sprite.Rotation = rotations[0];
-            Sprite.Texture = AnimData.All["Player"].Animations[textureIds[0]].Frames[textureFrames[0]];
-
-            AddComponent(new Coroutine(Animate()));
+            LoadReplay();
         }
 
-        public Ghost(int id) : this(IdToFile(id)) { }
-
-        public static string IdToFile(int id)
+        public void LoadReplay()
         {
-            switch (id)
-            {
-                case 0:
-                    return DataManager.contentDirName + "/Other/recorded.csv";
-                default:
-                    throw new Exception("id not found");
-            }
+            frames = GhostReplay.Load(ReplayPath);
+            frameTime = 0;
+            Active = Visible = frames.Length > 0;
+
+            if (Active)
+                ShowFrame(0);
         }
 
-        private IEnumerator Animate()
+        public override void Awake()
         {
-            while (true)
-            {
-                Pos = positions[0];
-                Engine.CurrentMap.BackgroundSystem.Emit(greenDust, Collider.Bounds, 15);
+            base.Awake();
 
-                for (int i = 0; i < positions.Length; i++)
-                {
-                    Layer = 1;
+            if (Active)
+                EmitDust();
+        }
 
-                    Velocity = positions[i] - Pos;
+        public override void Update()
+        {
+            base.Update();
 
-                    Pos = positions[i];
-                    Sprite.Rotation = rotations[i];
-                    Sprite.Texture = AnimData.All["Player"].Animations[textureIds[i]].Frames[textureFrames[i] - 1];
+            frameTime += Engine.Deltatime * GhostReplay.FramesPerSecond;
 
-                    if (jetpacking[i])
-                        Engine.CurrentMap.BackgroundSystem.Emit(greenJetpack, MiddlePos - Velocity);
+            if (frameTime >= frames.Length)
+                Restart();
+            else
+                Advance();
+        }
 
-                    yield return null;
-                }
+        private void Restart()
+        {
+            EmitDust();
+            frameTime = 0;
+            ShowFrame(0);
+            EmitDust();
+        }
 
-                Engine.CurrentMap.BackgroundSystem.Emit(greenDust, Collider.Bounds, 15);
-            }
+        private void Advance()
+        {
+            Vector2 previousMiddle = Pos + new Vector2(Player.PlayerWidth / 2, Player.PlayerHeight / 2);
+            int index = (int)frameTime;
+            ShowFrame(index);
+
+            if (frames[index].Jetpacking)
+                Engine.CurrentMap.BackgroundSystem.Emit(jetpackParticle, previousMiddle);
+        }
+
+        private void ShowFrame(int index)
+        {
+            GhostFrame frame = frames[index];
+
+            Pos = StartPos + frame.Offset;
+            sprite.Rotation = frame.Rotation;
+            sprite.Texture = AnimData.All["Player"].Animations[frame.Animation].Frames[frame.AnimationFrame];
+            sprite.SpriteEffect = frame.Flipped ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+        }
+
+        private void EmitDust()
+            => Engine.CurrentMap.BackgroundSystem.Emit(dustParticle, Bounds, 15);
+
+        private static ParticleType CreateJetpackParticle()
+        {
+            ParticleType particle = Particles.Jetpack.Copy();
+            particle.Color = Color.Green;
+            particle.CustomRender = Particles.Jetpack.CustomRender; //Not copied by Copy()
+            return particle;
+        }
+
+        private static ParticleType CreateDustParticle()
+        {
+            ParticleType particle = Particles.Dust.Copy();
+            particle.Color = Color.Green;
+            return particle;
         }
     }
 }
