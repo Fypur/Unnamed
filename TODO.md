@@ -21,7 +21,7 @@
 - [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused, and `GameState.CollectedEntityIids` is only read by `LevelManager.CanSpawn`. Remove them or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity. All 34 placements have it off, so the field can be deleted.
 - [ ] The `CamWidth` level field (480 in `Boss3`, 320 elsewhere) isn't read, and leaving a `CamZoom` always zooms to a hardcoded 480. Check the camera width in the rooms after the boss.
-- [ ] `FallingPlatform.Respawning` does nothing, though 16 of the 43 placements have it on: the respawn code is commented out, as it used the deleted `Wipe`.
+- [x] `FallingPlatform.Respawning` respawns the platform and its children, behind a `Wipe`.
 
 ## UI update
 The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was removed from Fiourp in `68aa3b6`. The old code is in Fiourp's git: `git show 68aa3b6^:UI/TextBox.cs`.
@@ -33,6 +33,15 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [ ] Main menu, to choose between continuing and a new game.
 - [ ] Pause and options menus: `Platformer.Pause` and `Unpause` are commented out, so Escape does nothing.
 - [ ] `JetpackPickUp`: bring back "Jetpack has been acquired", the wait to read it, and the tutorial text change of its room.
+
+## Children and parents
+A parent calls `child.Move`, so each child moves like its own type: a plain entity ignores collisions, a collidable `Solid` pushes actors, an `Actor` stops at walls and can be left behind.
+- [ ] Only `Solid` moves its children: the loop in `Actor.Move` is commented out.
+- [ ] Setting `Pos` or `ExactPos` doesn't move the children, so each teleport has to move them by hand, like `FallingPlatform.Respawn`. Add a teleport that takes the children along.
+- [ ] Parents don't check collisions for their children, so the spikes of a falling platform can end up in the ground when it lands.
+- [ ] Children aren't instantiated, updated, rendered or destroyed with their parent: each has to be in the map by itself. Decide if that's intended.
+- [ ] The jetpack `BoostBar` never shows: it's never instantiated, it wouldn't follow the player as it is an `Actor`, and its fill width `(int)(Value / 100f)` is always 0 since `Value` goes from 0 to 1.
+- [ ] `Sawblade` is tagged `Attachable` in LDtk, but `LevelManager` doesn't register it as a possible child, so attaching one does nothing.
 
 ## Engine quirks
 - [ ] `CycleMover` finds the start point from the entity's center but then moves its top-left corner along the path. Entities placed off their path (the `Lvl41` platform) start slightly further along it than where they are placed.
@@ -86,7 +95,7 @@ A new cutscene needs a value in LDtk's `CutsceneType` and in `CutsceneTrigger.Ty
 - [x] `Content/World/World.ldtk` is a second, different copy of `Content/World.ldtk`. Decide whether to keep it.
 - [x] 10 content files aren't in `Content.mgcb` and have no direct code references: `Bold.spritefont`, `Boss/atlas`, `Objects/AllDirDecal`, `Objects/Screens`, `scenery/jetpackTransform`, `scenery/littleScreen`, `scenery/screen/glitch-two`, `Player/exampleswing`, `bg/bg.png`, `pillar`.
 - [x] The LDtk backups and generated types are out of git.
-- [ ] `ldtkgen` doesn't delete the types of removed entities, so existing checkouts keep a stale `LDtkTypes/World/Entities/SpecialTrigger.cs` until it's deleted by hand.
+- [ ] `ldtkgen` doesn't delete the types of removed entities, so their files in `LDtkTypes/` have to be deleted by hand.
 - [ ] Remove the classes nothing uses: `IdentifierTrigger`, `JetpackActivator`, `JetpackRemove`, `SpawnTrigger`, `SafeTrigger`.
 - [ ] About 330 lines of commented-out code in Unnamed and 160 in Fiourp.
 - [ ] Remove the 3 unused fields the build warns about (CS0169): `JetpackRemove.positions`, `Platformer.PreviousPauseOldState`, `ParallaxBackground.OldCamSize`.
