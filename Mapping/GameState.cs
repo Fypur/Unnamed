@@ -81,6 +81,15 @@ namespace Unnamed
             };
         }
 
+        public static void RestartGame()
+        {
+            pendingLoad += () =>
+            {
+                Platformer.EndGame();
+                Platformer.StartGame();
+            };
+        }
+
         public static Level BeginLevelChange(Guid levelIid, out Action finish)
         {
             Level oldLevel = CurrentLevel;

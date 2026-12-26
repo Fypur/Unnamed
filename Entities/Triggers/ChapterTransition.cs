@@ -28,8 +28,7 @@ namespace Unnamed
                 CanJetpack = toWorld == GameWorld.Boss || toWorld == GameWorld.SwingJetpack,
             });
 
-            Platformer.EndGame();
-            Platformer.StartGame();
+            GameState.RestartGame();
         }
     }
 }
