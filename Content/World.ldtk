@@ -186812,24 +186812,23 @@
 								"__worldY": 0
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,0],
+								"__identifier": "PushingFire",
+								"__grid": [-40,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "647bf2d0-ed50-11ed-9fd1-dd505ad43c40",
-								"width": 88,
+								"__smartColor": "#D8373F",
+								"iid": "8178bc2b-0151-11f2-89ac-fe2d2de9e578",
+								"width": 320,
 								"height": 264,
-								"defUid": 102,
-								"px": [0,0],
+								"defUid": 1533,
+								"px": [-320,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Right", "__tile": { "tilesetUid": 20, "x": 48, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Right"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 64, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [64] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1536, "realEditorValues": [] }
 								],
-								"__worldX": 480,
+								"__worldX": 160,
 								"__worldY": 0
 							},
 							{
@@ -188323,24 +188322,23 @@
 								"__worldY": 280
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,0],
+								"__identifier": "PushingFire",
+								"__grid": [-40,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "bb09c540-1460-11ee-a973-95d1d208008c",
-								"width": 48,
-								"height": 136,
-								"defUid": 102,
-								"px": [0,0],
+								"__smartColor": "#D8373F",
+								"iid": "817c5d59-0151-11f2-8b69-fe2d2de9e578",
+								"width": 320,
+								"height": 256,
+								"defUid": 1533,
+								"px": [-320,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Right", "__tile": { "tilesetUid": 20, "x": 48, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Right"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 64, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [64] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1536, "realEditorValues": [] }
 								],
-								"__worldX": 1280,
+								"__worldX": 960,
 								"__worldY": 72
 							},
 							{
@@ -189849,25 +189847,24 @@
 								"__worldY": 128
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,1],
+								"__identifier": "PushingFire",
+								"__grid": [-40,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "be434560-1460-11ee-a973-37dce51a55e2",
-								"width": 64,
-								"height": 144,
-								"defUid": 102,
-								"px": [0,8],
+								"__smartColor": "#D8373F",
+								"iid": "817ecf65-0151-11f2-9222-fe2d2de9e578",
+								"width": 320,
+								"height": 272,
+								"defUid": 1533,
+								"px": [-320,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Right", "__tile": { "tilesetUid": 20, "x": 48, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Right"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 64, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [64] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1536, "realEditorValues": [] }
 								],
-								"__worldX": 1848,
-								"__worldY": 136
+								"__worldX": 1528,
+								"__worldY": 128
 							},
 							{
 								"__identifier": "InvisibleWall",
@@ -192351,25 +192348,24 @@
 								"__worldY": 192
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,4],
+								"__identifier": "PushingFire",
+								"__grid": [-40,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "c1787fc0-1460-11ee-a973-3daeb3c8f350",
-								"width": 104,
-								"height": 128,
-								"defUid": 102,
-								"px": [0,32],
+								"__smartColor": "#D8373F",
+								"iid": "81825643-0151-11f2-b511-fe2d2de9e578",
+								"width": 320,
+								"height": 536,
+								"defUid": 1533,
+								"px": [-320,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Right", "__tile": { "tilesetUid": 20, "x": 48, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Right"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 64, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [64] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1536, "realEditorValues": [] }
 								],
-								"__worldX": 2608,
-								"__worldY": 224
+								"__worldX": 2288,
+								"__worldY": 192
 							},
 							{
 								"__identifier": "Fire",
@@ -196325,25 +196321,24 @@
 								"__worldY": 344
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,22],
+								"__identifier": "PushingFire",
+								"__grid": [-40,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "421bb000-ed50-11ed-8ebd-fffa74d5f7a2",
-								"width": 48,
-								"height": 112,
-								"defUid": 102,
-								"px": [0,176],
+								"__smartColor": "#D8373F",
+								"iid": "81840986-0151-11f2-a5f5-fe2d2de9e578",
+								"width": 320,
+								"height": 344,
+								"defUid": 1533,
+								"px": [-320,0],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Right", "__tile": { "tilesetUid": 20, "x": 48, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Right"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 64, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [64] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1536, "realEditorValues": [] }
 								],
-								"__worldX": 3696,
-								"__worldY": 520
+								"__worldX": 3376,
+								"__worldY": 344
 							},
 							{
 								"__identifier": "SwingTriggered",
@@ -196400,27 +196395,6 @@
 								],
 								"__worldX": 4080,
 								"__worldY": 344
-							},
-							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,23],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "c5059e20-1460-11ee-a973-cdd09d703cb2",
-								"width": 40,
-								"height": 104,
-								"defUid": 102,
-								"px": [0,184],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1394, "realEditorValues": [] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": 3696,
-								"__worldY": 528
 							},
 							{
 								"__identifier": "InvisibleWall",
@@ -199205,6 +199179,26 @@
 								] }],
 								"__worldX": 352,
 								"__worldY": 208
+							},
+							{
+								"__identifier": "PushingFire",
+								"__grid": [-60,0],
+								"__pivot": [0,0],
+								"__tags": ["Special"],
+								"__tile": null,
+								"__smartColor": "#D8373F",
+								"iid": "8185a950-0151-11f2-abee-fe2d2de9e578",
+								"width": 480,
+								"height": 272,
+								"defUid": 1533,
+								"px": [-480,0],
+								"fieldInstances": [
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Right", "__tile": { "tilesetUid": 20, "x": 48, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Right"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 64, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [64] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": false, "__tile": null, "defUid": 1536, "realEditorValues": [{ "id": "V_Bool", "params": [false] }] }
+								],
+								"__worldX": -480,
+								"__worldY": 0
 							},
 							{
 								"__identifier": "JumpThru",
@@ -205706,25 +205700,24 @@
 								"__worldY": -248
 							},
 							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [4,237],
+								"__identifier": "PushingFire",
+								"__grid": [0,251],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "dfabd280-1460-11ee-a973-d389ad038fe0",
-								"width": 80,
-								"height": 80,
-								"defUid": 102,
-								"px": [32,1896],
+								"__smartColor": "#D8373F",
+								"iid": "8189002b-0151-11f2-b27b-fe2d2de9e578",
+								"width": 320,
+								"height": 184,
+								"defUid": 1533,
+								"px": [0,2008],
 								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 3, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [3] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
+									{ "__identifier": "Direction", "__type": "LocalEnum.Direction", "__value": "Up", "__tile": { "tilesetUid": 20, "x": 32, "y": 56, "w": 8, "h": 8 }, "defUid": 1534, "realEditorValues": [{ "id": "V_String", "params": ["Up"] }] },
+									{ "__identifier": "Speed", "__type": "Float", "__value": 32, "__tile": null, "defUid": 1535, "realEditorValues": [{ "id": "V_Float", "params": [32] }] },
+									{ "__identifier": "StartActive", "__type": "Bool", "__value": true, "__tile": null, "defUid": 1536, "realEditorValues": [] }
 								],
-								"__worldX": 4600,
-								"__worldY": 520
+								"__worldX": 4568,
+								"__worldY": 632
 							},
 							{
 								"__identifier": "JumpThru",
@@ -212267,27 +212260,6 @@
 						"overrideTilesetUid": null,
 						"gridTiles": [],
 						"entityInstances": [
-							{
-								"__identifier": "SpecialTrigger",
-								"__grid": [0,18],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#0A43F3",
-								"iid": "bc83e620-1460-11ee-9b7b-8b1fc8215509",
-								"width": 144,
-								"height": 40,
-								"defUid": 102,
-								"px": [0,144],
-								"fieldInstances": [
-									{ "__identifier": "TypeId", "__type": "Int", "__value": 5, "__tile": null, "defUid": 103, "realEditorValues": [{ "id": "V_Int", "params": [5] }] },
-									{ "__identifier": "Id", "__type": "Int", "__value": 1, "__tile": null, "defUid": 1394, "realEditorValues": [{ "id": "V_Int", "params": [1] }] },
-									{ "__identifier": "Children", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1406, "realEditorValues": [] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [], "__tile": null, "defUid": 1416, "realEditorValues": [] }
-								],
-								"__worldX": 4752,
-								"__worldY": -1416
-							},
 							{
 								"__identifier": "JumpThru",
 								"__grid": [1,21],

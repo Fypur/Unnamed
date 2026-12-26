@@ -688,6 +688,8 @@ namespace Unnamed
         {
             foreach (Platform exit in GetExits())
                 exit.SelfDestroy();
+
+            Engine.CurrentMap.Data.GetEntity<PushingFire>()?.Activate();
         }
 
         #endregion

@@ -24,6 +24,7 @@ namespace Unnamed
         public Rectangle StrictFollowBounds => new Rectangle(new Point(-Width / 2, -Height / 4), new Point(Width, Height / 2));
 
         public List<Solid> CameraSolids = new List<Solid>();
+        public List<CameraPusher> CameraPushers = new List<CameraPusher>();
 
         private bool moving;
 
@@ -67,6 +68,10 @@ namespace Unnamed
             if (Platformer.Player != null && !Locked && !moving)
                 Follow(4, 4, StrictFollowBounds);
 
+            //Transitions remove the bounds, so the camera would jump to any pusher that is on screen
+            if (!GameState.ChangingLevel)
+                ApplyPushers();
+
             Vector2 shake = GetComponent<Shaker>()?.Offset ?? Vector2.Zero;
             camera.Pos = InBoundsPos(Pos) + UnboundedOffset + shake;
         }
@@ -109,6 +114,28 @@ namespace Unnamed
                 MathHelper.Lerp(ExactPos.X, inBoundsActorPos.X, Engine.Deltatime * xSmooth),
                 MathHelper.Lerp(ExactPos.Y, inBoundsActorPos.Y,
                     Engine.Deltatime * ySmooth * (strictFollowBounds.Contains(player.MiddlePos) ? 1 : 2.5f)));
+        }
+
+        //Not using Pos, as its rounding would make what follows the edge go faster
+        public float GetBackEdge(Vector2 direction)
+            => GetBackEdge(InBoundsPos(ExactPos), direction);
+
+        private float GetBackEdge(Vector2 position, Vector2 direction)
+            => Vector2.Dot(position, direction) - Math.Abs(Vector2.Dot(HalfSize, direction));
+
+        private void ApplyPushers()
+        {
+            foreach (CameraPusher pusher in CameraPushers)
+            {
+                float behind = pusher.Line - GetBackEdge(ExactPos, pusher.Direction);
+                if (behind <= 0)
+                    continue;
+
+                Vector2 pushedPos = InBoundsPos(ExactPos + pusher.Direction * behind);
+                float amount = Vector2.Dot(pushedPos - ExactPos, pusher.Direction);
+                if (amount > 0)
+                    Move(pusher.Direction * amount); //Still stopped by CameraBlocks
+            }
         }
 
         public void RemoveBoundaries()

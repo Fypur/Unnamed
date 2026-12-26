@@ -178,6 +178,9 @@ namespace Unnamed
 
                 foreach (LDtkTypes.DeathTrigger deathTrigger in ldtkLevel.GetEntities<LDtkTypes.DeathTrigger>())
                     entities.Add(new DeathTrigger(deathTrigger.Position, deathTrigger.Size));
+
+                foreach (LDtkTypes.PushingFire pushingFire in ldtkLevel.GetEntities<LDtkTypes.PushingFire>())
+                    entities.Add(new PushingFire(pushingFire.Position, pushingFire.Size, pushingFire.Direction.ToDirection(), pushingFire.Speed, pushingFire.StartActive));
             }
 
             AddNeighbourEntities(ldtkLevel, entities, lights);
