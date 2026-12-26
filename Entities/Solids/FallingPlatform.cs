@@ -11,11 +11,12 @@ namespace Unnamed
         private const float maxFallingSpeed = 160;
         private const float shakeTime = 0.5f;
         private const float respawnTime = 3f;
+        private const float respawnWipeTime = 1f;
         private static readonly ParticleType Dust = Particles.NonFadingDust.Copy();
 
         private float gravityScale = 0;
         public bool Respawning;
-        //private Wipe wipe;
+        private Wipe wipe;
         public bool HasFallen;
         public bool HasFallenOnGround;
         private bool previousOnGround;
@@ -43,7 +44,7 @@ namespace Unnamed
 
         public void Fall()
         {
-            if (HasFallenOnGround)
+            if (HasFallen)
                 return;
 
             HasFallen = true;
@@ -54,23 +55,52 @@ namespace Unnamed
                 gravityScale = constGravityScale;
 
                 if (Respawning)
-                {
-                    AddComponent(new Timer(respawnTime, null, () =>
-                    {
-                        /*wipe = new Wipe(new Rectangle((initPos - Vector2.One).ToPoint(), (AABBCollider.Size + Vector2.One * 2).ToPoint()), 1, Color.White, () => !CollideAt(Platformer.Player, initPos), () =>
-                        {
-                            Pos = initPos;
-                            Velocity = Vector2.Zero;
-                            gravityScale = 0;
-                            previousOnGround = false;
-                            HasFallenOnGround = false;
-                            HasFallen = false;
-                            trig.Active = true;
-                        });
-                        Engine.CurrentMap.Instantiate(wipe);*/
-                    }));
-                }
+                    AddComponent(new Timer(respawnTime, null, StartRespawn));
             }));
+        }
+
+        private void StartRespawn()
+        {
+            Rectangle area = new Rectangle((initPos - Vector2.One).ToPoint(), (AABBCollider.Size + Vector2.One * 2).ToPoint());
+            wipe = (Wipe)Engine.CurrentMap.Instantiate(new Wipe(area, respawnWipeTime, Color.White, CanRespawn, Respawn));
+        }
+
+        private bool CanRespawn()
+        {
+            Player player = Platformer.Player;
+            if (CollideAt(player, initPos))
+                return false;
+
+            //Spikes and fire come back with the platform
+            foreach (Entity child in Children)
+            {
+                if (child.GetComponent<HurtBox>() is HurtBox hurtBox)
+                {
+                    Rectangle respawnedBounds = hurtBox.Collider.Bounds;
+                    respawnedBounds.Offset(initPos - Pos);
+                    if (respawnedBounds.Intersects(player.AABBCollider.Bounds))
+                        return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void Respawn()
+        {
+            //A teleport: Move would push or collide on the way
+            foreach (Entity child in Children)
+                child.Pos += initPos - Pos;
+
+            ExactPos = initPos;
+            Velocity = Vector2.Zero;
+            gravityScale = 0;
+            previousOnGround = false;
+            HasFallenOnGround = false;
+            HasFallen = false;
+
+            trig.OnTriggerExit(Platformer.Player); //The trigger didn't see the player leave while inactive
+            trig.Active = true;
         }
 
         public override void Update()
@@ -113,8 +143,8 @@ namespace Unnamed
             base.OnDestroy();
 
             Engine.CurrentMap.Destroy(trig);
-            /*if (wipe != null)
-                Engine.CurrentMap.Destroy(wipe);*/
+            if (wipe != null)
+                Engine.CurrentMap.Destroy(wipe);
         }
     }
 }
