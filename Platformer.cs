@@ -47,7 +47,7 @@ namespace Unnamed
 #endif
 
         public const int MaxWorlds = 3;
-        public static string InitLevel = "0";
+        public static string InitLevel = "Lvl0";
         public static string LevelArgument;
         public static int InitWorld = 0;
         public static int WorldsUnlocked = 0;
@@ -95,6 +95,8 @@ namespace Unnamed
                 watcher.Changed += new FileSystemEventHandler((ev, eve) => ldtkFileChanged = true); //Runs on another thread
                 watcher.EnableRaisingEvents = true;
             }
+#else
+            StartGame();
 #endif
         }
 
