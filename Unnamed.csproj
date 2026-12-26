@@ -10,6 +10,11 @@
   </PropertyGroup>
 	<Target Name="Codegen" BeforeTargets="BeforeBuild" DependsOnTargets="RestoreDotnetTools">
 		<Exec Command="dotnet ldtkgen -i Content/World.ldtk --PointAsVector2" />
+		<!-- LDtkTypes isn't in git: on a fresh clone its files don't exist yet when MSBuild lists what to compile -->
+		<ItemGroup>
+			<Compile Remove="LDtkTypes/**/*.cs" />
+			<Compile Include="LDtkTypes/**/*.cs" />
+		</ItemGroup>
 	</Target>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
