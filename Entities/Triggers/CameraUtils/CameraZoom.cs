@@ -7,10 +7,12 @@ namespace Unnamed
     {
         public int TargetCamWidth;
         public float ZoomTime;
+        private readonly int levelCamWidth;
 
-        public CameraZoom(Vector2 position, int width, int height, int targetCamWidth, float zoomTime) : base(position, width, height, null)
+        public CameraZoom(Vector2 position, int width, int height, int targetCamWidth, int levelCamWidth, float zoomTime) : base(position, width, height, null)
         {
             TargetCamWidth = targetCamWidth;
+            this.levelCamWidth = levelCamWidth;
             ZoomTime = zoomTime;
         }
 
@@ -34,11 +36,10 @@ namespace Unnamed
             KillAllCameraZoomTimers();
 
             int initWidth = Platformer.GameCam.Width;
-            int targWidth = 480;
 
             AddComponent(new Timer(ZoomTime,
-                (timer) => Zoom((int)MathHelper.Lerp(initWidth, targWidth, Ease.CubeInAndOut(Ease.Reverse(timer.Value / timer.MaxValue)))),
-                () => Zoom(targWidth)));
+                (timer) => Zoom((int)MathHelper.Lerp(initWidth, levelCamWidth, Ease.CubeInAndOut(Ease.Reverse(timer.Value / timer.MaxValue)))),
+                () => Zoom(levelCamWidth)));
         }
 
         private void Zoom(int camWidth)

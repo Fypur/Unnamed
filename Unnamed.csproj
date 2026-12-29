@@ -68,7 +68,8 @@
     <None Update="Content\World.ldtk">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Saves\save.json">
+    <!-- The developer's save: players start with the defaults of Saving.Load -->
+    <None Update="Saves\save.json" Condition="'$(Configuration)' == 'Debug'">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Utility\SpriteData.xml">

@@ -355,7 +355,7 @@ namespace Unnamed
             Drawing.End();
 
 
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, null, null, GameCam.ViewMatrix * Matrix.CreateScale(FinalRenderTarget.Width / Platformer.GameCam.Width));
+            Drawing.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, null, null, GameCam.ViewMatrix * Matrix.CreateScale((float)FinalRenderTarget.Width / Platformer.GameCam.Width));
             Lighting.DrawAllLights();
             Drawing.End();
 

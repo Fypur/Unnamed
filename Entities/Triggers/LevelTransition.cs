@@ -28,7 +28,8 @@ namespace Unnamed
             Platformer.GameCam.RemoveBoundaries();
 
             for (int i = Light.AllLights.Count - 1; i >= 0; i--)
-                Light.AllLights[i].Visible = false;
+                if (Light.AllLights[i].ParentEntity != player)
+                    Light.AllLights[i].Visible = false;
 
             Level toLevel = GameState.BeginLevelChange(ToLevelIid, out Action finishLevelChange);
 
@@ -53,11 +54,19 @@ namespace Unnamed
             //p.UpdateChildrenPos();
             player.CancelJump();
 
+            //The target depends on the size the camera will have once zoomed back
+            Vector2 startCamSize = Platformer.GameCam.Size;
+            Platformer.GameCam.Size = Platformer.GameDefaultSize;
             Vector2 cameraTarget = Platformer.GameCam.InBoundsPos(player.MiddlePos, GameState.GetCameraBounds(toLevel));
+            Platformer.GameCam.Size = startCamSize;
+
             Platformer.GameCam.Move(cameraTarget - Platformer.GameCam.Pos, transitionTime, Ease.CubeInAndOut, () => player.Is(Player.States.Dead));
 
-            AddComponent(new Timer(transitionTime - Engine.Deltatime, null, () =>
+            AddComponent(new Timer(transitionTime - Engine.Deltatime,
+                (timer) => Platformer.GameCam.Size = Vector2.Lerp(startCamSize, Platformer.GameDefaultSize, Ease.CubeInAndOut(timer.AmountCompleted())),
+                () =>
             {
+                Platformer.GameCam.Size = Platformer.GameDefaultSize;
                 player.CanMove = true;
                 player.RefillJetpack();
                 player.ResetSwing();
@@ -89,6 +98,7 @@ namespace Unnamed
 
                 p.RefillJetpack();
                 p.ResetSwing();
+                Platformer.GameCam.Size = Platformer.GameDefaultSize;
             });
         }
     }

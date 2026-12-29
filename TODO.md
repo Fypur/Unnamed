@@ -11,7 +11,7 @@
 - [ ] The prerelease workflow checks out Fiourp's `main`, which is far behind the `clean` branch Unnamed is developed against. Merge `clean` or set `FIOURP_REF`, and push both repositories.
 - [ ] No `global.json` pins the .NET SDK: local builds can use SDK 10 (C# 14) while the workflow installs 8, and the same code can behave differently (it reversed `Coroutine`'s order).
 - [ ] Saves are written to `Saves/` inside the game folder (`Utility/Saving.cs`). In a macOS `.app` that folder can be read-only, so saving would fail. Move saves to the user's data folder (`Environment.SpecialFolder.ApplicationData`).
-- [ ] The game crashes at startup without a save file (`Saving.Load` returns null to `LoadWorldSave`). Fix it before moving the saves.
+- [x] The game starts without a save file, with the default controls of `Player` (QWERTY). `Saves/save.json` is the developer's save and is only copied in Debug.
 - [ ] Progress is only saved at chapter exits, so quitting restarts the chapter.
 
 ## Level loading still to bring back
@@ -20,7 +20,7 @@
 - [ ] `Cage` and `SwingAttachedPlatform` have no placements but are still defined in `World.ldtk`.
 - [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused, and `GameState.CollectedEntityIids` is only read by `LevelManager.CanSpawn`. Remove them or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity. All 34 placements have it off, so the field can be deleted.
-- [ ] The camera stays at 480 after `Boss3`, so the rest of chapter 3 shows outside of its rooms (`Lvl71` and `Lvl72` are 320 wide). The `CamWidth` level field (480 in `Boss3`, 320 elsewhere) isn't read, and leaving a `CamZoom` always zooms to a hardcoded 480.
+- [x] The camera zooms back to 320 with each room change. Leaving a `CamZoom` zooms to its level's `CamWidth` (480 in `Boss3`, 320 elsewhere).
 - [x] `FallingPlatform.Respawning` respawns the platform and its children, behind a `Wipe`.
 
 ## UI update
@@ -65,9 +65,10 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] The dotted line from a swinging point to the player (`SwingingPoint.Render`) does a raycast every frame, even when the point is off screen. Cull it like the perimeter.
 
 ## Found by playing every room automatically
-- [ ] The lights are drawn at the wrong scale and place when the camera isn't 320 wide: `FinalRenderTarget.Width / GameCam.Width` in `Platformer.Draw` is an integer division (it was a float one in `8414bd4`).
-- [ ] The player's light goes out at the first room change: `LevelTransition` hides every light and nothing shows this one again.
-- [ ] Respawning in `Boss3` puts the player 1 px in the floor: they can't walk until they jump.
+- [x] The lights are drawn at the right scale and place when the camera isn't 320 wide.
+- [x] Tiles don't bleed while the camera zooms (`Fiourp/Utility/Camera.cs`).
+- [x] The player's light stays on through room changes.
+- [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
 - [ ] Going down to the next room can put the player in a wall (`Lvl30`, maybe `Lvl49`): since `85a767b` they are moved by their height instead of the trigger's.
 - [ ] `GlassWall`: the break bar of a horizontal wall is empty or full, the `(int)` is on the clamp (`Lvl69`).
 - [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.

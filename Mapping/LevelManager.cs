@@ -161,8 +161,9 @@ namespace Unnamed
                 foreach (LDtkTypes.CamOffset camOffset in ldtkLevel.GetEntities<LDtkTypes.CamOffset>())
                     entities.Add(new CameraOffset(camOffset.Position, camOffset.Width(), camOffset.Height(), camOffset.Offset - camOffset.Position - new Vector2(gridSize / 2) + new Vector2(camOffset.OffsetX, camOffset.OffsetY)));
 
+                int levelCamWidth = ldtkLevel.GetCustomFields<LDtkTypes.LDtkLevelData>().CamWidth;
                 foreach (LDtkTypes.CamZoom camZoom in ldtkLevel.GetEntities<LDtkTypes.CamZoom>())
-                    entities.Add(new CameraZoom(camZoom.Position, camZoom.Width(), camZoom.Height(), camZoom.TargetCamWidth, camZoom.ZoomTime));
+                    entities.Add(new CameraZoom(camZoom.Position, camZoom.Width(), camZoom.Height(), camZoom.TargetCamWidth, levelCamWidth, camZoom.ZoomTime));
             }
 
             {

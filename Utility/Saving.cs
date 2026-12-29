@@ -61,6 +61,7 @@ namespace Unnamed
             JsonSerializerOptions options = new JsonSerializerOptions();
             options.WriteIndented = true;
             string s = JsonSerializer.Serialize<SaveData>(save, options);
+            Directory.CreateDirectory("Saves");
             using StreamWriter f = File.CreateText("Saves/save.json");
             f.Write(s);
         }
@@ -70,7 +71,24 @@ namespace Unnamed
             if (File.Exists("Saves/save.json"))
                 return JsonSerializer.Deserialize<SaveData>(File.ReadAllText("Saves/save.json"));
 
-            return null;
+            return new SaveData()
+            {
+                WorldUnlocked = 0,
+                CurrentLevel = "Lvl0",
+                CurrentWorld = 0,
+                CanJetpack = false,
+                ScreenSize = 4,
+                MasterVolume = 7,
+                MusicVolume = 10,
+                SFXVolume = 10,
+                jumpControls = Player.JumpControls.Controls.ToArray(),
+                jetpackControls = Player.JetpackControls.Controls.ToArray(),
+                swingControls = Player.SwingControls.Controls.ToArray(),
+                upControls = Player.UpControls.Controls.ToArray(),
+                downControls = Player.DownControls.Controls.ToArray(),
+                leftControls = Player.LeftControls.Controls.ToArray(),
+                rightControls = Player.RightControls.Controls.ToArray(),
+            };
         }
 
         public static void SaveAndLoad(SaveData s)

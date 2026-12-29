@@ -199423,9 +199423,9 @@
 								"height": 112,
 								"defUid": 14,
 								"px": [0,128],
-								"fieldInstances": [{ "__identifier": "RespawnPoint", "__type": "Point", "__value": { "cx": 12, "cy": 26 }, "__tile": null, "defUid": 15, "realEditorValues": [{
+								"fieldInstances": [{ "__identifier": "RespawnPoint", "__type": "Point", "__value": { "cx": 12, "cy": 25 }, "__tile": null, "defUid": 15, "realEditorValues": [{
 									"id": "V_String",
-									"params": ["12,26"]
+									"params": ["12,25"]
 								}] }],
 								"__worldX": 0,
 								"__worldY": 128
