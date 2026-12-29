@@ -13,7 +13,8 @@ namespace Unnamed
 
         public Vector2 MuzzlePos { get; private set; }
 
-        private Boss boss;
+        private readonly float armDirection;
+        private Kinematic boss;
         private Sprite upperArm;
         private Sprite foreArm;
         private Sprite gun;
@@ -28,8 +29,9 @@ namespace Unnamed
             }
         }
 
-        public BossCannon()
+        public BossCannon(float armDirection = -MathHelper.PiOver2)
         {
+            this.armDirection = armDirection;
             upperArm = new Sprite(DataManager.Textures["Boss/arm"]);
             upperArm.Origin = Vector2.UnitY;
             foreArm = upperArm.Copy();
@@ -40,7 +42,7 @@ namespace Unnamed
         {
             base.Added();
 
-            boss = (Boss)ParentEntity;
+            boss = (Kinematic)ParentEntity;
             boss.AddComponent(upperArm);
             boss.AddComponent(foreArm);
             boss.AddComponent(gun);
@@ -48,7 +50,7 @@ namespace Unnamed
 
         public void Aim(Vector2 target, float jitter = 1)
         {
-            float upperArmTarget = boss.Rotation - MathHelper.PiOver2 + Rand.NextFloat(-1, 1) * MathHelper.PiOver4;
+            float upperArmTarget = boss.Rotation + armDirection + Rand.NextFloat(-1, 1) * MathHelper.PiOver4;
             float foreArmTarget = Rand.NextFloat(0, MathHelper.TwoPi);
 
             upperArm.Rotation = LerpAngle(upperArm.Rotation, upperArmTarget, 0.05f * jitter);

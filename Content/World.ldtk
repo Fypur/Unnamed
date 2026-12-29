@@ -11,7 +11,7 @@
 	"iid": "e3647810-7820-11ed-84cb-1b0954c22a47",
 	"jsonVersion": "1.5.3",
 	"appBuildId": 473703,
-	"nextUid": 1544,
+	"nextUid": 1549,
 	"identifierStyle": "Capitalize",
 	"toc": [],
 	"worldLayout": null,
@@ -13178,6 +13178,153 @@
 			]
 		},
 		{
+			"identifier": "ChaseBossTrigger",
+			"uid": 1544,
+			"tags": ["Special"],
+			"exportToToc": false,
+			"allowOutOfBounds": true,
+			"doc": null,
+			"width": 8,
+			"height": 8,
+			"resizableX": true,
+			"resizableY": true,
+			"minWidth": 8,
+			"maxWidth": null,
+			"minHeight": 8,
+			"maxHeight": null,
+			"keepAspectRatio": false,
+			"tileOpacity": 1,
+			"fillOpacity": 1,
+			"lineOpacity": 1,
+			"hollow": true,
+			"color": "#E43B44",
+			"renderMode": "Rectangle",
+			"showName": true,
+			"tilesetId": null,
+			"tileRenderMode": "FitInside",
+			"tileRect": null,
+			"uiTileRect": null,
+			"nineSliceBorders": [],
+			"maxCount": 0,
+			"limitScope": "PerLevel",
+			"limitBehavior": "MoveLastOne",
+			"pivotX": 0,
+			"pivotY": 0,
+			"fieldDefs": [
+				{
+					"identifier": "Sequence",
+					"doc": null,
+					"__type": "LocalEnum.ChaseSequence",
+					"uid": 1546,
+					"type": "F_Enum(1545)",
+					"isArray": false,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "ValueOnly",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				},
+				{
+					"identifier": "Path",
+					"doc": "Where the feet of the boss go: the start, then a peak and a landing for each jump",
+					"__type": "Array<Point>",
+					"uid": 1547,
+					"type": "F_Point",
+					"isArray": true,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "PointPath",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				},
+				{
+					"identifier": "Targets",
+					"doc": "What the sequence acts on, in the order it uses them",
+					"__type": "Array<EntityRef>",
+					"uid": 1548,
+					"type": "F_EntityRef",
+					"isArray": true,
+					"canBeNull": false,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "RefLinkBetweenCenters",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "DashedLine",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": false,
+					"allowOutOfLevelRef": false,
+					"allowedRefs": "Any",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				}
+			]
+		},
+		{
 			"identifier": "JetpackPickUp",
 			"uid": 1543,
 			"tags": ["Special", "Jetpack"],
@@ -15840,7 +15987,8 @@
 		], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
 		{ "identifier": "ParticleTypes", "uid": 583, "values": [{ "id": "Waterfall", "tileRect": null, "color": 1007542 }], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
 		{ "identifier": "TrigDecalType", "uid": 1431, "values": [ { "id": "StreetLight", "tileRect": { "tilesetUid": 412, "x": 0, "y": 0, "w": 16, "h": 40 }, "color": 12470831 }, { "id": "FallingMachine", "tileRect": { "tilesetUid": 412, "x": 40, "y": 64, "w": 16, "h": 24 }, "color": 14120515 } ], "iconTilesetUid": 412, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
-		{ "identifier": "CutsceneType", "uid": 1542, "values": [ { "id": "ChaseLvl65", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl66", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl68", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Bottom", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Middle", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Top", "tileRect": null, "color": 14891578 }, { "id": "JetpackStolen", "tileRect": null, "color": 16242236 }, { "id": "EndingIntro", "tileRect": null, "color": 2943221 }, { "id": "Ending", "tileRect": null, "color": 2943221 } ], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] }
+		{ "identifier": "CutsceneType", "uid": 1542, "values": [ { "id": "ChaseLvl65", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl66", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Bottom", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Middle", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Top", "tileRect": null, "color": 14891578 }, { "id": "JetpackStolen", "tileRect": null, "color": 16242236 }, { "id": "EndingIntro", "tileRect": null, "color": 2943221 }, { "id": "Ending", "tileRect": null, "color": 2943221 } ], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
+		{ "identifier": "ChaseSequence", "uid": 1545, "values": [{ "id": "Lvl68", "tileRect": null, "color": 14891578 }], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] }
 	], "externalEnums": [], "levelFields": [
 		{
 			"identifier": "CamWidth",
@@ -196195,47 +196343,68 @@
 								"__worldY": 344
 							},
 							{
-								"__identifier": "CutsceneTrigger",
+								"__identifier": "ChaseBossTrigger",
 								"__grid": [9,21],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#B55088",
+								"__smartColor": "#E43B44",
 								"iid": "17496d50-ed50-11ed-8ebd-57d0c1b0b7fd",
 								"width": 24,
 								"height": 184,
-								"defUid": 1539,
+								"defUid": 1544,
 								"px": [72,168],
 								"fieldInstances": [
-									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl68", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl68"] }] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [
-										{ "cx": 16, "cy": 42 },
-										{ "cx": 25, "cy": 33 },
-										{ "cx": 38, "cy": 32 },
-										{ "cx": 53, "cy": 22 },
-										{ "cx": 87, "cy": 13 }
-									], "__tile": null, "defUid": 1541, "realEditorValues": [
+									{ "__identifier": "Sequence", "__type": "LocalEnum.ChaseSequence", "__value": "Lvl68", "__tile": null, "defUid": 1546, "realEditorValues": [{ "id": "V_String", "params": ["Lvl68"] }] },
+									{ "__identifier": "Path", "__type": "Array<Point>", "__value": [
+										{ "cx": 17, "cy": 42 },
+										{ "cx": 22, "cy": 22 },
+										{ "cx": 26, "cy": 34 },
+										{ "cx": 33, "cy": 27 },
+										{ "cx": 39, "cy": 33 },
+										{ "cx": 50, "cy": 23 },
+										{ "cx": 54, "cy": 23 },
+										{ "cx": 81, "cy": 13 },
+										{ "cx": 88, "cy": 14 }
+									], "__tile": null, "defUid": 1547, "realEditorValues": [
 										{
 											"id": "V_String",
-											"params": ["16,42"]
+											"params": ["17,42"]
 										},
 										{
 											"id": "V_String",
-											"params": ["25,33"]
+											"params": ["22,22"]
 										},
 										{
 											"id": "V_String",
-											"params": ["38,32"]
+											"params": ["26,34"]
 										},
 										{
 											"id": "V_String",
-											"params": ["53,22"]
+											"params": ["33,27"]
 										},
 										{
 											"id": "V_String",
-											"params": ["87,13"]
+											"params": ["39,33"]
+										},
+										{
+											"id": "V_String",
+											"params": ["50,23"]
+										},
+										{
+											"id": "V_String",
+											"params": ["54,23"]
+										},
+										{
+											"id": "V_String",
+											"params": ["81,13"]
+										},
+										{
+											"id": "V_String",
+											"params": ["88,14"]
 										}
-									] }
+									] },
+									{ "__identifier": "Targets", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1548, "realEditorValues": [] }
 								],
 								"__worldX": 3768,
 								"__worldY": 512

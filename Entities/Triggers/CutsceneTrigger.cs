@@ -6,7 +6,7 @@ namespace Unnamed
 {
     public class CutsceneTrigger : PlayerTrigger
     {
-        public enum Types { ChaseLvl65, ChaseLvl66, ChaseLvl68, ChaseLvl71Bottom, ChaseLvl71Middle, ChaseLvl71Top, JetpackStolen, EndingIntro, Ending }
+        public enum Types { ChaseLvl65, ChaseLvl66, ChaseLvl71Bottom, ChaseLvl71Middle, ChaseLvl71Top, JetpackStolen, EndingIntro, Ending }
 
         private const float endingIntroFreezeTime = 1.4f;
 

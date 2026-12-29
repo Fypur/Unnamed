@@ -153,7 +153,7 @@ namespace Unnamed
             {
                 //Camera Triggers
                 foreach (LDtkTypes.CamBlock camBlock in ldtkLevel.GetEntities<LDtkTypes.CamBlock>())
-                    entities.Add(new CameraBlock(camBlock.Position, camBlock.Width(), camBlock.Height()));
+                    AddPossibleChild(camBlock.Iid, new CameraBlock(camBlock.Position, camBlock.Width(), camBlock.Height()));
 
                 foreach (LDtkTypes.CamLock camLock in ldtkLevel.GetEntities<LDtkTypes.CamLock>())
                     entities.Add(new CameraLock(camLock.Position, camLock.Width(), camLock.Height()));
@@ -279,7 +279,6 @@ namespace Unnamed
                 {
                     LDtkTypes.CutsceneType.ChaseLvl65 => CutsceneTrigger.Types.ChaseLvl65,
                     LDtkTypes.CutsceneType.ChaseLvl66 => CutsceneTrigger.Types.ChaseLvl66,
-                    LDtkTypes.CutsceneType.ChaseLvl68 => CutsceneTrigger.Types.ChaseLvl68,
                     LDtkTypes.CutsceneType.ChaseLvl71Bottom => CutsceneTrigger.Types.ChaseLvl71Bottom,
                     LDtkTypes.CutsceneType.ChaseLvl71Middle => CutsceneTrigger.Types.ChaseLvl71Middle,
                     LDtkTypes.CutsceneType.ChaseLvl71Top => CutsceneTrigger.Types.ChaseLvl71Top,
@@ -318,6 +317,32 @@ namespace Unnamed
                         children.Add(childEntity);
 
                 entities.Add(new ActivationTrigger(activationTrigger.Position, activationTrigger.Size, children, activationTrigger.WaitForMovement));
+            }
+
+            foreach (LDtkTypes.ChaseBossTrigger chase in ldtkLevel.GetEntities<LDtkTypes.ChaseBossTrigger>())
+            {
+                ChaseBoss.SequencesID sequenceID = chase.Sequence switch
+                {
+                    LDtkTypes.ChaseSequence.Lvl68 => ChaseBoss.SequencesID.Lvl68,
+                    _ => throw new Exception("ChaseBoss sequence does not exist: " + chase.Sequence)
+                };
+
+                //These don't throw, as saving an unfinished trigger in LDtk reloads the running game
+                if (chase.Path.Length % 2 == 0)
+                {
+                    Debug.Log($"ChaseBossTrigger {sequenceID}: the path needs a start, then a peak and a landing for each jump");
+                    continue;
+                }
+
+                if (chase.Targets.Any((target) => target == null || !possibleChildren.ContainsKey(target.EntityIid)))
+                {
+                    Debug.Log($"ChaseBossTrigger {sequenceID}: a target is missing or can't be a target");
+                    continue;
+                }
+
+                Entity[] targets = chase.Targets.Select((target) => possibleChildren[target.EntityIid]).ToArray();
+                Vector2[] path = chase.Path.Select((point) => point + new Vector2(0, gridSize / 2)).ToArray();
+                entities.Add(new ChaseBossTrigger(chase.Position, chase.Size, sequenceID, path, targets));
             }
 
             return new Level(ldtkLevel.Iid, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
