@@ -20,17 +20,17 @@
 - [ ] `Cage` and `SwingAttachedPlatform` have no placements but are still defined in `World.ldtk`.
 - [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused, and `GameState.CollectedEntityIids` is only read by `LevelManager.CanSpawn`. Remove them or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity. All 34 placements have it off, so the field can be deleted.
-- [ ] The `CamWidth` level field (480 in `Boss3`, 320 elsewhere) isn't read, and leaving a `CamZoom` always zooms to a hardcoded 480. Check the camera width in the rooms after the boss.
+- [ ] The camera stays at 480 after `Boss3`, so the rest of chapter 3 shows outside of its rooms (`Lvl71` and `Lvl72` are 320 wide). The `CamWidth` level field (480 in `Boss3`, 320 elsewhere) isn't read, and leaving a `CamZoom` always zooms to a hardcoded 480.
 - [x] `FallingPlatform.Respawning` respawns the platform and its children, behind a `Wipe`.
 
 ## UI update
 The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was removed from Fiourp in `68aa3b6`. The old code is in Fiourp's git: `git show 68aa3b6^:UI/TextBox.cs`.
-- [ ] Add a render pass in screen space. The wipes and the texts need it.
+- [ ] Add a render pass in screen space. The wipes, the texts and the credits need it.
 - [ ] `ScreenWipe` draws in world space since it became a plain `Entity`, so the death and chapter wipes aren't visible. On death, the level disappears for about half a second while it reloads, which the wipe used to hide. Its second half also moves `Pos` without updating the sprite's `DestinationRectangle`.
 - [ ] Bring back or replace the UI system.
 - [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`.
 - [ ] `ChapterTransition` switches world directly: bring back the screen wipe and the "Chapter Finished!" menu.
-- [ ] Main menu, to choose between continuing and a new game.
+- [ ] Main menu, to choose between continuing and a new game. The ending needs it to save and return to it: it closes the game for now.
 - [ ] Pause and options menus: `Platformer.Pause` and `Unpause` are commented out, so Escape does nothing.
 - [ ] `JetpackPickUp`: bring back "Jetpack has been acquired", the wait to read it, and the tutorial text change of its room.
 
@@ -53,11 +53,28 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] Rope wrapping on moving grappling points: in `SwingingPoint.Update`, `if (!swinged) return;` exits before `previousExactPos = ExactPos;`, so `previousExactPos` isn't updated while the point isn't being swung. On the first frame of a swing, `AddGrapplingPoints` compares the current position with an old one and can wrap the rope around the wrong corners. Static points aren't affected.
 - [x] `new Coroutine(a, b, c)` runs in order with every SDK.
 - [x] `ParticleType.Copy` and `CopyFrom` copy `FadeMode`.
+- [x] `Coroutine` runs the IEnumerators it yields, and `WaitFrames` waits the number of frames given.
+- [x] `Coroutine.WaitForSeconds` waits the time given instead of a frame more.
+- [x] `CircleCollider` only draws in debug mode.
+- [x] Sawblades spin around their center.
+- [ ] The sawblade's sprite isn't scaled with its size: the 40 px one of `GraphicsTest` kills further than it's drawn.
 - [ ] `FadeModes.Smooth` and `EndSmooth` overflow the alpha and flicker (`Fiourp/Particles/Particle.cs`): `* StartColor.A` is inside the easing's parentheses. Nothing uses them yet.
 - [ ] `ParticleType.Copy` and `CopyFrom` don't copy `CustomRender` and `CustomUpdate`. Once they do, remove the workaround in `Ghost`.
 - [ ] The white bar when leaving a swing sweeps the whole texture, so it's barely visible. Sweep only the rows the player fills, like `JetpackPickUp`.
 - [ ] The jetpack particles' glow (`Particles.Jetpack.CustomRender`) is almost invisible with its alpha of 20.
 - [ ] The dotted line from a swinging point to the player (`SwingingPoint.Render`) does a raycast every frame, even when the point is off screen. Cull it like the perimeter.
+
+## Found by playing every room automatically
+- [ ] The lights are drawn at the wrong scale and place when the camera isn't 320 wide: `FinalRenderTarget.Width / GameCam.Width` in `Platformer.Draw` is an integer division (it was a float one in `8414bd4`).
+- [ ] The player's light goes out at the first room change: `LevelTransition` hides every light and nothing shows this one again.
+- [ ] Respawning in `Boss3` puts the player 1 px in the floor: they can't walk until they jump.
+- [ ] Going down to the next room can put the player in a wall (`Lvl30`, maybe `Lvl49`): since `85a767b` they are moved by their height instead of the trigger's.
+- [ ] `GlassWall`: the break bar of a horizontal wall is empty or full, the `(int)` is on the clamp (`Lvl69`).
+- [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.
+- [ ] The saved screen size isn't applied: `Options.SetSize` is commented out in `LoadOptionsSave`.
+- [ ] Gravity, the swing and missile accelerations are per frame, so they are too strong during the boss's slow motion.
+- [ ] `ParticleEmitter`'s `Color` field isn't read.
+- [ ] Only in test rooms: `RailedPullBlock`'s velocity grows without limit, and `JetpackBooster` always shows the right arrow.
 
 ## Replace SpecialTrigger in LDtk
 `SpecialTrigger` and its 41 placements are gone from `World.ldtk`.
@@ -65,20 +82,29 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] Type 5: `PushingFire`, also turned on by the boss when it breaks the exit.
 - [x] Type 10: `Ghost`. To record one in Debug: place a `Ghost`, press G in its room, play, press G again.
 - [x] Type 9: `JetpackPickUp`.
-- [x] Types 4, 11 and 12: `CutsceneTrigger`. Only `EndingIntro` (12) plays, see below.
+- [x] Types 4, 11 and 12: `ChaseBossTrigger` for the chases, `CutsceneTrigger` for the cutscenes. Only `JetpackStolen` doesn't play, see below.
 - [x] Types 0, 1 and 100 were dead and are dropped.
 - [ ] Consider renaming the C# `SpecialTrigger` class, which is a generic callback trigger used by `StreetLight`, `TriggeredDecal`, `FallingPlatform` and the closing gates.
 
 ## Chase boss and cutscenes
 The old code is in git: `git show 8414bd4:Entities/Actors/Boss/ChaseBoss.cs` and `git show 8414bd4:Entities/Triggers/EndCinematic.cs`.
-A new cutscene needs a value in LDtk's `CutsceneType` and in `CutsceneTrigger.Types`, a line in `LevelManager`'s switch and its code. Animate the player with `Player.PlayOverState`.
-- [ ] Rework `ChaseBoss`, keeping its choreography: `ChaseLvl65`, `ChaseLvl66`, `ChaseLvl68`, `ChaseLvl71Bottom`, `ChaseLvl71Middle`, `ChaseLvl71Top`. One idea is to move it out of code with a step entity at each landing (jump time, height, wait, list of actions).
-- [ ] `Lvl71` can't be played to the top: its `CamBlock` stops the camera at y = 1184 until `ChaseLvl71Middle` moves it.
-- [ ] `ChaseLvl71Middle` halves the fire's speed, so `PushingFire` needs a way to change it, including for its particles.
-- [ ] In the old `ChaseLvl71Middle` (`Room4`), the 1 second windup never waits, as its loop doesn't yield. Decide whether to keep it instant.
-- [ ] `JetpackStolen` (`Lvl76`): uses the chase boss and needs text.
-- [ ] `Ending` (`Lvl72`): the game has no ending until it's back. It needs the UI for the credits, and a main menu to return to.
-- [ ] Pass `CutsceneTrigger`'s `Positions` from LDtk to the cutscenes, and use them instead of the old hardcoded world coordinates (`6330, -2172` in `JetpackStolen`, `-1305` in `ChaseLvl71Top`).
+Where is in LDtk, what and when is in code:
+- A chase is a `ChaseBossTrigger`: its `Path` is where the feet of the boss go (the start, then a peak and a landing for each jump) and its `Targets` are what the sequence acts on, by index. Points can't be out of the level, so those offsets are in the sequence.
+- A new chase needs a value in LDtk's `ChaseSequence` and in `ChaseBoss.SequencesID`, a line in `LevelManager`'s switch and its method in `ChaseBoss.Sequences.cs`.
+- A new cutscene needs a value in LDtk's `CutsceneType` and in `CutsceneTrigger.Types`, a line in `LevelManager`'s switch and its code. Animate the player with `Player.PlayOverState`.
+- `dotnet watch run -- Lvl65` reloads the code of the sequences when they are saved, and saving in LDtk reloads the map.
+
+- [x] Rework `ChaseBoss`, with the choreography of the six chases.
+- [x] `Lvl71` can be played to the top.
+- [x] `PushingFire` can change its speed, including for its particles.
+- [x] Pass `CutsceneTrigger`'s `Positions` from LDtk to the cutscenes.
+- [x] `Ending` (`Lvl72`): the player's run and jump, a fade to black, then the game closes.
+- [ ] `Ending`: the credits, the save and the return to the main menu, with the UI update. The old texts are in `EndCinematic`.
+- [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
+- [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl65`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
+- [ ] If `Lvl71Top` starts before `Lvl71Middle` is done, the boss is replaced and the fire stays at half speed.
+- [ ] Restart at the last chase in Debug: a reload of `Lvl71` restarts from the bottom.
+- [ ] Saving a new field or enum value in LDtk crashes the running game, as the types are generated at build. `RefreshLDtk` could catch it.
 
 ## Fiourp independence from Unnamed
 - [ ] The `Graphics/` and `Audio/Desktop` content layout is hardcoded.
