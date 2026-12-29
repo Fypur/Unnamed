@@ -34,6 +34,7 @@ namespace Unnamed
         public static float TimeScale = 1;
         public static bool CanPause = true;
         public static bool InputLocked = false;
+        public static float Brightness = 1;
         public static Input.State? HeldInput;
         private static Timer freezeTimer;
         private static bool freezePaused;
@@ -404,7 +405,7 @@ namespace Unnamed
             GraphicsDevice.SetRenderTarget(null);
             Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
 
-            Drawing.Draw(FinalRenderTarget, Vector2.Zero, null, Color.White, 0, Vector2.Zero, Engine.ScreenSize / new Vector2(FinalRenderTarget.Width, FinalRenderTarget.Height), SpriteEffects.None, 0);
+            Drawing.Draw(FinalRenderTarget, Vector2.Zero, null, Color.Lerp(Color.Black, Color.White, Brightness), 0, Vector2.Zero, Engine.ScreenSize / new Vector2(FinalRenderTarget.Width, FinalRenderTarget.Height), SpriteEffects.None, 0);
             //Drawing.Draw(BgRenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
             //Drawing.Draw(RenderTarget, Vector2.Zero, null, Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
             //Drawing.Draw(RenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
