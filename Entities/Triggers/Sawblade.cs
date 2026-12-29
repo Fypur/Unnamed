@@ -10,8 +10,10 @@ namespace Unnamed
         public Sawblade(Vector2 position, float radius) : base(position)
         {
             Radius = radius;
+            AddComponent(new HurtBox(new CircleCollider(new Vector2(radius), Radius - 2))); //Before the sprite, for its debug circle to be drawn over it
             AddComponent(sprite = new Sprite(DataManager.Objects["sawblade/sawblade"]));
-            AddComponent(new HurtBox(new CircleCollider(new Vector2(radius), Radius - 2)));
+            sprite.Origin = new Vector2(sprite.Width, sprite.Height) / 2;
+            sprite.Offset = new Vector2(radius);
         }
 
         public Sawblade(Vector2 position, float radius, Vector2[] positions, float[] timesBetweenPositions, bool goingForwards)
