@@ -16,7 +16,7 @@ namespace Unnamed
 
         private const float landSoundAdvance = 0.3f;
         private const float shootWindup = 0.2f;
-        private const float timeBetweenBullets = 0.1f;
+        private const float timeBetweenBullets = 7 / 60f;
 
         private const float screamRingSpeed = 180;
 

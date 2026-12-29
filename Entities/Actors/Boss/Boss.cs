@@ -30,6 +30,10 @@ namespace Unnamed
         private const float screamEndTime = 2;
         private const float screamRingSpeed = 180;
 
+        private const int machineGunBulletCount = 3;
+        private const float machineGunRange = 10;
+        private const float timeBetweenBullets = 7 / 60f;
+
         private const int beamThickness = 5;
         private const float beamLength = 1000;
 
@@ -365,9 +369,6 @@ namespace Unnamed
 
         private IEnumerator MachineGun()
         {
-            const int bulletCount = 3;
-            const float range = 10;
-
             Cannon.Color = Color.Yellow;
             clockWise = !clockWise;
 
@@ -375,13 +376,13 @@ namespace Unnamed
             yield return new Coroutine.PausedUntil(() => !PlayerIsClose);
 
             int sign = clockWise ? 1 : -1;
-            float initAngle = (player.MiddlePos - Cannon.MuzzlePos).ToAngleDegrees() - range / 2 * sign;
+            float initAngle = (player.MiddlePos - Cannon.MuzzlePos).ToAngleDegrees() - machineGunRange / 2 * sign;
 
-            for (int i = 0; i < bulletCount; i++)
+            for (int i = 0; i < machineGunBulletCount; i++)
             {
-                Shoot(new MachineGunBullet(Cannon.MuzzlePos, initAngle + i * range / bulletCount * sign));
+                Shoot(new MachineGunBullet(Cannon.MuzzlePos, initAngle + i * machineGunRange / machineGunBulletCount * sign));
                 Platformer.GameCam.Shake(0.3f, 0.7f);
-                yield return new Coroutine.WaitForSeconds(0.1f);
+                yield return new Coroutine.WaitForSeconds(timeBetweenBullets);
             }
 
             EndAttack();
