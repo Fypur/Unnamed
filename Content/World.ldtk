@@ -15987,8 +15987,8 @@
 		], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
 		{ "identifier": "ParticleTypes", "uid": 583, "values": [{ "id": "Waterfall", "tileRect": null, "color": 1007542 }], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
 		{ "identifier": "TrigDecalType", "uid": 1431, "values": [ { "id": "StreetLight", "tileRect": { "tilesetUid": 412, "x": 0, "y": 0, "w": 16, "h": 40 }, "color": 12470831 }, { "id": "FallingMachine", "tileRect": { "tilesetUid": 412, "x": 40, "y": 64, "w": 16, "h": 24 }, "color": 14120515 } ], "iconTilesetUid": 412, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
-		{ "identifier": "CutsceneType", "uid": 1542, "values": [ { "id": "ChaseLvl65", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl66", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Bottom", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Middle", "tileRect": null, "color": 14891578 }, { "id": "ChaseLvl71Top", "tileRect": null, "color": 14891578 }, { "id": "JetpackStolen", "tileRect": null, "color": 16242236 }, { "id": "EndingIntro", "tileRect": null, "color": 2943221 }, { "id": "Ending", "tileRect": null, "color": 2943221 } ], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
-		{ "identifier": "ChaseSequence", "uid": 1545, "values": [{ "id": "Lvl68", "tileRect": null, "color": 14891578 }], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] }
+		{ "identifier": "CutsceneType", "uid": 1542, "values": [ { "id": "JetpackStolen", "tileRect": null, "color": 16242236 }, { "id": "EndingIntro", "tileRect": null, "color": 2943221 }, { "id": "Ending", "tileRect": null, "color": 2943221 } ], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] },
+		{ "identifier": "ChaseSequence", "uid": 1545, "values": [ { "id": "Lvl65", "tileRect": null, "color": 14891578 }, { "id": "Lvl66", "tileRect": null, "color": 14891578 }, { "id": "Lvl68", "tileRect": null, "color": 14891578 }, { "id": "Lvl71Bottom", "tileRect": null, "color": 14891578 }, { "id": "Lvl71Middle", "tileRect": null, "color": 14891578 }, { "id": "Lvl71Top", "tileRect": null, "color": 14891578 } ], "iconTilesetUid": null, "externalRelPath": null, "externalFileChecksum": null, "tags": [] }
 	], "externalEnums": [], "levelFields": [
 		{
 			"identifier": "CamWidth",
@@ -188273,29 +188273,48 @@
 								"__worldY": 168
 							},
 							{
-								"__identifier": "CutsceneTrigger",
+								"__identifier": "ChaseBossTrigger",
 								"__grid": [6,0],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#B55088",
+								"__smartColor": "#E43B44",
 								"iid": "01b156f0-ed50-11ed-a0da-437aa84be4c0",
 								"width": 24,
 								"height": 152,
-								"defUid": 1539,
+								"defUid": 1544,
 								"px": [48,0],
 								"fieldInstances": [
-									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl65", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl65"] }] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 26, "cy": 0 }, { "cx": 22, "cy": 11 }, { "cx": 46, "cy": 25 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
-										"id": "V_String",
-										"params": ["26,0"]
-									}, {
-										"id": "V_String",
-										"params": ["22,11"]
-									}, {
-										"id": "V_String",
-										"params": ["46,25"]
-									} ] }
+									{ "__identifier": "Sequence", "__type": "LocalEnum.ChaseSequence", "__value": "Lvl65", "__tile": null, "defUid": 1546, "realEditorValues": [{ "id": "V_String", "params": ["Lvl65"] }] },
+									{ "__identifier": "Path", "__type": "Array<Point>", "__value": [
+										{ "cx": 27, "cy": 1 },
+										{ "cx": 27, "cy": 1 },
+										{ "cx": 23, "cy": 12 },
+										{ "cx": 33, "cy": 0 },
+										{ "cx": 47, "cy": 26 }
+									], "__tile": null, "defUid": 1547, "realEditorValues": [
+										{
+											"id": "V_String",
+											"params": ["27,1"]
+										},
+										{
+											"id": "V_String",
+											"params": ["27,1"]
+										},
+										{
+											"id": "V_String",
+											"params": ["23,12"]
+										},
+										{
+											"id": "V_String",
+											"params": ["33,0"]
+										},
+										{
+											"id": "V_String",
+											"params": ["47,26"]
+										}
+									] },
+									{ "__identifier": "Targets", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1548, "realEditorValues": [] }
 								],
 								"__worldX": 1328,
 								"__worldY": 72
@@ -189749,32 +189768,58 @@
 								"__worldY": 256
 							},
 							{
-								"__identifier": "CutsceneTrigger",
+								"__identifier": "ChaseBossTrigger",
 								"__grid": [8,2],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#B55088",
+								"__smartColor": "#E43B44",
 								"iid": "48a835c0-ed50-11ed-bf0e-b166f755bb57",
 								"width": 16,
 								"height": 256,
-								"defUid": 1539,
+								"defUid": 1544,
 								"px": [64,16],
 								"fieldInstances": [
-									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl66", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl66"] }] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 14, "cy": 33 }, { "cx": 22, "cy": 17 }, { "cx": 40, "cy": 24 }, { "cx": 29, "cy": 27 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
-										"id": "V_String",
-										"params": ["14,33"]
-									}, {
-										"id": "V_String",
-										"params": ["22,17"]
-									}, {
-										"id": "V_String",
-										"params": ["40,24"]
-									}, {
-										"id": "V_String",
-										"params": ["29,27"]
-									} ] }
+									{ "__identifier": "Sequence", "__type": "LocalEnum.ChaseSequence", "__value": "Lvl66", "__tile": null, "defUid": 1546, "realEditorValues": [{ "id": "V_String", "params": ["Lvl66"] }] },
+									{ "__identifier": "Path", "__type": "Array<Point>", "__value": [
+										{ "cx": 15, "cy": 33 },
+										{ "cx": 20, "cy": 7 },
+										{ "cx": 23, "cy": 18 },
+										{ "cx": 30, "cy": 12 },
+										{ "cx": 41, "cy": 25 },
+										{ "cx": 36, "cy": 19 },
+										{ "cx": 30, "cy": 28 }
+									], "__tile": null, "defUid": 1547, "realEditorValues": [
+										{
+											"id": "V_String",
+											"params": ["15,33"]
+										},
+										{
+											"id": "V_String",
+											"params": ["20,7"]
+										},
+										{
+											"id": "V_String",
+											"params": ["23,18"]
+										},
+										{
+											"id": "V_String",
+											"params": ["30,12"]
+										},
+										{
+											"id": "V_String",
+											"params": ["41,25"]
+										},
+										{
+											"id": "V_String",
+											"params": ["36,19"]
+										},
+										{
+											"id": "V_String",
+											"params": ["30,28"]
+										}
+									] },
+									{ "__identifier": "Targets", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1548, "realEditorValues": [] }
 								],
 								"__worldX": 1912,
 								"__worldY": 144
@@ -204826,29 +204871,48 @@
 								"__worldY": 40
 							},
 							{
-								"__identifier": "CutsceneTrigger",
+								"__identifier": "ChaseBossTrigger",
 								"__grid": [19,197],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#B55088",
+								"__smartColor": "#E43B44",
 								"iid": "d43c8ae0-1460-11ee-b995-87d4058c83a9",
 								"width": 168,
 								"height": 16,
-								"defUid": 1539,
+								"defUid": 1544,
 								"px": [152,1576],
 								"fieldInstances": [
-									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl71Bottom", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl71Bottom"] }] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 26, "cy": 167 }, { "cx": 34, "cy": 194 }, { "cx": 23, "cy": 179 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
-										"id": "V_String",
-										"params": ["26,167"]
-									}, {
-										"id": "V_String",
-										"params": ["34,194"]
-									}, {
-										"id": "V_String",
-										"params": ["23,179"]
-									} ] }
+									{ "__identifier": "Sequence", "__type": "LocalEnum.ChaseSequence", "__value": "Lvl71Bottom", "__tile": null, "defUid": 1546, "realEditorValues": [{ "id": "V_String", "params": ["Lvl71Bottom"] }] },
+									{ "__identifier": "Path", "__type": "Array<Point>", "__value": [
+										{ "cx": 27, "cy": 168 },
+										{ "cx": 27, "cy": 168 },
+										{ "cx": 35, "cy": 195 },
+										{ "cx": 27, "cy": 177 },
+										{ "cx": 24, "cy": 180 }
+									], "__tile": null, "defUid": 1547, "realEditorValues": [
+										{
+											"id": "V_String",
+											"params": ["27,168"]
+										},
+										{
+											"id": "V_String",
+											"params": ["27,168"]
+										},
+										{
+											"id": "V_String",
+											"params": ["35,195"]
+										},
+										{
+											"id": "V_String",
+											"params": ["27,177"]
+										},
+										{
+											"id": "V_String",
+											"params": ["24,180"]
+										}
+									] },
+									{ "__identifier": "Targets", "__type": "Array<EntityRef>", "__value": [], "__tile": null, "defUid": 1548, "realEditorValues": [] }
 								],
 								"__worldX": 4720,
 								"__worldY": 200
@@ -204873,26 +204937,70 @@
 								"__worldY": -24
 							},
 							{
-								"__identifier": "CutsceneTrigger",
+								"__identifier": "ChaseBossTrigger",
 								"__grid": [18,148],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#B55088",
+								"__smartColor": "#E43B44",
 								"iid": "222052f0-1460-11ee-b995-df83383df0f2",
 								"width": 32,
 								"height": 88,
-								"defUid": 1539,
+								"defUid": 1544,
 								"px": [144,1184],
 								"fieldInstances": [
-									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl71Middle", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl71Middle"] }] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 23, "cy": 179 }, { "cx": 33, "cy": 156 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
-										"id": "V_String",
-										"params": ["23,179"]
-									}, {
-										"id": "V_String",
-										"params": ["33,156"]
-									} ] }
+									{ "__identifier": "Sequence", "__type": "LocalEnum.ChaseSequence", "__value": "Lvl71Middle", "__tile": null, "defUid": 1546, "realEditorValues": [{ "id": "V_String", "params": ["Lvl71Middle"] }] },
+									{ "__identifier": "Path", "__type": "Array<Point>", "__value": [
+										{ "cx": 24, "cy": 180 },
+										{ "cx": 31, "cy": 153 },
+										{ "cx": 34, "cy": 157 }
+									], "__tile": null, "defUid": 1547, "realEditorValues": [
+										{
+											"id": "V_String",
+											"params": ["24,180"]
+										},
+										{
+											"id": "V_String",
+											"params": ["31,153"]
+										},
+										{
+											"id": "V_String",
+											"params": ["34,157"]
+										}
+									] },
+									{ "__identifier": "Targets", "__type": "Array<EntityRef>", "__value": [
+										{
+											"entityIid": "9cf14b40-1460-11ee-b995-956668f90caa",
+											"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
+											"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
+											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+										},
+										{
+											"entityIid": "adf02f60-1460-11ee-b995-e53f871cbe65",
+											"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
+											"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
+											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+										},
+										{
+											"entityIid": "5e94c930-1460-11ee-b995-9f30f5b145be",
+											"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
+											"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
+											"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+										}
+									], "__tile": null, "defUid": 1548, "realEditorValues": [
+										{
+											"id": "V_String",
+											"params": ["9cf14b40-1460-11ee-b995-956668f90caa"]
+										},
+										{
+											"id": "V_String",
+											"params": ["adf02f60-1460-11ee-b995-e53f871cbe65"]
+										},
+										{
+											"id": "V_String",
+											"params": ["5e94c930-1460-11ee-b995-9f30f5b145be"]
+										}
+									] }
 								],
 								"__worldX": 4712,
 								"__worldY": -192
@@ -205251,57 +205359,96 @@
 								"__worldY": -608
 							},
 							{
-								"__identifier": "CutsceneTrigger",
+								"__identifier": "ChaseBossTrigger",
 								"__grid": [2,86],
 								"__pivot": [0,0],
 								"__tags": ["Special"],
 								"__tile": null,
-								"__smartColor": "#B55088",
+								"__smartColor": "#E43B44",
 								"iid": "01512420-1460-11ee-9a6a-bbe493f85643",
 								"width": 296,
 								"height": 16,
-								"defUid": 1539,
+								"defUid": 1544,
 								"px": [16,688],
 								"fieldInstances": [
-									{ "__identifier": "Type", "__type": "LocalEnum.CutsceneType", "__value": "ChaseLvl71Top", "__tile": null, "defUid": 1540, "realEditorValues": [{ "id": "V_String", "params": ["ChaseLvl71Top"] }] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [
-										{ "cx": 17, "cy": 103 },
-										{ "cx": 8, "cy": 86 },
-										{ "cx": 30, "cy": 77 },
-										{ "cx": 8, "cy": 71 },
-										{ "cx": 30, "cy": 65 },
-										{ "cx": 8, "cy": 56 },
-										{ "cx": 27, "cy": 29 }
-									], "__tile": null, "defUid": 1541, "realEditorValues": [
+									{ "__identifier": "Sequence", "__type": "LocalEnum.ChaseSequence", "__value": "Lvl71Top", "__tile": null, "defUid": 1546, "realEditorValues": [{ "id": "V_String", "params": ["Lvl71Top"] }] },
+									{ "__identifier": "Path", "__type": "Array<Point>", "__value": [
+										{ "cx": 18, "cy": 104 },
+										{ "cx": 11, "cy": 85 },
+										{ "cx": 9, "cy": 87 },
+										{ "cx": 26, "cy": 77 },
+										{ "cx": 31, "cy": 78 },
+										{ "cx": 17, "cy": 70 },
+										{ "cx": 9, "cy": 72 },
+										{ "cx": 23, "cy": 64 },
+										{ "cx": 31, "cy": 66 },
+										{ "cx": 14, "cy": 56 },
+										{ "cx": 9, "cy": 57 },
+										{ "cx": 24, "cy": 27 },
+										{ "cx": 28, "cy": 30 }
+									], "__tile": null, "defUid": 1547, "realEditorValues": [
 										{
 											"id": "V_String",
-											"params": ["17,103"]
+											"params": ["18,104"]
 										},
 										{
 											"id": "V_String",
-											"params": ["8,86"]
+											"params": ["11,85"]
 										},
 										{
 											"id": "V_String",
-											"params": ["30,77"]
+											"params": ["9,87"]
 										},
 										{
 											"id": "V_String",
-											"params": ["8,71"]
+											"params": ["26,77"]
 										},
 										{
 											"id": "V_String",
-											"params": ["30,65"]
+											"params": ["31,78"]
 										},
 										{
 											"id": "V_String",
-											"params": ["8,56"]
+											"params": ["17,70"]
 										},
 										{
 											"id": "V_String",
-											"params": ["27,29"]
+											"params": ["9,72"]
+										},
+										{
+											"id": "V_String",
+											"params": ["23,64"]
+										},
+										{
+											"id": "V_String",
+											"params": ["31,66"]
+										},
+										{
+											"id": "V_String",
+											"params": ["14,56"]
+										},
+										{
+											"id": "V_String",
+											"params": ["9,57"]
+										},
+										{
+											"id": "V_String",
+											"params": ["24,27"]
+										},
+										{
+											"id": "V_String",
+											"params": ["28,30"]
 										}
-									] }
+									] },
+									{ "__identifier": "Targets", "__type": "Array<EntityRef>", "__value": [{
+										"entityIid": "e46b5da0-1460-11ee-95f4-0d7f12ff442e",
+										"layerIid": "50d7f021-1460-11ee-8446-e1f053907de3",
+										"levelIid": "50d7f020-1460-11ee-8446-11edabdc5f83",
+										"worldIid": "be79b2f0-ed50-11ed-9715-f59c6d1d1d88"
+									}], "__tile": null, "defUid": 1548, "realEditorValues": [{
+										"id": "V_String",
+										"params": ["e46b5da0-1460-11ee-95f4-0d7f12ff442e"]
+									}] }
 								],
 								"__worldX": 4584,
 								"__worldY": -688

@@ -144,7 +144,7 @@ namespace Unnamed
                     entities.Add(new InvisibleWall(invisibleWall.Position + new Vector2(invisibleWall.OffsetX, invisibleWall.OffsetY), invisibleWall.Width(), invisibleWall.Height()));
 
                 foreach (LDtkTypes.JumpThru jumpThru in ldtkLevel.GetEntities<LDtkTypes.JumpThru>())
-                    entities.Add(new JumpThru(jumpThru.Position, jumpThru.Width(), jumpThru.Height()));
+                    AddPossibleChild(jumpThru.Iid, new JumpThru(jumpThru.Position, jumpThru.Width(), jumpThru.Height()));
 
                 foreach (LDtkTypes.GlassWall glassWall in ldtkLevel.GetEntities<LDtkTypes.GlassWall>())
                     entities.Add(new GlassWall(glassWall.Position, glassWall.SolidInDirection is LDtkTypes.Direction dir ? dir.ToDirection() : null, glassWall.Width(), glassWall.Height(), glassWall.BreakVelocity));
@@ -277,11 +277,6 @@ namespace Unnamed
             {
                 CutsceneTrigger.Types type = cutscene.Type switch
                 {
-                    LDtkTypes.CutsceneType.ChaseLvl65 => CutsceneTrigger.Types.ChaseLvl65,
-                    LDtkTypes.CutsceneType.ChaseLvl66 => CutsceneTrigger.Types.ChaseLvl66,
-                    LDtkTypes.CutsceneType.ChaseLvl71Bottom => CutsceneTrigger.Types.ChaseLvl71Bottom,
-                    LDtkTypes.CutsceneType.ChaseLvl71Middle => CutsceneTrigger.Types.ChaseLvl71Middle,
-                    LDtkTypes.CutsceneType.ChaseLvl71Top => CutsceneTrigger.Types.ChaseLvl71Top,
                     LDtkTypes.CutsceneType.JetpackStolen => CutsceneTrigger.Types.JetpackStolen,
                     LDtkTypes.CutsceneType.EndingIntro => CutsceneTrigger.Types.EndingIntro,
                     LDtkTypes.CutsceneType.Ending => CutsceneTrigger.Types.Ending,
@@ -323,7 +318,12 @@ namespace Unnamed
             {
                 ChaseBoss.SequencesID sequenceID = chase.Sequence switch
                 {
+                    LDtkTypes.ChaseSequence.Lvl65 => ChaseBoss.SequencesID.Lvl65,
+                    LDtkTypes.ChaseSequence.Lvl66 => ChaseBoss.SequencesID.Lvl66,
                     LDtkTypes.ChaseSequence.Lvl68 => ChaseBoss.SequencesID.Lvl68,
+                    LDtkTypes.ChaseSequence.Lvl71Bottom => ChaseBoss.SequencesID.Lvl71Bottom,
+                    LDtkTypes.ChaseSequence.Lvl71Middle => ChaseBoss.SequencesID.Lvl71Middle,
+                    LDtkTypes.ChaseSequence.Lvl71Top => ChaseBoss.SequencesID.Lvl71Top,
                     _ => throw new Exception("ChaseBoss sequence does not exist: " + chase.Sequence)
                 };
 

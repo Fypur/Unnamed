@@ -15,7 +15,6 @@ namespace Unnamed
         private readonly Vector2 size;
         private readonly Vector2 direction;
         private readonly Vector2 localFront;
-        private readonly float speed;
         private readonly bool startActive;
 
         private readonly ParticleType sparks = Particles.Fire.Copy();
@@ -26,25 +25,25 @@ namespace Unnamed
         private bool burning;
         private bool moving;
 
+        public float Speed { get; private set; }
+
         private float Front => Vector2.Dot(Pos + localFront, direction);
 
         public PushingFire(Vector2 position, Vector2 size, Direction direction, float speed, bool startActive) : base(position)
         {
             this.size = size;
             this.direction = ToVector(direction);
-            this.speed = speed;
             this.startActive = startActive;
             localFront = (size + this.direction * size) / 2;
 
             sparks.LifeMin = 1;
-            sparks.SpeedMin = speed;
-            sparks.SpeedMax = speed * 2;
             sparks.Direction = this.direction.ToAngleDegrees();
             sparks.Acceleration = this.direction * acceleration;
 
             flames = sparks.Copy();
             flames.Size = 20;
             flames.LifeMax = 1.5f;
+            ChangeSpeed(speed);
 
             HurtBox hurtBox = new HurtBox(new AABBCollider(-this.direction * killDistance, (int)size.X, (int)size.Y), instaDeath: true);
             hurtBox.DeathConditions = (player) => !GameState.ChangingLevel; //The player can't move during transitions
@@ -71,6 +70,13 @@ namespace Unnamed
                 Engine.CurrentMap.Instantiate(new PushingFireSound());
         }
 
+        public void ChangeSpeed(float speed)
+        {
+            Speed = speed;
+            sparks.SpeedMin = flames.SpeedMin = speed;
+            sparks.SpeedMax = flames.SpeedMax = speed * 2;
+        }
+
         public override void Update()
         {
             if (GameState.ChangingLevel)
@@ -90,7 +96,7 @@ namespace Unnamed
 
                 if (moving)
                 {
-                    Pos += direction * speed * Engine.Deltatime;
+                    Pos += direction * Speed * Engine.Deltatime;
                     FollowScreen();
                 }
             }

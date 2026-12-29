@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 
 namespace Unnamed
 {
@@ -16,6 +17,8 @@ namespace Unnamed
         private const float landSoundAdvance = 0.3f;
         private const float shootWindup = 0.2f;
         private const float timeBetweenBullets = 0.1f;
+
+        private const float screamRingSpeed = 180;
 
         private const float backArmDirection = -3 * MathHelper.PiOver4;
         private const float frontArmDirection = -MathHelper.PiOver4;
@@ -32,6 +35,8 @@ namespace Unnamed
         private Player player;
         private BossCannon backCannon;
         private BossCannon cannon;
+        private float? gunAngleDeg;
+        private List<float> screamRings = new();
 
         public ChaseBoss(SequencesID sequenceID, Vector2[] path, Entity[] targets) : base(FeetToPos(path[0]), new AABBCollider(Vector2.Zero, width, height), new Sprite(Color.White))
         {
@@ -53,22 +58,46 @@ namespace Unnamed
             base.Awake();
 
             player = Platformer.Player;
-            FacePlayer();
+            AimPlayer();
 
-            AddComponent(new Coroutine(PlaySequence()));
+            Coroutine coroutine = (Coroutine)AddComponent(new Coroutine(PlaySequence()));
+            coroutine.Update(); //A sequence can move its start, which has to be done before the boss is first drawn
         }
 
         public override void Update()
         {
-            FacePlayer();
+            AimPlayer();
             base.Update();
+
+            for (int i = 0; i < screamRings.Count; i++)
+                screamRings[i] += screamRingSpeed * Engine.Deltatime;
         }
 
-        private void FacePlayer()
+        public override void Render()
         {
             Sprite.SpriteEffect = player.MiddlePos.X < MiddlePos.X ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
-            backCannon.Aim(player.MiddlePos);
-            cannon.Aim(player.MiddlePos);
+
+            base.Render();
+
+            foreach (float radius in screamRings)
+            {
+                int thickness = (int)(12 - 0.02f * radius);
+                if (thickness > 0)
+                    Drawing.DrawCircleEdge(MiddlePos, radius, 0.05f, Color.White, thickness);
+            }
+        }
+
+        public override void OnDestroy()
+        {
+            Platformer.HeldInput = null;
+            base.OnDestroy();
+        }
+
+        private void AimPlayer()
+        {
+            Vector2 aimTarget = gunAngleDeg is float angle ? MiddlePos + VectorHelper.AngleToVector(angle) : player.MiddlePos;
+            backCannon.Aim(aimTarget);
+            cannon.Aim(aimTarget);
         }
 
         private IEnumerator PlaySequence()
@@ -81,7 +110,7 @@ namespace Unnamed
 
         #region Movement
 
-        private IEnumerator Jump(float time)
+        private IEnumerator Jump(float time, bool spinning = true, Vector2 peakOffset = default)
         {
             if (pathIndex + 1 >= path.Length)
             {
@@ -90,9 +119,9 @@ namespace Unnamed
             }
 
             Vector2 from = Pos;
-            Vector2 peak = FeetToPos(path[pathIndex++]);
+            Vector2 peak = FeetToPos(path[pathIndex++]) + peakOffset;
             Vector2 to = FeetToPos(path[pathIndex++]);
-            float spin = Rand.NextDouble() < 0.5f ? MathHelper.TwoPi : -MathHelper.TwoPi;
+            float spin = !spinning ? 0 : Rand.NextDouble() < 0.5f ? MathHelper.TwoPi : -MathHelper.TwoPi;
 
             if (time > landSoundAdvance)
                 AddComponent(new Timer(time - landSoundAdvance, null, () => AddComponent(new Sound3D("SFX/Boss/JumpLandSlam", autoRemove: true))));
@@ -107,6 +136,7 @@ namespace Unnamed
             }
 
             MoveTo(to);
+            Velocity = Vector2.Zero;
             Sprite.Rotation = 0;
 
             Platformer.GameCam.LightShake();
@@ -140,6 +170,7 @@ namespace Unnamed
 
         void MoveTo(Vector2 position)
         {
+            Velocity = (position - Pos) / Engine.Deltatime; //JumpThrus only let through what has an upwards velocity
             MoveX((float)Math.Floor(position.X) - Pos.X, OnCollision);
             MoveY((float)Math.Floor(position.Y) - Pos.Y, OnCollision);
         }
@@ -157,10 +188,13 @@ namespace Unnamed
 
         #region Attacks
 
-        private IEnumerator Shoot(float fromAngleDeg, float toAngleDeg, int bullets)
+        private IEnumerator Shoot(float fromAngleDeg, float toAngleDeg, int bullets, bool sweepGun = false)
         {
             cannon.Color = Color.Yellow;
             yield return Wait(shootWindup);
+
+            if (sweepGun)
+                AddComponent(new Timer(bullets * timeBetweenBullets, (timer) => gunAngleDeg = MathHelper.Lerp(fromAngleDeg, toAngleDeg, timer.AmountCompleted()), () => gunAngleDeg = null));
 
             for (int i = 0; i < bullets; i++)
             {
@@ -173,6 +207,75 @@ namespace Unnamed
             }
 
             cannon.Color = Color.White;
+        }
+
+        private IEnumerator Scream(int times, float interval)
+        {
+            Platformer.GameCam.Shake(times * interval, 1);
+
+            Audio.PlayEvent(times switch
+            {
+                <= 1 => "SFX/Boss/Scream/Short",
+                <= 3 => "SFX/Boss/Scream/Med",
+                _ => "SFX/Boss/Scream/Long",
+            });
+
+            for (int i = 0; i < times; i++)
+            {
+                screamRings.Add(1);
+                yield return Wait(interval);
+            }
+        }
+
+        private void Explode()
+        {
+            Visible = false;
+            Platformer.GameCam.Shake(0.3f, 2);
+
+            AddComponent(new Sound3D("SFX/Boss/HitFinal", autoRemove: true));
+            AddComponent(new Sound3D("SFX/Boss/MissileExplode", autoRemove: true));
+
+            ParticleType explosion = Particles.Explosion.Copy();
+            explosion.Direction = -90;
+            explosion.DirectionRange = 180;
+            explosion.SpeedMin = 10;
+            explosion.SpeedMax = 200;
+            Engine.CurrentMap.MiddlegroundSystem.Emit(explosion, Collider.Bounds, 100);
+        }
+
+        #endregion
+
+        #region Level
+
+        private IEnumerator MoveCamBlock(CameraBlock block, Vector2 amount, float time)
+        {
+            if (block == null)
+                yield break;
+
+            Vector2 from = block.Pos;
+
+            //On the block, as the next chase replaces the boss and the camera would stay stuck
+            block.AddComponent(new Timer(time, (timer) => block.Pos = Vector2.Lerp(from, from + amount, Ease.CubeInAndOut(timer.AmountCompleted())), block.SelfDestroy));
+            yield return Wait(time);
+        }
+
+        private IEnumerator HoldInput(float maxTime, Func<bool> released)
+        {
+            Platformer.HeldInput = Input.CurrentState;
+
+            for (float timer = 0; timer < maxTime && !released(); timer += Engine.Deltatime)
+                yield return null;
+
+            Platformer.HeldInput = null;
+        }
+
+        private T GetTarget<T>(int index) where T : Entity
+        {
+            if (index < targets.Length && targets[index] is T target)
+                return target;
+
+            Debug.Log($"ChaseBoss {sequenceID}: target {index} should be a {typeof(T).Name}");
+            return null;
         }
 
         #endregion

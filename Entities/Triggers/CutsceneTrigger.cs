@@ -6,7 +6,7 @@ namespace Unnamed
 {
     public class CutsceneTrigger : PlayerTrigger
     {
-        public enum Types { ChaseLvl65, ChaseLvl66, ChaseLvl71Bottom, ChaseLvl71Middle, ChaseLvl71Top, JetpackStolen, EndingIntro, Ending }
+        public enum Types { JetpackStolen, EndingIntro, Ending }
 
         private const float endingIntroFreezeTime = 1.4f;
 
@@ -33,7 +33,7 @@ namespace Unnamed
                 case Types.EndingIntro:
                     AddComponent(new Coroutine(EndingIntro()));
                     break;
-                //TODO: The chase boss sequences, JetpackStolen and Ending need ChaseBoss and the UI
+                //TODO: JetpackStolen and Ending need ChaseBoss and the UI
             }
         }
 

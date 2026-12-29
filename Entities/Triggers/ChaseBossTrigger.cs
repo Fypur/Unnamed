@@ -26,6 +26,8 @@ namespace Unnamed
 
             triggered = true;
 
+            Engine.CurrentMap.Data.GetEntity<ChaseBoss>()?.SelfDestroy();
+
             Entity boss = Engine.CurrentMap.Instantiate(new ChaseBoss(sequenceID, path, targets));
             GameState.CurrentLevel.DestroyOnUnload(boss);
         }

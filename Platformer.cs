@@ -34,6 +34,7 @@ namespace Unnamed
         public static float TimeScale = 1;
         public static bool CanPause = true;
         public static bool InputLocked = false;
+        public static Input.State? HeldInput;
         private static Timer freezeTimer;
         private static bool freezePaused;
         private static Input.State freezeState;
@@ -131,6 +132,12 @@ namespace Unnamed
 
             if (Input.GetKeyDown(Keys.F11))
                 Options.FullScreen();
+
+            if (HeldInput is Input.State held)
+            {
+                Input.CurrentState = held;
+                Input.OldState = held;
+            }
 
             if (!Paused)
             {
