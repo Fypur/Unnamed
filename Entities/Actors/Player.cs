@@ -121,13 +121,13 @@ namespace Unnamed
         private List<Kinematic> wallJumpableKinematics;
 
         //Controls
-        public static ControlList LeftControls = Input.LeftControls;
-        public static ControlList RightControls = Input.RightControls;
-        public static ControlList UpControls = Input.UpControls;
-        public static ControlList DownControls = Input.DownControls;
-        public static ControlList JumpControls = new ControlList(Keys.C, Keys.I, Keys.Space, Buttons.A, Buttons.B);
-        public static ControlList JetpackControls = new ControlList(Keys.X, Keys.O, MouseButton.Right, Buttons.X, Buttons.Y);
-        public static ControlList SwingControls = new ControlList(Keys.W, Keys.Z, Keys.P, MouseButton.Middle, Buttons.LeftTrigger, Buttons.RightTrigger);
+        public static ControlList LeftControls = new ControlList(Keys.Left, Buttons.LeftThumbstickLeft, Buttons.DPadLeft);
+        public static ControlList RightControls = new ControlList(Keys.Right, Buttons.LeftThumbstickRight, Buttons.DPadRight);
+        public static ControlList UpControls = new ControlList(Keys.Up, Buttons.LeftThumbstickUp, Buttons.DPadUp);
+        public static ControlList DownControls = new ControlList(Keys.Down, Buttons.LeftThumbstickDown, Buttons.DPadDown);
+        public static ControlList JumpControls = new ControlList(Keys.C, Buttons.A, Buttons.B);
+        public static ControlList JetpackControls = new ControlList(Keys.X, Buttons.X, Buttons.Y);
+        public static ControlList SwingControls = new ControlList(Keys.Z, Buttons.LeftTrigger, Buttons.RightTrigger);
         private Input.State canMoveState;
 
         private Sound3D jetpackAudio;
