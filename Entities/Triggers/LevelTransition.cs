@@ -47,7 +47,7 @@ namespace Unnamed
                     player.Pos.X = Pos.X - player.AABBCollider.Width;
                     break;
                 case Direction.Right:
-                    player.Pos.X = Pos.X + player.AABBCollider.Width;
+                    player.Pos.X = Pos.X + AABBCollider.Width;
                     break;
             }
 
