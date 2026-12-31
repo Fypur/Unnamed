@@ -24,18 +24,14 @@ namespace Unnamed
             if (Drawing.GetCurrentPixelShader() != null)
                 Drawing.SwitchPixelShader(null);
 
-            Vector2 startPos = (Platformer.GameCam.Pos - Platformer.GameCam.HalfSize - Pos) / GridCollider.GridSize;
+            Rectangle view = Engine.Cam.ViewBounds;
+            Vector2 tileSize = new Vector2(GridCollider.TileWidth, GridCollider.TileHeight);
+            Vector2 start = (view.Location.ToVector2() - Pos) / tileSize;
+            Vector2 end = (view.Location.ToVector2() + view.Size.ToVector2() - Pos) / tileSize;
 
-            if (startPos.X > this.GridCollider.Width || startPos.Y > this.GridCollider.Height || startPos.X + Platformer.GameCam.Width < 0 || startPos.Y + Platformer.GameCam.Height < 0)
-                return;
-
-
-
-            Vector2 size = new Vector2((float)Platformer.GameCam.Width / GridCollider.TileWidth, (float)Platformer.GameCam.Height / GridCollider.TileHeight);
-
-            for (int x = Math.Max((int)startPos.X, 0); x < Math.Min(startPos.X + size.X, Tiles.GetLength(1)); x++)
+            for (int x = Math.Max((int)start.X, 0); x < Math.Min(end.X, Tiles.GetLength(1)); x++)
             {
-                for (int y = Math.Max((int)startPos.Y, 0); y < Math.Min(startPos.Y + size.Y, Tiles.GetLength(0)); y++)
+                for (int y = Math.Max((int)start.Y, 0); y < Math.Min(end.Y, Tiles.GetLength(0)); y++)
                 {
                     Vector2 pos = new Vector2(x * GridCollider.TileWidth, y * GridCollider.TileHeight) + Collider.WorldPos;
                     if (Tiles[y, x] != Sprite.None && Tiles[y, x] != null)
