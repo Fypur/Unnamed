@@ -103,7 +103,7 @@ namespace Unnamed
             Direction = 180,
             SpeedMin = 2,
             SpeedMax = 5,
-            CustomRender = (p) => Drawing.DrawCircle(p.Pos, p.Size / p.StartSize * p.StartSize * 4, 1, new Color(p.Color, 20), Color.Transparent),
+            CustomRender = (p) => Drawing.DrawCircle(p.Pos, p.Size / p.StartSize * p.StartSize * 4, 1, new Color(p.Color, 50), Color.Transparent),
         };
 
         public static readonly ParticleType Explosion = new ParticleType()
