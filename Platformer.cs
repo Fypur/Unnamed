@@ -20,8 +20,9 @@ namespace Unnamed
         public static RenderTarget2D FinalRenderTarget;
 
         public static bool Paused;
-        //public static PauseMenu PauseMenu;
-        private static Input.State PreviousPauseOldState;
+        private static readonly ControlList pauseControls = new ControlList(Keys.Escape, Buttons.Start);
+        private static Input.State inputBeforePause;
+        private static bool justUnpaused;
 
         public static Player Player;
 
@@ -66,7 +67,7 @@ namespace Unnamed
 
         protected override void Initialize()
         {
-            Engine.Initialize(GraphicsManager, Content, 1280, 720, new RenderTarget2D(GraphicsDevice, 1280, 720, false, GraphicsDevice.PresentationParameters.BackBufferFormat, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents), "Utility/SpriteData.xml");
+            Engine.Initialize(GraphicsManager, Window, Content, 1280, 720, new RenderTarget2D(GraphicsDevice, 1280, 720, false, GraphicsDevice.PresentationParameters.BackBufferFormat, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents), "Utility/SpriteData.xml");
 
             LevelManager.LoadFile("Content/World.ldtk");
 
@@ -106,6 +107,8 @@ namespace Unnamed
         {
             Drawing.Init(new SpriteBatch(GraphicsDevice), Content.Load<SpriteFont>("font"));
 
+            UI.Theme = new GameTheme();
+
             Engine.CurrentMap = new Map();
 
             Save = Saving.Load();
@@ -117,7 +120,7 @@ namespace Unnamed
 
         protected override void Update(GameTime gameTime)
         {
-            if (IsActive && !InputLocked)
+            if (IsActive)
                 Input.UpdateState();
             else
                 Input.CurrentState = new Input.State();
@@ -128,15 +131,28 @@ namespace Unnamed
 
             Engine.Deltatime = (float)gameTime.ElapsedGameTime.TotalSeconds * TimeScale;
 
-            if (Input.GetKeyDown(Keys.Escape))
-                PauseOrUnpause();
+            if (pauseControls.IsAnyDown())
+                Pause();
 
             if (Input.GetKeyDown(Keys.F11))
+            {
                 Options.SetFullScreen(!Options.IsFullScreen);
+                SaveOptions();
+            }
 
 #if DEBUG
-            UITest.Update();
+            if (Input.GetKeyDown(Keys.F3))
+                Debug.DebugMode = !Debug.DebugMode;
 #endif
+
+            Input.State currentState = Input.CurrentState;
+            Input.State oldState = Input.OldState;
+
+            if (InputLocked)
+            {
+                Input.CurrentState = new Input.State();
+                Input.OldState = new Input.State();
+            }
 
             if (HeldInput is Input.State held)
             {
@@ -152,35 +168,31 @@ namespace Unnamed
                 freezeTimer?.Update();
 
                 if (!freezePaused)
-                {
                     Engine.CurrentMap.Update();
-                    ScreenWipe.Update();
-                }
 
                 Platformer.GameCam.Update();
 
                 if (!freezePaused)
                     Engine.CurrentMap.LateUpdate();
-
-                GameState.ProcessPendingLoads();
-
-                Platformer.GameCam.LateUpdate();
             }
 
-            /*if (PauseMenu != null && !Input.GetKeyDown(Keys.Escape))
-            {
-                PauseMenu.Update();
-                PauseMenu.LateUpdate();
-            }*/
+            Input.CurrentState = currentState;
+            Input.OldState = oldState;
+
+            UI.Update((float)gameTime.ElapsedGameTime.TotalSeconds, Paused || freezePaused);
+            GameState.ProcessPendingLoads();
+
+            if (!Paused)
+                Platformer.GameCam.LateUpdate();
 
 #if DEBUG
+            if (Paused)
+                Input.CurrentState = new Input.State();
+
             //Debug.LogUpdate(Input.MousePosNoRenderTarget);
 
             /*if(Engine.Deltatime != 0)
                 Debug.LogUpdate(1 / Engine.Deltatime);*/
-            if (Input.GetKeyDown(Keys.F3))
-                Debug.DebugMode = !Debug.DebugMode;
-
             if (Input.GetKeyDown(Keys.B))
                 Debug.Clear();
 
@@ -275,10 +287,14 @@ namespace Unnamed
             }*/
 #endif
 
-            if (IsActive && !InputLocked)
+            if (justUnpaused)
+                Input.OldState = inputBeforePause; //To notice what was released during the pause
+            else if (IsActive)
                 Input.UpdateOldState();
             else
                 Input.OldState = new Input.State();
+
+            justUnpaused = false;
 
 
             Audio.Update();
@@ -422,15 +438,7 @@ namespace Unnamed
             Drawing.End();
 
 
-            UI.Begin();
-
-            ScreenWipe.Render();
-
-#if DEBUG
-            UITest.Render();
-#endif
-
-            UI.End();
+            UI.Render();
 
 
             Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied);
@@ -457,11 +465,6 @@ namespace Unnamed
 #if RELEASE
             Player.CanJetpack = LevelManager.CurrentWorld == GameWorld.Boss || LevelManager.CurrentWorld == GameWorld.SwingJetpack || Save.CanJetpack.Value;
 #endif
-
-            /*PauseMenu = new PauseMenu();
-            PauseMenu.Active = false;
-            PauseMenu.Visible = false;
-            Engine.CurrentMap.Instantiate(PauseMenu);*/
 
             WindAmbience = Audio.PlayEvent("Ambience/WindAmbience");
 
@@ -518,6 +521,7 @@ namespace Unnamed
         public static void LoadOptionsSave(SaveData save)
         {
             Options.SetSize(save.ScreenSize.Value);
+            Options.SetFullScreen(save.FullScreen ?? false);
             Audio.SetMasterVolume(save.MasterVolume.Value / 10f);
             Audio.SetGroupVolume("Musics", save.MusicVolume.Value / 10f);
             Audio.SetGroupVolume("Sound effects", save.SFXVolume.Value / 10f);
@@ -532,34 +536,43 @@ namespace Unnamed
             Player.RightControls = new(save.rightControls);
         }
 
-        public static void PauseOrUnpause()
+        public static void SaveOptions()
         {
-            if (!Paused)
-                Pause();
-            else
-                Unpause();
+            Saving.Save(new SaveData()
+            {
+                ScreenSize = Options.Size,
+                FullScreen = Options.IsFullScreen,
+                MasterVolume = (int)Math.Round(Audio.GetMasterVolume() * 10),
+                MusicVolume = (int)Math.Round(Audio.GetGroupVolume("Musics") * 10),
+                SFXVolume = (int)Math.Round(Audio.GetGroupVolume("Sound effects") * 10),
+                jumpControls = Player.JumpControls.Controls.ToArray(),
+                jetpackControls = Player.JetpackControls.Controls.ToArray(),
+                swingControls = Player.SwingControls.Controls.ToArray(),
+                upControls = Player.UpControls.Controls.ToArray(),
+                downControls = Player.DownControls.Controls.ToArray(),
+                leftControls = Player.LeftControls.Controls.ToArray(),
+                rightControls = Player.RightControls.Controls.ToArray(),
+            });
         }
 
         public static void Pause()
         {
-            /*if (Paused || Engine.CurrentMap.Data.UIElements.Exists((element) => element is MainMenu) || !CanPause)
+            if (Paused || !CanPause)
                 return;
 
             Paused = true;
+            inputBeforePause = Input.OldState;
             Audio.GetBus("Sound effects").setPaused(true);
-            PauseMenu.Show();
-            PreviousPauseOldState = Input.OldState;*/
+            Input.IgnorePressedUntilReleased();
+            UI.Open(new PauseMenu());
         }
 
         public static void Unpause()
         {
-            /*if (!Paused)
-                return;
-
-            Audio.GetBus("Sound effects").setPaused(false);
-            PauseMenu.Children = new();
             Paused = false;
-            Input.OldState = PreviousPauseOldState;*/
+            justUnpaused = true;
+            Audio.GetBus("Sound effects").setPaused(false);
+            Input.IgnorePressedUntilReleased();
         }
 
         protected override void EndRun()

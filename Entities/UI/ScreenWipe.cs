@@ -4,32 +4,36 @@ using System;
 
 namespace Unnamed
 {
-    public static class ScreenWipe
+    public class ScreenWipe : UIElement
     {
-        private static float time;
-        private static Color color;
-        private static Action onCovered;
-        private static Action onThreeFourths;
-        private static float progress = 1;
+        private readonly float time;
+        private readonly Color color;
+        private Action onCovered;
+        private Action onThreeFourths;
+        private float progress;
+
+        private ScreenWipe(float time, Color color, Action onCovered, Action onThreeFourths)
+        {
+            this.time = time;
+            this.color = color;
+            this.onCovered = onCovered;
+            this.onThreeFourths = onThreeFourths;
+        }
 
         public static void Start(float time, Color color, Action onCovered, Action onThreeFourths = null)
         {
-            bool stillCovering = ScreenWipe.onCovered != null;
+            ScreenWipe current = UI.Get<ScreenWipe>();
+
+            bool stillCovering = current?.onCovered != null;
             if (stillCovering) //Dying while leaving a chapter doesn't cancel leaving it
                 return;
 
-            ScreenWipe.time = time;
-            ScreenWipe.color = color;
-            ScreenWipe.onCovered = onCovered;
-            ScreenWipe.onThreeFourths = onThreeFourths;
-            progress = 0;
+            UI.Remove(current);
+            UI.Add(new ScreenWipe(time, color, onCovered, onThreeFourths));
         }
 
-        public static void Update()
+        public override void Update()
         {
-            if (progress >= 1)
-                return;
-
             if (progress == 0.5f)
                 InvokeOnce(ref onCovered);
 
@@ -38,13 +42,13 @@ namespace Unnamed
 
             if (progress >= 0.75f)
                 InvokeOnce(ref onThreeFourths);
+
+            if (progress >= 1)
+                UI.Remove(this);
         }
 
-        public static void Render()
+        public override void Render()
         {
-            if (progress >= 1)
-                return;
-
             int x = (int)MathHelper.Lerp(Screen.UIWidth, -Screen.UIWidth, Ease.CubeInAndOut(progress));
             UI.Draw(new Rectangle(x, 0, Screen.UIWidth, Screen.UIHeight), color);
         }

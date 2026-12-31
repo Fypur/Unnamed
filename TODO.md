@@ -25,17 +25,19 @@
 
 ## UI update
 The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was removed from Fiourp in `68aa3b6`. The old code is in Fiourp's git: `git show 68aa3b6^:UI/TextBox.cs`.
-- [x] Add a render pass in screen space: `UI.Begin`/`UI.End` in `Platformer.Draw`, in the 1280x720 units of `Fiourp/UI/Screen.cs`. The order is the texts in the world, the wipes of the game, then the menus.
+- [x] Add a render pass in screen space: `UI.Render` in `Platformer.Draw`, in the 1280x720 units of `Fiourp/UI/Screen.cs`. It draws the list of `UIElement` by layer: the wipes of the game, then the menus. The texts in the world go under them.
 - [x] Sharp text at every window size: `UI.DrawText` draws the `.ttf` files of `Content/Fonts` with FontStashSharp.
 - [x] Black bars when the window isn't 16:9, and borderless full screen.
 - [ ] The wipe that leaves a menu (Play, chapter select) has to be drawn over the menus, unlike the wipes of the game.
-- [ ] Remove `Utility/UITest.cs` (F4 in Debug) once the options menu can change the window's size.
 - [x] `ScreenWipe` covers the screen on death and between chapters. It isn't in the map, so it survives changing chapter, and it stops while the game is paused.
-- [ ] Bring back or replace the UI system.
+- [x] Replace the UI system: a `Menu` describes its rows in `Build`, see `OptionsMenu`. The look is in `GameTheme` and the slides in `SlidingMenu`, F3 outlines the rows, and `dotnet watch` rebuilds the open menu when its code is saved.
 - [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`.
 - [ ] `ChapterTransition`: bring back the "Chapter Finished!" menu.
 - [ ] Main menu, to choose between continuing and a new game. The ending needs it to save and return to it: it closes the game for now.
-- [ ] Pause and options menus: `Platformer.Pause` and `Unpause` are commented out, so Escape does nothing.
+- [x] Pause, options and controls menus.
+- [ ] Pause menu: "Save & Exit to Menu", with the main menu.
+- [ ] The menus haven't been tried with a controller.
+- [ ] Leaving full screen sometimes gives a window that is too short by its title bar (seen once, on Linux with Mutter).
 - [ ] `JetpackPickUp`: bring back "Jetpack has been acquired", the wait to read it, and the tutorial text change of its room.
 
 ## Children and parents
@@ -77,7 +79,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] `GlassWall`: the break bar of a horizontal wall is empty or full, the `(int)` is on the clamp (`Lvl69`).
 - [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.
 - [x] The saved screen size is applied.
-- [ ] Full screen isn't saved.
+- [x] Full screen is saved.
 - [ ] Gravity, the swing and missile accelerations are per frame, so they are too strong during the boss's slow motion.
 - [ ] `ParticleEmitter`'s `Color` field isn't read.
 - [ ] Only in test rooms: `RailedPullBlock`'s velocity grows without limit, and `JetpackBooster` always shows the right arrow.

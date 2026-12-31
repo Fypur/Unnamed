@@ -12,6 +12,7 @@ namespace Unnamed
         public int? CurrentWorld { get; set; }
         public bool? CanJetpack { get; set; }
         public int? ScreenSize { get; set; }
+        public bool? FullScreen { get; set; }
         public int? MasterVolume { get; set; }
         public int? MusicVolume { get; set; }
         public int? SFXVolume { get; set; }
@@ -78,6 +79,7 @@ namespace Unnamed
                 CurrentWorld = 0,
                 CanJetpack = false,
                 ScreenSize = 4,
+                FullScreen = false,
                 MasterVolume = 7,
                 MusicVolume = 10,
                 SFXVolume = 10,
