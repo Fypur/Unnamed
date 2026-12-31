@@ -21,41 +21,6 @@
 /processorParam:TextureFormat=Compressed
 /build:font.spritefont
 
-#begin Fonts/LexendDeca/Normal.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=False
-/processorParam:TextureFormat=Compressed
-/build:Fonts/LexendDeca/Normal.spritefont
-
-#begin Fonts/Pixel/Bold.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=False
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Pixel/Bold.spritefont
-
-#begin Fonts/Pixel/Italic.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=False
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Pixel/Italic.spritefont
-
-#begin Fonts/Pixel/Normal.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=False
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Pixel/Normal.spritefont
-
-#begin Fonts/Recursive/Normal.spritefont
-/importer:FontDescriptionImporter
-/processor:FontDescriptionProcessor
-/processorParam:PremultiplyAlpha=False
-/processorParam:TextureFormat=Compressed
-/build:Fonts/Recursive/Normal.spritefont
-
 #begin Graphics/bg/bg1.aseprite
 /importer:AsepriteFileContentImporter
 /processor:AsepriteFileContentProcessor

@@ -132,7 +132,11 @@ namespace Unnamed
                 PauseOrUnpause();
 
             if (Input.GetKeyDown(Keys.F11))
-                Options.FullScreen();
+                Options.SetFullScreen(!Options.IsFullScreen);
+
+#if DEBUG
+            UITest.Update();
+#endif
 
             if (HeldInput is Input.State held)
             {
@@ -403,9 +407,10 @@ namespace Unnamed
 
 
             GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
             Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
 
-            Drawing.Draw(FinalRenderTarget, Vector2.Zero, null, Color.Lerp(Color.Black, Color.White, Brightness), 0, Vector2.Zero, Engine.ScreenSize / new Vector2(FinalRenderTarget.Width, FinalRenderTarget.Height), SpriteEffects.None, 0);
+            Drawing.Draw(FinalRenderTarget, Screen.Bounds, Color.Lerp(Color.Black, Color.White, Brightness));
             //Drawing.Draw(BgRenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
             //Drawing.Draw(RenderTarget, Vector2.Zero, null, Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
             //Drawing.Draw(RenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
@@ -414,18 +419,15 @@ namespace Unnamed
             Drawing.End();
 
 
-            Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, GameCam.ViewMatrix);
+            UI.Begin();
 
-            //PauseMenu?.Render();
+#if DEBUG
+            UITest.Render();
+#endif
 
-            Drawing.End();
-
-
-            Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
-
+            UI.End();
 
 
-            Drawing.End();
             Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied);
 
             Drawing.DebugString();
@@ -510,7 +512,7 @@ namespace Unnamed
 
         public static void LoadOptionsSave(SaveData save)
         {
-            //Options.SetSize(save.ScreenSize.Value);
+            Options.SetSize(save.ScreenSize.Value);
             Audio.SetMasterVolume(save.MasterVolume.Value / 10f);
             Audio.SetGroupVolume("Musics", save.MusicVolume.Value / 10f);
             Audio.SetGroupVolume("Sound effects", save.SFXVolume.Value / 10f);

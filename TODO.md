@@ -25,7 +25,12 @@
 
 ## UI update
 The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was removed from Fiourp in `68aa3b6`. The old code is in Fiourp's git: `git show 68aa3b6^:UI/TextBox.cs`.
-- [ ] Add a render pass in screen space. The wipes, the texts and the credits need it.
+- [x] Add a render pass in screen space: `UI.Begin`/`UI.End` in `Platformer.Draw`, in the 1280x720 units of `Fiourp/UI/Screen.cs`. The order is the texts in the world, the wipes of the game, then the menus.
+- [x] Sharp text at every window size: `UI.DrawText` draws the `.ttf` files of `Content/Fonts` with FontStashSharp.
+- [x] Black bars when the window isn't 16:9, and borderless full screen.
+- [ ] The wipe that leaves a menu (Play, chapter select) has to be drawn over the menus, unlike the wipes of the game.
+- [ ] The wipes of the game have to stop while the game is paused.
+- [ ] Remove `Utility/UITest.cs` (F4 in Debug) once the options menu can change the window's size.
 - [ ] `ScreenWipe` draws in world space since it became a plain `Entity`, so the death and chapter wipes aren't visible. On death, the level disappears for about half a second while it reloads, which the wipe used to hide. Its second half also moves `Pos` without updating the sprite's `DestinationRectangle`.
 - [ ] Bring back or replace the UI system.
 - [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`.
@@ -72,7 +77,8 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] Going down to the next room can put the player in a wall (`Lvl30`, maybe `Lvl49`): since `85a767b` they are moved by their height instead of the trigger's.
 - [ ] `GlassWall`: the break bar of a horizontal wall is empty or full, the `(int)` is on the clamp (`Lvl69`).
 - [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.
-- [ ] The saved screen size isn't applied: `Options.SetSize` is commented out in `LoadOptionsSave`.
+- [x] The saved screen size is applied.
+- [ ] Full screen isn't saved.
 - [ ] Gravity, the swing and missile accelerations are per frame, so they are too strong during the boss's slow motion.
 - [ ] `ParticleEmitter`'s `Color` field isn't read.
 - [ ] Only in test rooms: `RailedPullBlock`'s velocity grows without limit, and `JetpackBooster` always shows the right arrow.
@@ -112,7 +118,7 @@ Where is in LDtk, what and when is in code:
 - [ ] FMOD is mandatory in `Engine.Initialize`.
 - [ ] `Engine.Cam` must be set by the game or `Input`, `Drawing` and `Sound3D` crash.
 - [ ] `Map.Instantiate` and `Map.Destroy` use `Engine.CurrentMap` instead of `this`.
-- [ ] `Options.cs:7` hardcodes a 320 px base resolution.
+- [ ] `Options.cs` hardcodes a 320x180 base resolution, and `Screen.cs` a 1280x720 UI.
 - [ ] The README still lists the UI system that was removed.
 
 ## Project cleanup
