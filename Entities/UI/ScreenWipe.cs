@@ -4,70 +4,56 @@ using System;
 
 namespace Unnamed
 {
-    public class ScreenWipe : Entity
+    public static class ScreenWipe
     {
-        private float wipeTime;
-        private Action onTransition;
-        private Action onThreeFourths;
-        private Action onEnd;
+        private static float time;
+        private static Color color;
+        private static Action onCovered;
+        private static Action onThreeFourths;
+        private static float progress = 1;
 
-        private Sprite sprite;
-
-        public ScreenWipe(float wipeTime, Color color, Action onTransition = null, Action onThreeFourths = null, Action onEnd = null) : base(new Vector2(1280, 0))
+        public static void Start(float time, Color color, Action onCovered, Action onThreeFourths = null)
         {
-            sprite = (Sprite)AddComponent(new Sprite(color));
-            sprite.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
+            bool stillCovering = ScreenWipe.onCovered != null;
+            if (stillCovering) //Dying while leaving a chapter doesn't cancel leaving it
+                return;
 
-            this.wipeTime = wipeTime;
-            this.onTransition = onTransition;
-            this.onThreeFourths = onThreeFourths;
-            this.onEnd = onEnd;
+            ScreenWipe.time = time;
+            ScreenWipe.color = color;
+            ScreenWipe.onCovered = onCovered;
+            ScreenWipe.onThreeFourths = onThreeFourths;
+            progress = 0;
         }
 
-        public override void Awake()
+        public static void Update()
         {
-            base.Awake();
+            if (progress >= 1)
+                return;
 
-            //Overlay = true;
-            Vector2 initPos = Pos;
-            Vector2 endPos = Pos - Engine.ScreenSize.OnlyX() * 2;
+            if (progress == 0.5f)
+                InvokeOnce(ref onCovered);
 
-            AddComponent(new Timer(wipeTime / 2, (timer) =>
-            {
-                float reversed = Ease.Reverse(timer.Value / wipeTime, 0.5f);
-                float eased = Ease.CubeInAndOut(reversed);
-                Pos = Vector2.Lerp(initPos, endPos, eased);
-                sprite.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
-            },
-            () =>
-            {
-                Pos = Vector2.Lerp(initPos, endPos, 0.5f);
-                sprite.DestinationRectangle = new Rectangle((int)Pos.X, (int)Pos.Y, 1280, 720);
+            //We lock progress at 0.5f so that we have a fully covered frame
+            progress = Math.Min(progress + Engine.Deltatime / time, progress < 0.5f ? 0.5f : 1);
 
-                AddComponent(new Coroutine(Coroutine.WaitFramesThen(1, () =>
-                {
-                    onTransition?.Invoke();
+            if (progress >= 0.75f)
+                InvokeOnce(ref onThreeFourths);
+        }
 
-                    bool doOnce = false;
-                    AddComponent(new Timer(wipeTime / 2, (timer) =>
-                    {
-                        float reversed = 0.5f + Ease.Reverse((timer.Value) / wipeTime, 0.5f);
-                        float eased = Ease.CubeInAndOut(reversed);
-                        Pos = Vector2.Lerp(initPos, endPos, eased);
+        public static void Render()
+        {
+            if (progress >= 1)
+                return;
 
-                        if (!doOnce && reversed >= 0.75f)
-                        {
-                            onThreeFourths?.Invoke();
-                            doOnce = true;
-                        }
-                    },
-                    () =>
-                    {
-                        onEnd?.Invoke();
-                        Engine.CurrentMap.Destroy(this);
-                    }));
-                })));
-            }));
+            int x = (int)MathHelper.Lerp(Screen.UIWidth, -Screen.UIWidth, Ease.CubeInAndOut(progress));
+            UI.Draw(new Rectangle(x, 0, Screen.UIWidth, Screen.UIHeight), color);
+        }
+
+        private static void InvokeOnce(ref Action action)
+        {
+            Action invoked = action;
+            action = null;
+            invoked?.Invoke();
         }
     }
 }

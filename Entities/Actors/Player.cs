@@ -1194,7 +1194,7 @@ namespace Unnamed
             Health = initHealth;
 
             Velocity = Vector2.Zero;
-            Engine.CurrentMap.Instantiate(new ScreenWipe(1, Color.Black, () =>
+            ScreenWipe.Start(1, Color.Black, () =>
             {
                 stateMachine.Switch(States.Idle);
                 Sprite.Play("idle");
@@ -1232,7 +1232,7 @@ namespace Unnamed
                     Active = true;
                     Visible = true;
                 });
-            }, () => CanMove = true));
+            }, () => CanMove = true);
         }
 
         public void MoveToGroundedRespawnPoint()

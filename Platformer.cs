@@ -152,7 +152,10 @@ namespace Unnamed
                 freezeTimer?.Update();
 
                 if (!freezePaused)
+                {
                     Engine.CurrentMap.Update();
+                    ScreenWipe.Update();
+                }
 
                 Platformer.GameCam.Update();
 
@@ -420,6 +423,8 @@ namespace Unnamed
 
 
             UI.Begin();
+
+            ScreenWipe.Render();
 
 #if DEBUG
             UITest.Render();

@@ -29,12 +29,11 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [x] Sharp text at every window size: `UI.DrawText` draws the `.ttf` files of `Content/Fonts` with FontStashSharp.
 - [x] Black bars when the window isn't 16:9, and borderless full screen.
 - [ ] The wipe that leaves a menu (Play, chapter select) has to be drawn over the menus, unlike the wipes of the game.
-- [ ] The wipes of the game have to stop while the game is paused.
 - [ ] Remove `Utility/UITest.cs` (F4 in Debug) once the options menu can change the window's size.
-- [ ] `ScreenWipe` draws in world space since it became a plain `Entity`, so the death and chapter wipes aren't visible. On death, the level disappears for about half a second while it reloads, which the wipe used to hide. Its second half also moves `Pos` without updating the sprite's `DestinationRectangle`.
+- [x] `ScreenWipe` covers the screen on death and between chapters. It isn't in the map, so it survives changing chapter, and it stops while the game is paused.
 - [ ] Bring back or replace the UI system.
 - [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`.
-- [ ] `ChapterTransition` switches world directly: bring back the screen wipe and the "Chapter Finished!" menu.
+- [ ] `ChapterTransition`: bring back the "Chapter Finished!" menu.
 - [ ] Main menu, to choose between continuing and a new game. The ending needs it to save and return to it: it closes the game for now.
 - [ ] Pause and options menus: `Platformer.Pause` and `Unpause` are commented out, so Escape does nothing.
 - [ ] `JetpackPickUp`: bring back "Jetpack has been acquired", the wait to read it, and the tutorial text change of its room.

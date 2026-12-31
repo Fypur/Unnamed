@@ -17,7 +17,7 @@ namespace Unnamed
         {
             base.OnTriggerEnter(player);
 
-            //TODO: Bring back the screen wipe and the "Chapter Finished!" menu with the UI update
+            //TODO: Bring back the "Chapter Finished!" menu with the UI update
             GameWorld toWorld = LevelManager.FindWorld(ToLevel);
 
             Saving.SaveAndLoad(new SaveData()
@@ -28,7 +28,7 @@ namespace Unnamed
                 CanJetpack = toWorld == GameWorld.Boss || toWorld == GameWorld.SwingJetpack,
             });
 
-            GameState.RestartGame();
+            ScreenWipe.Start(1.5f, Color.Black, GameState.RestartGame);
         }
     }
 }
