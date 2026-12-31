@@ -9,7 +9,8 @@
     <Configurations>Debug;Release</Configurations>
   </PropertyGroup>
 	<Target Name="Codegen" BeforeTargets="BeforeBuild" DependsOnTargets="RestoreDotnetTools">
-		<Exec Command="dotnet ldtkgen -i Content/World.ldtk --PointAsVector2" />
+		<!-- ldtkgen writes 0,5f instead of 0.5f on a French machine without the invariant culture -->
+		<Exec Command="dotnet ldtkgen -i Content/World.ldtk --PointAsVector2" EnvironmentVariables="DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1" />
 		<!-- LDtkTypes isn't in git: on a fresh clone its files don't exist yet when MSBuild lists what to compile -->
 		<ItemGroup>
 			<Compile Remove="LDtkTypes/**/*.cs" />
