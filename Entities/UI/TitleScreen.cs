@@ -1,6 +1,7 @@
 ﻿using Fiourp;
 using Microsoft.Xna.Framework;
 using System;
+using System.Collections.Generic;
 
 namespace Unnamed
 {
@@ -65,6 +66,7 @@ namespace Unnamed
         public static void ContinueGame()
         {
             Platformer.LoadWorldSave(Platformer.Save);
+            GameState.CollectedEntityIids = new HashSet<Guid>(Platformer.Save.CollectedEntities ?? Array.Empty<Guid>());
             StartGame();
         }
 

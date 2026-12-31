@@ -12,13 +12,13 @@
 - [x] The C# version is the same with every .NET SDK (12, the one of SDK 8 that the workflow installs).
 - [x] In Release, the save is in the user's data folder (`%AppData%\Unnamed`, `~/.config/Unnamed`, `~/Library/Application Support/Unnamed`).
 - [x] The game starts without a save file, with the default controls of `Player` (QWERTY). `Saves/save.json` is the developer's save and is only copied in Debug.
-- [ ] Progress is only saved at chapter exits and by "Save & Exit to Menu", so closing the window loses what was done since.
+- [x] Progress is saved in each new room.
 
 ## Level loading still to bring back
 `LevelManager` only loads part of what the old `Levels.cs` did. The old code is in git: `git show 8414bd4:Utility/Levels.cs`.
 - [x] `Key` is dropped from `World.ldtk`.
 - [ ] `Cage` and `SwingAttachedPlatform` have no placements but are still defined in `World.ldtk`.
-- [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused, and `GameState.CollectedEntityIids` is only read by `LevelManager.CanSpawn`. Remove them or add a new collectable.
+- [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused. Remove it or add a new collectable.
 - [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity. All 34 placements have it off, so the field can be deleted.
 - [x] The camera zooms back to 320 with each room change. Leaving a `CamZoom` zooms to its level's `CamWidth` (480 in `Boss3`, 320 elsewhere).
 - [x] `FallingPlatform.Respawning` respawns the platform and its children, behind a `Wipe`.
@@ -39,7 +39,6 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [ ] The menus haven't been tried with a controller.
 - [ ] Leaving full screen sometimes gives a window that is too short by its title bar (seen once, on Linux with Mutter).
 - [x] `JetpackPickUp`: "Jetpack has been acquired", the wait to read it, and the tutorial of its room.
-- [ ] The jetpack can be picked up again after "Save & Exit to Menu" in its room, as what was collected isn't saved.
 
 ## Children and parents
 A parent calls `child.Move`, so each child moves like its own type: a plain entity ignores collisions, a collidable `Solid` pushes actors, an `Actor` stops at walls and can be left behind.
@@ -110,7 +109,7 @@ Where is in LDtk, what and when is in code:
 - [x] Pass `CutsceneTrigger`'s `Positions` from LDtk to the cutscenes.
 - [x] `Ending` (`Lvl72`): the player's run and jump, a fade to black, then the main menu.
 - [x] `Ending`: the credits.
-- [ ] "Continue" replays the ending once it's finished.
+- [x] "Continue" doesn't replay the ending once it's finished.
 - [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
 - [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl65`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
 - [ ] If `Lvl71Top` starts before `Lvl71Middle` is done, the boss is replaced and the fire stays at half speed.

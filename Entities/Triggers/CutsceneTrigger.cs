@@ -103,7 +103,7 @@ namespace Unnamed
             yield return Credit("With Inspiration from:\nCeleste\nHollow Knight\nOri", UI.Theme.TextSize, 1.5f);
             yield return Credit("Thanks for playing!", GameTheme.TitleSize, 3);
 
-            ScreenWipe.StartOverMenus(1, Color.Black, GameState.SaveAndExitToMenu);
+            ScreenWipe.StartOverMenus(1, Color.Black, GameState.FinishGame);
         }
 
         private static IEnumerator Credit(string text, float size, float stayTime)

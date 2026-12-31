@@ -68,7 +68,7 @@ namespace Unnamed
             RemoveComponent(light);
             Sprite.Visible = false;
             player.CanJetpack = true;
-            GameState.PersistentEntityIids.Add(iid);
+            GameState.CollectedEntityIids.Add(iid);
 
             player.Sprite.PixelShader = DataManager.PixelShaders["WhiteBar"];
             AddComponent(new Timer(0.5f,

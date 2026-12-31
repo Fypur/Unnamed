@@ -2,11 +2,14 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Unnamed
 {
     public static class GameState
     {
+        public const string FirstLevel = "Lvl0";
+
         public static Level CurrentLevel { get; private set; }
         public static Grid CurrentGrid { get; private set; }
         public static bool ChangingLevel { get; private set; }
@@ -90,18 +93,42 @@ namespace Unnamed
             };
         }
 
+        public static void SaveProgress()
+        {
+            Saving.SaveAndLoad(new SaveData()
+            {
+                CurrentLevel = CurrentLevel.Identifier,
+                CurrentWorld = (int)LevelManager.CurrentWorld,
+                WorldUnlocked = Platformer.WorldsUnlocked,
+                CanJetpack = Platformer.Player.CanJetpack,
+                CollectedEntities = CollectedEntityIids.ToArray(),
+            });
+        }
+
         public static void SaveAndExitToMenu()
+        {
+            SaveProgress();
+            ExitToMenu();
+        }
+
+        //Every chapter stays unlocked, but there is nothing left to continue
+        public static void FinishGame()
+        {
+            Saving.SaveAndLoad(new SaveData()
+            {
+                CurrentLevel = FirstLevel,
+                CurrentWorld = (int)GameWorld.Jetpack,
+                CanJetpack = false,
+                CollectedEntities = Array.Empty<Guid>(),
+            });
+
+            ExitToMenu();
+        }
+
+        private static void ExitToMenu()
         {
             pendingLoad += () =>
             {
-                Saving.SaveAndLoad(new SaveData()
-                {
-                    CurrentLevel = CurrentLevel.Identifier,
-                    CurrentWorld = (int)LevelManager.CurrentWorld,
-                    WorldUnlocked = Platformer.WorldsUnlocked,
-                    CanJetpack = Platformer.Player.CanJetpack,
-                });
-
                 Audio.GetBus("Sound effects").stopAllEvents(FMOD.Studio.STOP_MODE.IMMEDIATE);
                 UI.CloseMenus();
                 UI.RemoveAll(UILayer.Game);

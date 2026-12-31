@@ -23,6 +23,11 @@ namespace Unnamed
             Active = false;
             player.CanDie = false;
 
+            ScreenWipe.Start(1.5f, Color.Black, FinishChapter);
+        }
+
+        private void FinishChapter()
+        {
             GameWorld toWorld = LevelManager.FindWorld(ToLevel);
 
             Saving.SaveAndLoad(new SaveData()
@@ -33,7 +38,7 @@ namespace Unnamed
                 CanJetpack = toWorld == GameWorld.Boss || toWorld == GameWorld.SwingJetpack,
             });
 
-            ScreenWipe.Start(1.5f, Color.Black, GameState.FinishChapter);
+            GameState.FinishChapter();
         }
     }
 }

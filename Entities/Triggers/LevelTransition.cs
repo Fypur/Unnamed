@@ -79,6 +79,7 @@ namespace Unnamed
 
                 GameState.SetCameraBounds(toLevel);
                 finishLevelChange();
+                GameState.SaveProgress();
             }));
         }
 

@@ -11,6 +11,7 @@ namespace Unnamed
         public string CurrentLevel { get; set; }
         public int? CurrentWorld { get; set; }
         public bool? CanJetpack { get; set; }
+        public Guid[] CollectedEntities { get; set; }
         public int? ScreenSize { get; set; }
         public bool? FullScreen { get; set; }
         public int? MasterVolume { get; set; }
@@ -81,9 +82,10 @@ namespace Unnamed
             return new SaveData()
             {
                 WorldUnlocked = 0,
-                CurrentLevel = "Lvl0",
+                CurrentLevel = GameState.FirstLevel,
                 CurrentWorld = 0,
                 CanJetpack = false,
+                CollectedEntities = Array.Empty<Guid>(),
                 ScreenSize = 4,
                 FullScreen = false,
                 MasterVolume = 7,
