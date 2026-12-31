@@ -22,7 +22,7 @@ namespace Unnamed
             if (positions.Length <= 0)
                 return;
 
-            AddComponent(new CycleMover(position, (int)(radius * 2), (int)(radius * 2), goingForwards, positions, timesBetweenPositions, Ease.CubeInAndOut, out Vector2 initPos));
+            AddComponent(new CycleMover(position, goingForwards, positions, timesBetweenPositions, Ease.CubeInAndOut, out Vector2 initPos));
         }
 
         public override void Update()

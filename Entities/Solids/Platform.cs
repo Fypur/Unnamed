@@ -23,7 +23,7 @@ namespace Unnamed
             if (positions.Length <= 0)
                 return;
 
-            AddComponent(new CycleMover(position, width, height, goingForwards, positions, timesBetweenPositions, Ease.CubeInAndOut, out Vector2 initPos));
+            AddComponent(new CycleMover(position, goingForwards, positions, timesBetweenPositions, Ease.CubeInAndOut, out Vector2 initPos));
             ExactPos = initPos;
         }
     }

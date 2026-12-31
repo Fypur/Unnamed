@@ -50,7 +50,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] `Sawblade` is tagged `Attachable` in LDtk, but `LevelManager` doesn't register it as a possible child, so attaching one does nothing.
 
 ## Engine quirks
-- [ ] `CycleMover` finds the start point from the entity's center but then moves its top-left corner along the path. Entities placed off their path (the `Lvl41` platform) start slightly further along it than where they are placed.
+- [x] Moving entities start where they are placed on their path (`Lvl41`).
 
 - [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
 

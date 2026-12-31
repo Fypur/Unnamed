@@ -31,7 +31,7 @@ namespace Unnamed
             if (positions.Length <= 0)
                 return;
 
-            AddComponent(new CycleMover(position, width, height, goingForwards, positions, timesBetweenPositions, easeFunction, out Vector2 p));
+            AddComponent(new CycleMover(position, goingForwards, positions, timesBetweenPositions, easeFunction, out Vector2 p));
             ExactPos = p;
             previousExactPos = ExactPos;
         }
