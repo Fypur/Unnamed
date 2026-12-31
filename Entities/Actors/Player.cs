@@ -195,15 +195,9 @@ namespace Unnamed
                             float val = 0.5f;
                             AddComponent(new Timer(val + 0.2f, (timer) =>
                             {
-                                Sprite.PixelShader = DataManager.PixelShaders["WhiteBar"];
                                 if (timer.Value <= val)
-                                    DataManager.PixelShaders["WhiteBar"].Parameters["barLocation"].SetValue(Ease.CubeInAndOut(Ease.Reverse(timer.Value / val)));
-                            },
-                            () =>
-                            {
-                                Sprite.PixelShader = null;
-                                DataManager.PixelShaders["WhiteBar"].Parameters["barLocation"].SetValue(-1);
-                            }));
+                                    ShowWhiteBar(Ease.Reverse(timer.Value / val));
+                            }, HideWhiteBar));
                         }
 
                         AddComponent(new Timer(0.25f, (timer) =>
@@ -1386,6 +1380,19 @@ namespace Unnamed
             //Renderer components
             base.Render();
         }
+
+        //Sweeps the player from top to bottom
+        public void ShowWhiteBar(float progress)
+        {
+            const float top = 0.2f; //The player only fills the middle of its texture
+            const float bottom = 0.8f;
+
+            Sprite.PixelShader = DataManager.PixelShaders["WhiteBar"];
+            Sprite.PixelShader.Parameters["barLocation"].SetValue(MathHelper.Lerp(top, bottom, Ease.CubeInAndOut(progress)));
+        }
+
+        public void HideWhiteBar()
+            => Sprite.PixelShader = null;
 
         public void RefillJetpack()
             => jetpackTime = maxJetpackTime;

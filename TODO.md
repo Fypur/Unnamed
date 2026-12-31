@@ -66,8 +66,8 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] The sawblade's sprite isn't scaled with its size: the 40 px one of `GraphicsTest` kills further than it's drawn.
 - [ ] `FadeModes.Smooth` and `EndSmooth` overflow the alpha and flicker (`Fiourp/Particles/Particle.cs`): `* StartColor.A` is inside the easing's parentheses. Nothing uses them yet.
 - [ ] `ParticleType.Copy` and `CopyFrom` don't copy `CustomRender` and `CustomUpdate`. Once they do, remove the workaround in `Ghost`.
-- [ ] The white bar when leaving a swing sweeps the whole texture, so it's barely visible. Sweep only the rows the player fills, like `JetpackPickUp`.
-- [ ] The jetpack particles' glow (`Particles.Jetpack.CustomRender`) is almost invisible with its alpha of 20.
+- [x] The white bar when leaving a swing is as visible as the one of `JetpackPickUp`.
+- [x] The jetpack particles' glow is visible.
 - [ ] The dotted line from a swinging point to the player (`SwingingPoint.Render`) does a raycast every frame, even when the point is off screen. Cull it like the perimeter.
 
 ## Found by playing every room automatically

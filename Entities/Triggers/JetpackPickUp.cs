@@ -8,8 +8,6 @@ namespace Unnamed
     public class JetpackPickUp : PlayerTrigger
     {
         private const int triggerSize = 8;
-        private const float barTop = 0.2f; //The player only fills the middle of its texture
-        private const float barBottom = 0.8f;
         private static readonly Vector2 sparkleOffset = new Vector2(3);
         private static readonly ParticleType sparkles = new ParticleType()
         {
@@ -70,10 +68,7 @@ namespace Unnamed
             player.CanJetpack = true;
             GameState.CollectedEntityIids.Add(iid);
 
-            player.Sprite.PixelShader = DataManager.PixelShaders["WhiteBar"];
-            AddComponent(new Timer(0.5f,
-                (timer) => player.Sprite.PixelShader?.Parameters["barLocation"].SetValue(MathHelper.Lerp(barTop, barBottom, Ease.CubeInAndOut(timer.AmountCompleted()))),
-                () => player.Sprite.PixelShader = null));
+            AddComponent(new Timer(0.5f, (timer) => player.ShowWhiteBar(timer.AmountCompleted()), player.HideWhiteBar));
             yield return new Coroutine.WaitForSeconds(1);
 
             FadingText message = new FadingText("Jetpack has been acquired", UI.Theme.TextSize, 0.5f, 2.5f);
@@ -94,7 +89,7 @@ namespace Unnamed
             player.Velocity = Vector2.Zero; //A jump in progress keeps changing it
             player.CanMove = true;
             player.CanAnimateSprite = false;
-            player.Sprite.PixelShader = null;
+            player.HideWhiteBar();
         }
 
         public override void OnDestroy()
