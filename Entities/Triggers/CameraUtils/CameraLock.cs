@@ -22,8 +22,11 @@ namespace Unnamed
 
         public override void OnTriggerStay(Player player)
         {
-            Platformer.GameCam.Locked = true;
-            Platformer.GameCam.Pos = Platformer.GameCam.FollowedPos(4.5f, 4.5f, new Rectangle(new Vector2(-Engine.ScreenSize.X / 6, -Engine.ScreenSize.Y / 12).ToPoint(), new Vector2(Engine.ScreenSize.X / 3, Engine.ScreenSize.Y / 6).ToPoint()), Collider.Bounds);
+            GameCamera cam = Platformer.GameCam;
+            Rectangle strictFollowBounds = new Rectangle(-cam.Width * 2 / 3, -cam.Height / 3, cam.Width * 4 / 3, cam.Height * 2 / 3);
+
+            cam.Locked = true;
+            cam.Pos = cam.FollowedPos(4.5f, 4.5f, strictFollowBounds, Collider.Bounds);
         }
 
         public override void OnTriggerExit(Player player)

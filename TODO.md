@@ -79,7 +79,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] Some borders between rooms are open on one side and solid on the other, so touching them could put the player in the wall if they can be reached: Lvl3 to 4, 14 to 13, 19 to 12, 33 to 32, 39 to 37, 41 to 42 and 43, 42 to 43 and 44, 43 to 44, 44 to 59, 45 to 43 and 59, 59 to 46, 67 to 66.
 - [x] `GlassWall`: the break bar of a horizontal wall fills up like the others.
 - [x] Changing level with Alt + arrow keys (Debug) shows the whole grid.
-- [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.
+- [x] `CameraLock` follows the same way whatever the window's size.
 - [x] The saved screen size is applied.
 - [x] Full screen is saved.
 - [ ] Gravity, the swing and missile accelerations are per frame, so they are too strong during the boss's slow motion.
