@@ -73,6 +73,7 @@ namespace Unnamed
             yield return new Coroutine.WaitForSeconds(freezeTime);
 
             controlledPlayer = player;
+            player.CanDie = false;
             player.CanMove = false;
             player.CanAnimateSprite = true;
             player.Velocity = Vector2.Zero;
@@ -93,9 +94,23 @@ namespace Unnamed
             player.PlayOverState("fall");
             yield return Tween(fallTime, (amount) => player.Pos.Y = MathHelper.Lerp(topY, end.Y, Ease.CubicIn(amount)));
 
-            //TODO: Credits with the UI update
             yield return Tween(fadeTime, (amount) => Platformer.Brightness = 1 - amount);
+            player.Active = false;
+
+            yield return new Coroutine.WaitForSeconds(2);
+            yield return Credit("A game by Fypur", GameTheme.TitleSize, 3);
+            yield return Credit("with help from catapillie", UI.Theme.TextSize, 2);
+            yield return Credit("With Inspiration from:\nCeleste\nHollow Knight\nOri", UI.Theme.TextSize, 1.5f);
+            yield return Credit("Thanks for playing!", GameTheme.TitleSize, 3);
+
             ScreenWipe.StartOverMenus(1, Color.Black, GameState.SaveAndExitToMenu);
+        }
+
+        private static IEnumerator Credit(string text, float size, float stayTime)
+        {
+            FadingText credit = new FadingText(text, size, 1, stayTime);
+            UI.Add(credit);
+            yield return new Coroutine.PausedUntil(() => credit.Done);
         }
 
         private static IEnumerator Tween(float time, Action<float> update)
@@ -127,6 +142,8 @@ namespace Unnamed
 
             if (controlledPlayer != null)
             {
+                controlledPlayer.Active = true;
+                controlledPlayer.CanDie = true;
                 controlledPlayer.CanMove = true;
                 controlledPlayer.CanAnimateSprite = false;
                 Platformer.CanPause = true;

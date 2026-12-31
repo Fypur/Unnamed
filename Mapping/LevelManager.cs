@@ -285,9 +285,17 @@ namespace Unnamed
                 entities.Add(new CutsceneTrigger(cutscene.Position, cutscene.Size, type, cutscene.Positions));
             }
 
+            foreach (LDtkTypes.TextSpawn text in ldtkLevel.GetEntities<LDtkTypes.TextSpawn>())
+                AddPossibleChild(text.Iid, new TextSpawn(text.Position, text.Size, text.Text, text.TextPos + new Vector2(text.XOffset, text.YOffset), text.Color, text.MaxWidth ?? float.PositiveInfinity));
+
             foreach (LDtkTypes.JetpackPickUp pickUp in ldtkLevel.GetEntities<LDtkTypes.JetpackPickUp>())
-                if (CanSpawn(pickUp.Iid))
-                    entities.Add(new JetpackPickUp(pickUp.Position, pickUp.Iid));
+            {
+                if (!CanSpawn(pickUp.Iid))
+                    continue;
+
+                TextSpawn tutorial = pickUp.Tutorial == null ? null : possibleChildren[pickUp.Tutorial.EntityIid] as TextSpawn;
+                entities.Add(new JetpackPickUp(pickUp.Position, pickUp.Iid, tutorial));
+            }
 
             foreach (LDtkTypes.ClosingGate closingGate in ldtkLevel.GetEntities<LDtkTypes.ClosingGate>())
                 AddClosingGate(closingGate, entities);

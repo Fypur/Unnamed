@@ -11,7 +11,7 @@
 	"iid": "e3647810-7820-11ed-84cb-1b0954c22a47",
 	"jsonVersion": "1.5.3",
 	"appBuildId": 473703,
-	"nextUid": 1549,
+	"nextUid": 1551,
 	"identifierStyle": "Capitalize",
 	"toc": [],
 	"worldLayout": null,
@@ -12844,6 +12844,43 @@
 					"allowedRefsEntityUid": null,
 					"allowedRefTags": [],
 					"tilesetUid": null
+				},
+				{
+					"identifier": "MaxWidth",
+					"doc": "In pixels. The text is shrunk when its controls make it wider.",
+					"__type": "Int",
+					"uid": 1549,
+					"type": "F_Int",
+					"isArray": false,
+					"canBeNull": true,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "Hidden",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "StraightArrow",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": 1,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": true,
+					"allowOutOfLevelRef": true,
+					"allowedRefs": "OnlySame",
+					"allowedRefsEntityUid": null,
+					"allowedRefTags": [],
+					"tilesetUid": null
 				}
 			]
 		},
@@ -13357,7 +13394,45 @@
 			"limitBehavior": "MoveLastOne",
 			"pivotX": 0.5,
 			"pivotY": 0.5,
-			"fieldDefs": []
+			"fieldDefs": [
+				{
+					"identifier": "Tutorial",
+					"doc": "The text that explains how to pick it up, then how to use the jetpack.",
+					"__type": "EntityRef",
+					"uid": 1550,
+					"type": "F_EntityRef",
+					"isArray": false,
+					"canBeNull": true,
+					"arrayMinLength": null,
+					"arrayMaxLength": null,
+					"editorDisplayMode": "RefLinkBetweenCenters",
+					"editorDisplayScale": 1,
+					"editorDisplayPos": "Above",
+					"editorLinkStyle": "DashedLine",
+					"editorDisplayColor": null,
+					"editorAlwaysShow": false,
+					"editorShowInWorld": true,
+					"editorCutLongValues": true,
+					"editorTextSuffix": null,
+					"editorTextPrefix": null,
+					"useForSmartColor": false,
+					"exportToToc": false,
+					"searchable": false,
+					"min": null,
+					"max": null,
+					"regex": null,
+					"acceptFileTypes": null,
+					"defaultOverride": null,
+					"textLanguageMode": null,
+					"symmetricalRef": false,
+					"autoChainRef": false,
+					"allowOutOfLevelRef": false,
+					"allowedRefs": "OnlySpecificEntity",
+					"allowedRefsEntityUid": 70,
+					"allowedRefTags": [],
+					"tilesetUid": null
+				}
+			]
 		},
 		{
 			"identifier": "ActivationTrigger",
@@ -16105,9 +16180,9 @@
 								"defUid": 70,
 								"px": [0,64],
 								"fieldInstances": [
-									{ "__identifier": "Text", "__type": "String", "__value": "Press the Arrow Keys to move", "__tile": null, "defUid": 72, "realEditorValues": [{
+									{ "__identifier": "Text", "__type": "String", "__value": "Use {Move} to move", "__tile": null, "defUid": 72, "realEditorValues": [{
 										"id": "V_String",
-										"params": ["Press the Arrow Keys to move"]
+										"params": ["Use {Move} to move"]
 									}] },
 									{ "__identifier": "TextPos", "__type": "Point", "__value": { "cx": 1, "cy": 5 }, "__tile": null, "defUid": 73, "realEditorValues": [{
 										"id": "V_String",
@@ -16115,7 +16190,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#078F19", "__tile": null, "defUid": 1424, "realEditorValues": [{ "id": "V_Int", "params": [495385] }] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": -1, "__tile": null, "defUid": 1425, "realEditorValues": [{ "id": "V_Int", "params": [-1] }] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1426, "realEditorValues": [{ "id": "V_Int", "params": [2] }] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1426, "realEditorValues": [{ "id": "V_Int", "params": [2] }] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": 70, "__tile": null, "defUid": 1549, "realEditorValues": [{ "id": "V_Int", "params": [70] }] }
 								],
 								"__worldX": -464,
 								"__worldY": 64
@@ -16171,9 +16247,9 @@
 								"defUid": 70,
 								"px": [48,64],
 								"fieldInstances": [
-									{ "__identifier": "Text", "__type": "String", "__value": "Press C to Jump\n", "__tile": null, "defUid": 72, "realEditorValues": [{
+									{ "__identifier": "Text", "__type": "String", "__value": "Press {Jump} to Jump", "__tile": null, "defUid": 72, "realEditorValues": [{
 										"id": "V_String",
-										"params": ["Press C to Jump\\n"]
+										"params": ["Press {Jump} to Jump"]
 									}] },
 									{ "__identifier": "TextPos", "__type": "Point", "__value": { "cx": 7, "cy": 11 }, "__tile": null, "defUid": 73, "realEditorValues": [{
 										"id": "V_String",
@@ -16181,7 +16257,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#078F19", "__tile": null, "defUid": 1424, "realEditorValues": [{ "id": "V_Int", "params": [495385] }] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": 1, "__tile": null, "defUid": 1425, "realEditorValues": [{ "id": "V_Int", "params": [1] }] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1426, "realEditorValues": [{ "id": "V_Int", "params": [2] }] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1426, "realEditorValues": [{ "id": "V_Int", "params": [2] }] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": 38, "__tile": null, "defUid": 1549, "realEditorValues": [{ "id": "V_Int", "params": [38] }] }
 								],
 								"__worldX": -416,
 								"__worldY": 64
@@ -25227,7 +25304,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#FFFFFF", "__tile": null, "defUid": 1424, "realEditorValues": [] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1425, "realEditorValues": [] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": null, "__tile": null, "defUid": 1549, "realEditorValues": [] }
 								],
 								"__worldX": 5112,
 								"__worldY": -480
@@ -34290,7 +34368,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#FFFFFF", "__tile": null, "defUid": 1424, "realEditorValues": [] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1425, "realEditorValues": [] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": null, "__tile": null, "defUid": 1549, "realEditorValues": [] }
 								],
 								"__worldX": 7736,
 								"__worldY": -568
@@ -36379,9 +36458,9 @@
 								"defUid": 70,
 								"px": [64,0],
 								"fieldInstances": [
-									{ "__identifier": "Text", "__type": "String", "__value": "You Just a got a jetpack!\nHold X or Square and the 4 \narrow keys to use it", "__tile": null, "defUid": 72, "realEditorValues": [{
+									{ "__identifier": "Text", "__type": "String", "__value": "You just got a jetpack!\nHold {Jetpack} and {Move}\nto use it", "__tile": null, "defUid": 72, "realEditorValues": [{
 										"id": "V_String",
-										"params": ["You Just a got a jetpack!\\nHold X or Square and the 4 \\narrow keys to use it"]
+										"params": ["You just got a jetpack!\\nHold {Jetpack} and {Move}\\nto use it"]
 									}] },
 									{ "__identifier": "TextPos", "__type": "Point", "__value": { "cx": 25, "cy": 5 }, "__tile": null, "defUid": 73, "realEditorValues": [{
 										"id": "V_String",
@@ -36389,7 +36468,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#078F19", "__tile": null, "defUid": 1424, "realEditorValues": [{ "id": "V_Int", "params": [495385] }] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": -1, "__tile": null, "defUid": 1425, "realEditorValues": [{ "id": "V_Int", "params": [-1] }] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1426, "realEditorValues": [{ "id": "V_Int", "params": [2] }] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 2, "__tile": null, "defUid": 1426, "realEditorValues": [{ "id": "V_Int", "params": [2] }] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": 62, "__tile": null, "defUid": 1549, "realEditorValues": [{ "id": "V_Int", "params": [62] }] }
 								],
 								"__worldX": 1616,
 								"__worldY": -184
@@ -36425,7 +36505,10 @@
 								"height": 8,
 								"defUid": 1543,
 								"px": [128,108],
-								"fieldInstances": [],
+								"fieldInstances": [{ "__identifier": "Tutorial", "__type": "EntityRef", "__value": { "entityIid": "89262b60-dbe0-11ec-95bc-1b5d684f6ecc", "layerIid": "81b7a3d2-dbe0-11ec-9515-a58c60e3f2f7", "levelIid": "81b7a3d0-dbe0-11ec-9515-cb8943e3352e", "worldIid": "96a73220-b4d0-11ec-a5f6-5dbe2b9531db" }, "__tile": null, "defUid": 1550, "realEditorValues": [{
+									"id": "V_String",
+									"params": ["89262b60-dbe0-11ec-95bc-1b5d684f6ecc"]
+								}] }],
 								"__worldX": 1680,
 								"__worldY": -76
 							}
@@ -99097,9 +99180,9 @@
 								"defUid": 70,
 								"px": [16,16],
 								"fieldInstances": [
-									{ "__identifier": "Text", "__type": "String", "__value": "Press Z or R2 or L2 to Swing", "__tile": null, "defUid": 72, "realEditorValues": [{
+									{ "__identifier": "Text", "__type": "String", "__value": "Press {Swing} to Swing", "__tile": null, "defUid": 72, "realEditorValues": [{
 										"id": "V_String",
-										"params": ["Press Z or R2 or L2 to Swing"]
+										"params": ["Press {Swing} to Swing"]
 									}] },
 									{ "__identifier": "TextPos", "__type": "Point", "__value": { "cx": 4, "cy": 7 }, "__tile": null, "defUid": 73, "realEditorValues": [{
 										"id": "V_String",
@@ -99107,7 +99190,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#FFFFFF", "__tile": null, "defUid": 1424, "realEditorValues": [] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1425, "realEditorValues": [] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": null, "__tile": null, "defUid": 1549, "realEditorValues": [] }
 								],
 								"__worldX": 16,
 								"__worldY": 16
@@ -161731,7 +161815,10 @@
 								"height": 8,
 								"defUid": 1543,
 								"px": [81,117],
-								"fieldInstances": [],
+								"fieldInstances": [{ "__identifier": "Tutorial", "__type": "EntityRef", "__value": { "entityIid": "9209c020-6280-11ee-8895-a330afc02781", "layerIid": "8c6635a1-1460-11ee-aa84-a38d9f1f130a", "levelIid": "8c6635a0-1460-11ee-aa84-539bbe1ee235", "worldIid": "7f41fe40-c640-11ed-87bd-673eb5b75206" }, "__tile": null, "defUid": 1550, "realEditorValues": [{
+									"id": "V_String",
+									"params": ["9209c020-6280-11ee-8895-a330afc02781"]
+								}] }],
 								"__worldX": 7665,
 								"__worldY": 1077
 							},
@@ -161783,9 +161870,9 @@
 								"defUid": 70,
 								"px": [24,40],
 								"fieldInstances": [
-									{ "__identifier": "Text", "__type": "String", "__value": "You Just a got a jetpack!\nHold X or Square and the 4 \narrow keys to use it", "__tile": null, "defUid": 72, "realEditorValues": [{
+									{ "__identifier": "Text", "__type": "String", "__value": "You just got a jetpack!\nHold {Jetpack} and {Move}\nto use it", "__tile": null, "defUid": 72, "realEditorValues": [{
 										"id": "V_String",
-										"params": ["You Just a got a jetpack!\\nHold X or Square and the 4 \\narrow keys to use it"]
+										"params": ["You just got a jetpack!\\nHold {Jetpack} and {Move}\\nto use it"]
 									}] },
 									{ "__identifier": "TextPos", "__type": "Point", "__value": { "cx": 17, "cy": 12 }, "__tile": null, "defUid": 73, "realEditorValues": [{
 										"id": "V_String",
@@ -161793,7 +161880,8 @@
 									}] },
 									{ "__identifier": "Color", "__type": "Color", "__value": "#078F19", "__tile": null, "defUid": 1424, "realEditorValues": [{ "id": "V_Int", "params": [495385] }] },
 									{ "__identifier": "XOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1425, "realEditorValues": [] },
-									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] }
+									{ "__identifier": "YOffset", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1426, "realEditorValues": [] },
+									{ "__identifier": "MaxWidth", "__type": "Int", "__value": 62, "__tile": null, "defUid": 1549, "realEditorValues": [{ "id": "V_Int", "params": [62] }] }
 								],
 								"__worldX": 7608,
 								"__worldY": 1000

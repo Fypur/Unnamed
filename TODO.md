@@ -31,14 +31,15 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [x] The wipes that start or leave the game are drawn over the menus (`ScreenWipe.StartOverMenus`).
 - [x] `ScreenWipe` covers the screen on death and between chapters. It isn't in the map, so it survives changing chapter, and it stops while the game is paused.
 - [x] Replace the UI system: a `Menu` describes its rows in `Build`, see `OptionsMenu`. The look is in `GameTheme` and the slides in `SlidingMenu`, F3 outlines the rows, and `dotnet watch` rebuilds the open menu when its code is saved.
-- [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`. The controls are written `{Swing}` in LDtk and replaced by the player's.
-- [ ] `ChapterTransition`: bring back the "Chapter Finished!" menu.
+- [x] `TextSpawn`: in LDtk, `{Jump}`, `{Jetpack}`, `{Swing}` and `{Move}` are replaced by the player's controls (`ControlNames`), and `MaxWidth` shrinks the text when they're too long for its screen.
+- [x] "Chapter Finished!" between the chapters (`ChapterFinishedMenu`).
 - [x] Main menu and chapter select (`TitleScreen`, `MainMenu`, `ChapterMenu`). The ending saves and returns to it.
 - [x] Pause, options and controls menus.
 - [x] Pause menu: "Save & Exit to Menu".
 - [ ] The menus haven't been tried with a controller.
 - [ ] Leaving full screen sometimes gives a window that is too short by its title bar (seen once, on Linux with Mutter).
-- [ ] `JetpackPickUp`: bring back "Jetpack has been acquired", the wait to read it, and the tutorial text change of its room.
+- [x] `JetpackPickUp`: "Jetpack has been acquired", the wait to read it, and the tutorial of its room.
+- [ ] The jetpack can be picked up again after "Save & Exit to Menu" in its room, as what was collected isn't saved.
 
 ## Children and parents
 A parent calls `child.Move`, so each child moves like its own type: a plain entity ignores collisions, a collidable `Solid` pushes actors, an `Actor` stops at walls and can be left behind.
@@ -77,6 +78,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
 - [ ] Going down to the next room can put the player in a wall (`Lvl30`, maybe `Lvl49`): since `85a767b` they are moved by their height instead of the trigger's.
 - [ ] `GlassWall`: the break bar of a horizontal wall is empty or full, the `(int)` is on the clamp (`Lvl69`).
+- [ ] Changing level with Alt + arrow keys (Debug) doesn't show all of the grid at first. Probably because `Grid.Render` culls around `GameCam.Pos`, which is still on its way from the previous room, while the view is already clamped to the new one (`InBoundsPos` in `GameCamera.LateUpdate`).
 - [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.
 - [x] The saved screen size is applied.
 - [x] Full screen is saved.
@@ -107,7 +109,8 @@ Where is in LDtk, what and when is in code:
 - [x] `PushingFire` can change its speed, including for its particles.
 - [x] Pass `CutsceneTrigger`'s `Positions` from LDtk to the cutscenes.
 - [x] `Ending` (`Lvl72`): the player's run and jump, a fade to black, then the main menu.
-- [ ] `Ending`: the credits. The old texts are in `EndCinematic`. "Continue" replays the ending after it.
+- [x] `Ending`: the credits.
+- [ ] "Continue" replays the ending once it's finished.
 - [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
 - [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl65`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
 - [ ] If `Lvl71Top` starts before `Lvl71Middle` is done, the boss is replaced and the fire stays at half speed.
@@ -120,7 +123,7 @@ Where is in LDtk, what and when is in code:
 - [ ] `Engine.Cam` must be set by the game or `Input`, `Drawing` and `Sound3D` crash.
 - [ ] `Map.Instantiate` and `Map.Destroy` use `Engine.CurrentMap` instead of `this`.
 - [ ] `Options.cs` hardcodes a 320x180 base resolution, and `Screen.cs` a 1280x720 UI.
-- [ ] The README still lists the UI system that was removed.
+- [x] The README lists the UI system, which is back.
 
 ## Project cleanup
 - [x] `.vscode/` still points to `Platformer.sln` and net6.0.

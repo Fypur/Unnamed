@@ -22,13 +22,23 @@ namespace Unnamed
         };
 
         private readonly Guid iid;
+        private readonly TextSpawn tutorial;
+        private readonly string jetpackTutorial;
         private readonly CircleLight light;
         private bool collecting;
 
-        public JetpackPickUp(Vector2 position, Guid iid)
+        public JetpackPickUp(Vector2 position, Guid iid, TextSpawn tutorial)
             : base(position - sparkleOffset, triggerSize, triggerSize, new Sprite(Color.White) { Offset = sparkleOffset })
         {
             this.iid = iid;
+            this.tutorial = tutorial;
+
+            if (tutorial != null)
+            {
+                jetpackTutorial = tutorial.Text;
+                tutorial.Text = "Press {Jetpack} to pick up object";
+            }
+
             light = (CircleLight)AddComponent(new CircleLight(sparkleOffset, 4, new Color(Color.White, 100), new Color(Color.White, 0)));
         }
 
@@ -65,6 +75,13 @@ namespace Unnamed
                 (timer) => player.Sprite.PixelShader?.Parameters["barLocation"].SetValue(MathHelper.Lerp(barTop, barBottom, Ease.CubeInAndOut(timer.AmountCompleted()))),
                 () => player.Sprite.PixelShader = null));
             yield return new Coroutine.WaitForSeconds(1);
+
+            FadingText message = new FadingText("Jetpack has been acquired", UI.Theme.TextSize, 0.5f, 2.5f);
+            UI.Add(message);
+            yield return new Coroutine.PausedUntil(() => message.FadingOut);
+
+            if (tutorial != null)
+                tutorial.Text = jetpackTutorial;
 
             player.PlayOverState("pickUpReverse");
             ReleasePlayer(player);

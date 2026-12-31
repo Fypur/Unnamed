@@ -81,12 +81,12 @@ namespace Unnamed
             };
         }
 
-        public static void RestartGame()
+        public static void FinishChapter()
         {
             pendingLoad += () =>
             {
                 Platformer.EndGame();
-                Platformer.StartGame();
+                UI.Open(new ChapterFinishedMenu());
             };
         }
 
@@ -104,7 +104,7 @@ namespace Unnamed
 
                 Audio.GetBus("Sound effects").stopAllEvents(FMOD.Studio.STOP_MODE.IMMEDIATE);
                 UI.CloseMenus();
-                UI.Remove(UI.Get<ScreenWipe>(UILayer.Game)); //It would respawn a player that doesn't exist anymore
+                UI.RemoveAll(UILayer.Game);
                 Platformer.EndGame();
                 TitleScreen.Open();
             };
