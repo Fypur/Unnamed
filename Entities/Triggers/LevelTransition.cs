@@ -41,7 +41,7 @@ namespace Unnamed
                     player.Pos.Y = Pos.Y - player.AABBCollider.Height;
                     break;
                 case Direction.Down:
-                    player.Pos.Y = Pos.Y + player.AABBCollider.Height;
+                    player.Pos.Y = Pos.Y + AABBCollider.Height;
                     break;
                 case Direction.Left:
                     player.Pos.X = Pos.X - player.AABBCollider.Width;
