@@ -2,17 +2,17 @@
 
 ## Platformer cleanup
 - [ ] Move the things that don't belong out of `Platformer.cs`. It is used from 29 files (`Platformer.GameCam` 59 times, `Platformer.Player` 36 times).
-- [ ] Split the render pipeline out of `Platformer.Draw`.
+- [ ] Split the render pipeline out of `Platformer`. It's in `DrawGame` for now.
 
 ## Release
-- [x] Release starts the game: `StartGame()` from the save, which is `Lvl0` by default.
+- [x] Release starts on the title screen.
 - [x] The chapter exits use the level identifiers (`Lvl20`, `Lvl69`) and switch world at the end of the frame.
 - [x] The jetpack pickup is loaded, so chapter 1 gives the jetpack in Release.
 - [ ] The prerelease workflow checks out Fiourp's `main`, which is far behind the `clean` branch Unnamed is developed against. Merge `clean` or set `FIOURP_REF`, and push both repositories.
 - [ ] No `global.json` pins the .NET SDK: local builds can use SDK 10 (C# 14) while the workflow installs 8, and the same code can behave differently (it reversed `Coroutine`'s order).
 - [ ] Saves are written to `Saves/` inside the game folder (`Utility/Saving.cs`). In a macOS `.app` that folder can be read-only, so saving would fail. Move saves to the user's data folder (`Environment.SpecialFolder.ApplicationData`).
 - [x] The game starts without a save file, with the default controls of `Player` (QWERTY). `Saves/save.json` is the developer's save and is only copied in Debug.
-- [ ] Progress is only saved at chapter exits, so quitting restarts the chapter.
+- [ ] Progress is only saved at chapter exits and by "Save & Exit to Menu", so closing the window loses what was done since.
 
 ## Level loading still to bring back
 `LevelManager` only loads part of what the old `Levels.cs` did. The old code is in git: `git show 8414bd4:Utility/Levels.cs`.
@@ -28,14 +28,14 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [x] Add a render pass in screen space: `UI.Render` in `Platformer.Draw`, in the 1280x720 units of `Fiourp/UI/Screen.cs`. It draws the list of `UIElement` by layer: the wipes of the game, then the menus. The texts in the world go under them.
 - [x] Sharp text at every window size: `UI.DrawText` draws the `.ttf` files of `Content/Fonts` with FontStashSharp.
 - [x] Black bars when the window isn't 16:9, and borderless full screen.
-- [ ] The wipe that leaves a menu (Play, chapter select) has to be drawn over the menus, unlike the wipes of the game.
+- [x] The wipes that start or leave the game are drawn over the menus (`ScreenWipe.StartOverMenus`).
 - [x] `ScreenWipe` covers the screen on death and between chapters. It isn't in the map, so it survives changing chapter, and it stops while the game is paused.
 - [x] Replace the UI system: a `Menu` describes its rows in `Build`, see `OptionsMenu`. The look is in `GameTheme` and the slides in `SlidingMenu`, F3 outlines the rows, and `dotnet watch` rebuilds the open menu when its code is saved.
-- [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`.
+- [ ] `TextSpawn` (7 placements): needs text drawn in screen space at full resolution that follows the world, and handles window resizing. The old class is in git: `git show 8414bd4:Entities/Triggers/TextSpawn.cs`. The controls are written `{Swing}` in LDtk and replaced by the player's.
 - [ ] `ChapterTransition`: bring back the "Chapter Finished!" menu.
-- [ ] Main menu, to choose between continuing and a new game. The ending needs it to save and return to it: it closes the game for now.
+- [x] Main menu and chapter select (`TitleScreen`, `MainMenu`, `ChapterMenu`). The ending saves and returns to it.
 - [x] Pause, options and controls menus.
-- [ ] Pause menu: "Save & Exit to Menu", with the main menu.
+- [x] Pause menu: "Save & Exit to Menu".
 - [ ] The menus haven't been tried with a controller.
 - [ ] Leaving full screen sometimes gives a window that is too short by its title bar (seen once, on Linux with Mutter).
 - [ ] `JetpackPickUp`: bring back "Jetpack has been acquired", the wait to read it, and the tutorial text change of its room.
@@ -106,8 +106,8 @@ Where is in LDtk, what and when is in code:
 - [x] `Lvl71` can be played to the top.
 - [x] `PushingFire` can change its speed, including for its particles.
 - [x] Pass `CutsceneTrigger`'s `Positions` from LDtk to the cutscenes.
-- [x] `Ending` (`Lvl72`): the player's run and jump, a fade to black, then the game closes.
-- [ ] `Ending`: the credits, the save and the return to the main menu, with the UI update. The old texts are in `EndCinematic`.
+- [x] `Ending` (`Lvl72`): the player's run and jump, a fade to black, then the main menu.
+- [ ] `Ending`: the credits. The old texts are in `EndCinematic`. "Continue" replays the ending after it.
 - [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
 - [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl65`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
 - [ ] If `Lvl71Top` starts before `Lvl71Middle` is done, the boss is replaced and the fire stays at half speed.

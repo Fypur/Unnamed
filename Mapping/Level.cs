@@ -1,21 +1,20 @@
 ﻿using Fiourp;
 using Microsoft.Xna.Framework;
-using System;
 using System.Collections.Generic;
 
 namespace Unnamed
 {
     public class Level
     {
-        public readonly Guid Iid;
+        public readonly string Identifier;
         public Vector2 Pos;
         public Vector2 Size;
         public Vector2? PlayerSpawn;
         public List<Entity> EntityData;
 
-        public Level(Guid iid, Vector2 position, Vector2 size, List<Entity> entityData, Vector2? playerSpawn = null)
+        public Level(string identifier, Vector2 position, Vector2 size, List<Entity> entityData, Vector2? playerSpawn = null)
         {
-            Iid = iid;
+            Identifier = identifier;
             PlayerSpawn = playerSpawn;
             EntityData = entityData;
             Pos = position;

@@ -7,13 +7,13 @@ namespace Unnamed
     public class LevelTransition : PlayerTrigger
     {
         public Direction Direction;
-        public Guid ToLevelIid;
+        public string ToLevel;
         private const float transitionTime = 1f;
 
-        public LevelTransition(Vector2 position, Vector2 size, Guid toLevelIid, Direction dir)
+        public LevelTransition(Vector2 position, Vector2 size, string toLevel, Direction dir)
             : base(position, size, null)
         {
-            ToLevelIid = toLevelIid;
+            ToLevel = toLevel;
             Direction = dir;
         }
 
@@ -31,7 +31,7 @@ namespace Unnamed
                 if (Light.AllLights[i].ParentEntity != player)
                     Light.AllLights[i].Visible = false;
 
-            Level toLevel = GameState.BeginLevelChange(ToLevelIid, out Action finishLevelChange);
+            Level toLevel = GameState.BeginLevelChange(ToLevel, out Action finishLevelChange);
 
             player.CanMove = false;
 
@@ -82,9 +82,9 @@ namespace Unnamed
             }));
         }
 
-        public static void InstaTransition(Guid toLevelIid)
+        public static void InstaTransition(string toLevel)
         {
-            GameState.SwitchToLevel(toLevelIid, () =>
+            GameState.SwitchToLevel(toLevel, () =>
             {
                 Player p = Platformer.Player;
 

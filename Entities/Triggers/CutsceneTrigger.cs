@@ -68,6 +68,7 @@ namespace Unnamed
             }
 
             Audio.StopEvent(Platformer.Music, true);
+            Platformer.CanPause = false;
             LockInput(true);
             yield return new Coroutine.WaitForSeconds(freezeTime);
 
@@ -76,7 +77,6 @@ namespace Unnamed
             player.CanAnimateSprite = true;
             player.Velocity = Vector2.Zero;
             player.Facing = 1;
-            Platformer.CanPause = false;
             LockInput(false);
 
             Vector2 start = player.Pos;
@@ -93,9 +93,9 @@ namespace Unnamed
             player.PlayOverState("fall");
             yield return Tween(fallTime, (amount) => player.Pos.Y = MathHelper.Lerp(topY, end.Y, Ease.CubicIn(amount)));
 
-            //TODO: Credits, save and main menu with the UI update
+            //TODO: Credits with the UI update
             yield return Tween(fadeTime, (amount) => Platformer.Brightness = 1 - amount);
-            Platformer.Instance.Exit();
+            ScreenWipe.StartOverMenus(1, Color.Black, GameState.SaveAndExitToMenu);
         }
 
         private static IEnumerator Tween(float time, Action<float> update)
@@ -120,7 +120,10 @@ namespace Unnamed
             base.OnDestroy();
 
             if (lockedInput)
+            {
                 LockInput(false);
+                Platformer.CanPause = true;
+            }
 
             if (controlledPlayer != null)
             {

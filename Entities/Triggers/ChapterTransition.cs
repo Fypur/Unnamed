@@ -17,6 +17,12 @@ namespace Unnamed
         {
             base.OnTriggerEnter(player);
 
+            if (player.Is(Player.States.Dead))
+                return;
+
+            Active = false;
+            player.CanDie = false;
+
             //TODO: Bring back the "Chapter Finished!" menu with the UI update
             GameWorld toWorld = LevelManager.FindWorld(ToLevel);
 

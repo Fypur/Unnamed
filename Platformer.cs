@@ -25,6 +25,7 @@ namespace Unnamed
         private static bool justUnpaused;
 
         public static Player Player;
+        public static bool InGame => GameState.CurrentLevel != null;
 
         public static GameCamera GameCam;
 
@@ -99,7 +100,7 @@ namespace Unnamed
                 watcher.EnableRaisingEvents = true;
             }
 #else
-            StartGame();
+            TitleScreen.Open();
 #endif
         }
 
@@ -114,8 +115,6 @@ namespace Unnamed
             Save = Saving.Load();
             LoadWorldSave(Save);
             LoadOptionsSave(Save);
-
-            //menu = (MainMenu)Engine.CurrentMap.Instantiate(new MainMenu());
         }
 
         protected override void Update(GameTime gameTime)
@@ -160,7 +159,7 @@ namespace Unnamed
                 Input.OldState = held;
             }
 
-            if (!Paused)
+            if (!Paused && InGame)
             {
 #if DEBUG
                 GhostRecorder.Update();
@@ -182,11 +181,11 @@ namespace Unnamed
             UI.Update((float)gameTime.ElapsedGameTime.TotalSeconds, Paused || freezePaused);
             GameState.ProcessPendingLoads();
 
-            if (!Paused)
+            if (!Paused && InGame)
                 Platformer.GameCam.LateUpdate();
 
 #if DEBUG
-            if (Paused)
+            if (Paused || !InGame)
                 Input.CurrentState = new Input.State();
 
             //Debug.LogUpdate(Input.MousePosNoRenderTarget);
@@ -262,7 +261,7 @@ namespace Unnamed
                     if (Input.GetKeyDown(key))
                         foreach (LevelTransition transition in transitions)
                             if (transition.Direction == dir)
-                            { LevelTransition.InstaTransition(transition.ToLevelIid); break; }
+                            { LevelTransition.InstaTransition(transition.ToLevel); break; }
                 }
 
                 CheckTransitionsKey(Keys.Up, Direction.Up);
@@ -303,6 +302,31 @@ namespace Unnamed
         }
 
         protected override void Draw(GameTime gameTime)
+        {
+            if (InGame)
+                DrawGame();
+
+            GraphicsDevice.SetRenderTarget(null);
+            GraphicsDevice.Clear(Color.Black);
+
+            if (InGame)
+                DrawGameOnScreen();
+
+            UI.Render();
+
+
+            Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied);
+
+            Drawing.DebugString();
+
+            Drawing.End();
+
+            //Drawing.DrawCircle(Vector2.Zero, 10, 0.01f, Color.White);
+
+            base.Draw(gameTime);
+        }
+
+        private void DrawGame()
         {
             Particles.WaterFall.Color = new Color(Color.LightSkyBlue * (40f / 255), 255);
             GraphicsDevice.SetRenderTarget(Engine.PrimitivesRenderTarget);
@@ -420,13 +444,10 @@ namespace Unnamed
 
 
             Drawing.End();
+        }
 
-
-
-
-
-            GraphicsDevice.SetRenderTarget(null);
-            GraphicsDevice.Clear(Color.Black);
+        private void DrawGameOnScreen()
+        {
             Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
 
             Drawing.Draw(FinalRenderTarget, Screen.Bounds, Color.Lerp(Color.Black, Color.White, Brightness));
@@ -436,20 +457,6 @@ namespace Unnamed
             //Drawing.Draw(Engine.LightsRenderTarget, new Rectangle(new Point(0, 0), new Point(3000, 3000)), Color.White);
 
             Drawing.End();
-
-
-            UI.Render();
-
-
-            Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied);
-
-            Drawing.DebugString();
-
-            Drawing.End();
-
-            //Drawing.DrawCircle(Vector2.Zero, 10, 0.01f, Color.White);
-
-            base.Draw(gameTime);
         }
 
         public static void StartGame()
@@ -504,6 +511,9 @@ namespace Unnamed
             GameState.Reset();
 
             Platformer.CanPause = true;
+            freezePaused = false;
+            freezeTimer = null;
+            justUnpaused = false;
 
             Audio.StopEvent(Music);
             Audio.StopEvent(WindAmbience);
@@ -557,7 +567,7 @@ namespace Unnamed
 
         public static void Pause()
         {
-            if (Paused || !CanPause)
+            if (Paused || !CanPause || !InGame)
                 return;
 
             Paused = true;

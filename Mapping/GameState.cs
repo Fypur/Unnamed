@@ -43,12 +43,12 @@ namespace Unnamed
                 CurrentLevel.Unload();
                 Engine.CurrentMap.ProcessEntityChanges();
 
-                EnterRebuiltLevel(CurrentLevel.Iid);
+                EnterRebuiltLevel(CurrentLevel.Identifier);
                 onLoaded?.Invoke();
             };
         }
 
-        public static void SwitchToLevel(Guid levelIid, Action onLoaded = null)
+        public static void SwitchToLevel(string levelIdentifier, Action onLoaded = null)
         {
             pendingLoad += () =>
             {
@@ -57,7 +57,7 @@ namespace Unnamed
                 CurrentLevel.Unload();
                 Engine.CurrentMap.ProcessEntityChanges();
 
-                EnterRebuiltLevel(levelIid);
+                EnterRebuiltLevel(levelIdentifier);
                 SetCameraBounds(CurrentLevel);
                 onLoaded?.Invoke();
             };
@@ -67,7 +67,7 @@ namespace Unnamed
         {
             pendingLoad += () =>
             {
-                Guid levelIid = CurrentLevel.Iid;
+                string levelIdentifier = CurrentLevel.Identifier;
 
                 CurrentLevel.Unload();
                 Engine.CurrentMap.Destroy(CurrentGrid);
@@ -75,7 +75,7 @@ namespace Unnamed
 
                 LevelManager.LoadWorld(LevelManager.CurrentWorld);
                 LoadGrid();
-                EnterRebuiltLevel(levelIid);
+                EnterRebuiltLevel(levelIdentifier);
                 SetCameraBounds(CurrentLevel);
                 onLoaded?.Invoke();
             };
@@ -90,14 +90,34 @@ namespace Unnamed
             };
         }
 
-        public static Level BeginLevelChange(Guid levelIid, out Action finish)
+        public static void SaveAndExitToMenu()
+        {
+            pendingLoad += () =>
+            {
+                Saving.SaveAndLoad(new SaveData()
+                {
+                    CurrentLevel = CurrentLevel.Identifier,
+                    CurrentWorld = (int)LevelManager.CurrentWorld,
+                    WorldUnlocked = Platformer.WorldsUnlocked,
+                    CanJetpack = Platformer.Player.CanJetpack,
+                });
+
+                Audio.GetBus("Sound effects").stopAllEvents(FMOD.Studio.STOP_MODE.IMMEDIATE);
+                UI.CloseMenus();
+                UI.Remove(UI.Get<ScreenWipe>(UILayer.Game)); //It would respawn a player that doesn't exist anymore
+                Platformer.EndGame();
+                TitleScreen.Open();
+            };
+        }
+
+        public static Level BeginLevelChange(string levelIdentifier, out Action finish)
         {
             Level oldLevel = CurrentLevel;
             List<Entity> kept = new(keptUntilLevelChange);
             keptUntilLevelChange.Clear();
 
             ChangingLevel = true;
-            CurrentLevel = LevelManager.GetLevel(levelIid);
+            CurrentLevel = LevelManager.GetLevel(levelIdentifier);
             CurrentLevel.Load();
 
             finish = () =>
@@ -158,9 +178,9 @@ namespace Unnamed
             Engine.CurrentMap.Instantiate(CurrentGrid);
         }
 
-        private static void EnterRebuiltLevel(Guid levelIid)
+        private static void EnterRebuiltLevel(string levelIdentifier)
         {
-            CurrentLevel = LevelManager.GetLevel(levelIid);
+            CurrentLevel = LevelManager.GetLevel(levelIdentifier);
             CurrentLevel.Load();
             Engine.CurrentMap.ProcessEntityChanges();
         }

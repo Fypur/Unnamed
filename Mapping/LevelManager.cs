@@ -51,8 +51,6 @@ namespace Unnamed
 
         public static Level GetLevel(string identifier)
             => ConvertLevel(world.LoadLevel(identifier));
-        public static Level GetLevel(Guid iid)
-            => ConvertLevel(world.LoadLevel(iid));
 
         public static Grid BuildWorldGrid()
         {
@@ -346,7 +344,7 @@ namespace Unnamed
                 entities.Add(new ChaseBossTrigger(chase.Position, chase.Size, sequenceID, path, targets));
             }
 
-            return new Level(ldtkLevel.Iid, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
+            return new Level(ldtkLevel.Identifier, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
         }
 
         private static void AddClosingGate(LDtkTypes.ClosingGate closingGate, List<Entity> entities)
@@ -409,16 +407,16 @@ namespace Unnamed
                 switch (neighbourRef.Dir)
                 {
                     case "w":
-                        entities.Add(new LevelTransition(new Vector2(level.WorldX - 1, top), new Vector2(transitionThickness, height), neighbour.Iid, Direction.Left));
+                        entities.Add(new LevelTransition(new Vector2(level.WorldX - 1, top), new Vector2(transitionThickness, height), neighbour.Identifier, Direction.Left));
                         break;
                     case "e":
-                        entities.Add(new LevelTransition(new Vector2(right - 1, top), new Vector2(transitionThickness, height), neighbour.Iid, Direction.Right));
+                        entities.Add(new LevelTransition(new Vector2(right - 1, top), new Vector2(transitionThickness, height), neighbour.Identifier, Direction.Right));
                         break;
                     case "n":
-                        entities.Add(new LevelTransition(new Vector2(left, level.WorldY - 1), new Vector2(width, transitionThickness), neighbour.Iid, Direction.Up));
+                        entities.Add(new LevelTransition(new Vector2(left, level.WorldY - 1), new Vector2(width, transitionThickness), neighbour.Identifier, Direction.Up));
                         break;
                     case "s":
-                        entities.Add(new LevelTransition(new Vector2(left, bottom - 1), new Vector2(width, transitionThickness), neighbour.Iid, Direction.Down));
+                        entities.Add(new LevelTransition(new Vector2(left, bottom - 1), new Vector2(width, transitionThickness), neighbour.Identifier, Direction.Down));
                         levelsBelow.Add(neighbour);
                         break;
                 }

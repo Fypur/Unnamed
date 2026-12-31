@@ -65,6 +65,7 @@ namespace Unnamed
         public AABBCollider AABBCollider => (AABBCollider)Collider;
 
         public bool CanMove = true;
+        public bool CanDie = true;
         public bool Safe = true;
         public bool Jetpacking;
         public bool CanJetpack = true;
@@ -1106,7 +1107,7 @@ namespace Unnamed
 
         public void Death()
         {
-            if (stateMachine.Is(States.Dead))
+            if (!CanDie || stateMachine.Is(States.Dead))
                 return;
 
             stateMachine.Switch(States.Dead);
@@ -1163,7 +1164,7 @@ namespace Unnamed
 
         public void InstaDeath()
         {
-            if (stateMachine.Is(States.Dead))
+            if (!CanDie || stateMachine.Is(States.Dead))
                 return;
 
             stateMachine.Switch(States.Dead);
@@ -1351,7 +1352,7 @@ namespace Unnamed
 
         public void Damage()
         {
-            if (invincible || stateMachine.Is(States.Dead))
+            if (invincible || !CanDie || stateMachine.Is(States.Dead))
                 return;
 
             Health--;

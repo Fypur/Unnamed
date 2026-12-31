@@ -6,14 +6,18 @@ namespace Unnamed
 {
     public class ScreenWipe : UIElement
     {
+        public override UILayer Layer { get; }
+        public override bool BlocksMenus => Layer == UILayer.OverMenus && onCovered != null;
+
         private readonly float time;
         private readonly Color color;
         private Action onCovered;
         private Action onThreeFourths;
         private float progress;
 
-        private ScreenWipe(float time, Color color, Action onCovered, Action onThreeFourths)
+        private ScreenWipe(UILayer layer, float time, Color color, Action onCovered, Action onThreeFourths = null)
         {
+            Layer = layer;
             this.time = time;
             this.color = color;
             this.onCovered = onCovered;
@@ -22,23 +26,22 @@ namespace Unnamed
 
         public static void Start(float time, Color color, Action onCovered, Action onThreeFourths = null)
         {
-            ScreenWipe current = UI.Get<ScreenWipe>();
-
-            bool stillCovering = current?.onCovered != null;
-            if (stillCovering) //Dying while leaving a chapter doesn't cancel leaving it
-                return;
-
-            UI.Remove(current);
-            UI.Add(new ScreenWipe(time, color, onCovered, onThreeFourths));
+            UI.Remove(UI.Get<ScreenWipe>(UILayer.Game)); //The previous one can still be opening when dying right after a respawn
+            UI.Add(new ScreenWipe(UILayer.Game, time, color, onCovered, onThreeFourths));
         }
+
+        public static void StartOverMenus(float time, Color color, Action onCovered)
+            => UI.Add(new ScreenWipe(UILayer.OverMenus, time, color, onCovered));
 
         public override void Update()
         {
+            float deltatime = Layer == UILayer.Game ? Engine.Deltatime : UI.Deltatime;
+
             if (progress == 0.5f)
                 InvokeOnce(ref onCovered);
 
             //We lock progress at 0.5f so that we have a fully covered frame
-            progress = Math.Min(progress + Engine.Deltatime / time, progress < 0.5f ? 0.5f : 1);
+            progress = Math.Min(progress + deltatime / time, progress < 0.5f ? 0.5f : 1);
 
             if (progress >= 0.75f)
                 InvokeOnce(ref onThreeFourths);

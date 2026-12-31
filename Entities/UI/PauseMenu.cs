@@ -8,7 +8,8 @@ namespace Unnamed
         protected override MenuNode Build()
             => new Column(
                 new Button("Resume", UI.Back),
-                new Button("Options", () => UI.Open(new OptionsMenu())))
+                new Button("Options", () => UI.Open(new OptionsMenu())),
+                new Button("Save & Exit to Menu", () => ScreenWipe.StartOverMenus(1, Color.Black, GameState.SaveAndExitToMenu)))
             { Gap = 50 };
 
         protected override void RenderBackground()
