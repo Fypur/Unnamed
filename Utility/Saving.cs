@@ -32,13 +32,17 @@ namespace Unnamed
 
     public static class Saving
     {
-        public static SaveData LastSaveData = Load();
+#if DEBUG
+        private static readonly string folder = "Saves"; //Where the developer's save is copied
+#else
+        private static readonly string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "Unnamed");
+#endif
+        private static readonly string path = Path.Combine(folder, "save.json");
+
         public static Type SaveType = typeof(SaveData);
 
         public static void Save(SaveData save)
         {
-            //LastSaveData = save;
-
             SaveData l = Load();
 
             if (l != null && save != null)
@@ -62,15 +66,17 @@ namespace Unnamed
             JsonSerializerOptions options = new JsonSerializerOptions();
             options.WriteIndented = true;
             string s = JsonSerializer.Serialize<SaveData>(save, options);
-            Directory.CreateDirectory("Saves");
-            using StreamWriter f = File.CreateText("Saves/save.json");
-            f.Write(s);
+            Directory.CreateDirectory(folder);
+
+            //The previous save is kept if the game closes while writing
+            File.WriteAllText(path + ".tmp", s);
+            File.Move(path + ".tmp", path, true);
         }
 
         public static SaveData Load()
         {
-            if (File.Exists("Saves/save.json"))
-                return JsonSerializer.Deserialize<SaveData>(File.ReadAllText("Saves/save.json"));
+            if (File.Exists(path))
+                return JsonSerializer.Deserialize<SaveData>(File.ReadAllText(path));
 
             return new SaveData()
             {
