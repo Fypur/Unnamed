@@ -69,15 +69,13 @@ namespace Unnamed
             GetTarget<FallingPlatform>(0)?.Fall();
             yield return Jump(0.4f);
 
-            PushingFire fire = Engine.CurrentMap.Data.GetEntity<PushingFire>();
-            float fireSpeed = fire?.Speed ?? 0;
-            fire?.ChangeSpeed(fireSpeed / 2);
+            SlowFireDown();
 
             AddComponent(new Timer(1, null, () => GetTarget<FallingPlatform>(1)?.Fall()));
             yield return Shoot(fromAngleDeg: 140, toAngleDeg: 212, bullets: 10);
             yield return MoveCamBlock(GetTarget<CameraBlock>(2), amount: new Vector2(0, -184), time: 2);
 
-            fire?.ChangeSpeed(fireSpeed);
+            RestoreFireSpeed();
             yield return Scream(times: 3, interval: 0.5f);
         }
 

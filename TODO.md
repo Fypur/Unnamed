@@ -113,7 +113,7 @@ Where is in LDtk, what and when is in code:
 - [x] "Continue" doesn't replay the ending once it's finished.
 - [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
 - [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl65`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
-- [ ] If `Lvl71Top` starts before `Lvl71Middle` is done, the boss is replaced and the fire stays at half speed.
+- [x] The fire of `Lvl71` goes back to its speed when `Lvl71Top` starts before `Lvl71Middle` is done.
 - [ ] Restart at the last chase in Debug: a reload of `Lvl71` restarts from the bottom.
 - [ ] Saving a new field or enum value in LDtk crashes the running game, as the types are generated at build. `RefreshLDtk` could catch it.
 

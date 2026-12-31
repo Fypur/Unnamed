@@ -37,6 +37,8 @@ namespace Unnamed
         private BossCannon cannon;
         private float? gunAngleDeg;
         private List<float> screamRings = new();
+        private PushingFire slowedFire;
+        private float fireSpeed;
 
         public ChaseBoss(SequencesID sequenceID, Vector2[] path, Entity[] targets) : base(FeetToPos(path[0]), new AABBCollider(Vector2.Zero, width, height), new Sprite(Color.White))
         {
@@ -90,6 +92,7 @@ namespace Unnamed
         public override void OnDestroy()
         {
             Platformer.HeldInput = null;
+            RestoreFireSpeed(); //The next chase can replace the boss before the end of its sequence
             base.OnDestroy();
         }
 
@@ -257,6 +260,22 @@ namespace Unnamed
             //On the block, as the next chase replaces the boss and the camera would stay stuck
             block.AddComponent(new Timer(time, (timer) => block.Pos = Vector2.Lerp(from, from + amount, Ease.CubeInAndOut(timer.AmountCompleted())), block.SelfDestroy));
             yield return Wait(time);
+        }
+
+        private void SlowFireDown()
+        {
+            slowedFire = Engine.CurrentMap.Data.GetEntity<PushingFire>();
+            if (slowedFire == null)
+                return;
+
+            fireSpeed = slowedFire.Speed;
+            slowedFire.ChangeSpeed(fireSpeed / 2);
+        }
+
+        private void RestoreFireSpeed()
+        {
+            slowedFire?.ChangeSpeed(fireSpeed);
+            slowedFire = null;
         }
 
         private IEnumerator HoldInput(float maxTime, Func<bool> released)
