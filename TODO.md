@@ -77,7 +77,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
 - [x] Going down to the next room doesn't put the player in a wall (`Lvl30`, `Lvl49`).
 - [ ] Some borders between rooms are open on one side and solid on the other, so touching them could put the player in the wall if they can be reached: Lvl3 to 4, 14 to 13, 19 to 12, 33 to 32, 39 to 37, 41 to 42 and 43, 42 to 43 and 44, 43 to 44, 44 to 59, 45 to 43 and 59, 59 to 46, 67 to 66.
-- [ ] `GlassWall`: the break bar of a horizontal wall is empty or full, the `(int)` is on the clamp (`Lvl69`).
+- [x] `GlassWall`: the break bar of a horizontal wall fills up like the others.
 - [ ] Changing level with Alt + arrow keys (Debug) doesn't show all of the grid at first. Probably because `Grid.Render` culls around `GameCam.Pos`, which is still on its way from the previous room, while the view is already clamped to the new one (`InBoundsPos` in `GameCamera.LateUpdate`).
 - [ ] `CameraLock` follows differently depending on the window's size, as its bounds use `Engine.ScreenSize`.
 - [x] The saved screen size is applied.

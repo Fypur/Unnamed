@@ -123,7 +123,7 @@ namespace Unnamed
             }
             else
             {
-                length = AABBCollider.Width * (int)Math.Clamp(Platformer.Player.Velocity.Length() / BreakVelocity, 0, 1);
+                length = (int)(AABBCollider.Width * Math.Clamp(Platformer.Player.Velocity.Length() / BreakVelocity, 0, 1));
                 Drawing.Draw(Drawing.PointTexture, new Vector2(Pos.X + AABBCollider.Width - length, Pos.Y), new Vector2(length, AABBCollider.Height), DestroyableColor, 0, Vector2.Zero, SpriteEffects.None, 0.1f);
             }
         }
