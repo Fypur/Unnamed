@@ -68,7 +68,10 @@ namespace Unnamed
             base.Update();
 
             if (!swinged)
+            {
+                previousExactPos = ExactPos;
                 return;
+            }
 
             List<Vector2> cornersToCheck = new List<Vector2>(GameState.CurrentGrid.GridCollider.Corners);
 

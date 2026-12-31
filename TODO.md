@@ -56,7 +56,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 
 - [x] Lighting collision code fixes and cleanup (`Fiourp/Utility/Lighting.cs`, `FlushLights`).
 - [x] Swinging point perimeter code fixes and cleanup (`Polygon.GetCircleVisibilityPolygon`, used by `SwingingPoint`).
-- [ ] Rope wrapping on moving grappling points: in `SwingingPoint.Update`, `if (!swinged) return;` exits before `previousExactPos = ExactPos;`, so `previousExactPos` isn't updated while the point isn't being swung. On the first frame of a swing, `AddGrapplingPoints` compares the current position with an old one and can wrap the rope around the wrong corners. Static points aren't affected.
+- [x] The rope doesn't wrap around the wrong corners when starting to swing on a moving point.
 - [x] `new Coroutine(a, b, c)` runs in order with every SDK.
 - [x] `ParticleType.Copy` and `CopyFrom` copy `FadeMode`.
 - [x] `Coroutine` runs the IEnumerators it yields, and `WaitFrames` waits the number of frames given.
