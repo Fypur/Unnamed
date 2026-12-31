@@ -76,7 +76,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] The player's light stays on through room changes.
 - [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
 - [x] Going down to the next room doesn't put the player in a wall (`Lvl30`, `Lvl49`).
-- [ ] Some borders between rooms are open on one side and solid on the other, so touching them could put the player in the wall if they can be reached: Lvl3 to 4, 14 to 13, 19 to 12, 33 to 32, 39 to 37, 41 to 42 and 43, 42 to 43 and 44, 43 to 44, 44 to 59, 45 to 43 and 59, 59 to 46, 67 to 66.
+- [ ] Touching the border of a room where the next one is solid puts the player in the wall. In the rooms that are played, it's only possible in the top left corner of `Lvl33` and where the falling platforms of `Lvl39` and `Lvl67` were.
 - [x] `GlassWall`: the break bar of a horizontal wall fills up like the others.
 - [x] Changing level with Alt + arrow keys (Debug) shows the whole grid.
 - [x] `CameraLock` follows the same way whatever the window's size.

@@ -1,6 +1,5 @@
 ﻿using Fiourp;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using System;
 
 namespace Unnamed
@@ -87,17 +86,21 @@ namespace Unnamed
         {
             base.Render();
 
-            int length; //Draw part Square
+            Rectangle bar = AABBCollider.Bounds;
+            float progress = Math.Clamp(Platformer.Player.Velocity.Length() / BreakVelocity, 0, 1);
+
             if (DestroyOnX)
             {
-                length = (int)(AABBCollider.Height * (float)Math.Clamp(Platformer.Player.Velocity.Length() / BreakVelocity, 0, 1));
-                Drawing.Draw(Drawing.PointTexture, new Vector2(Pos.X, Pos.Y + AABBCollider.Height - length), new Vector2(AABBCollider.Width, length), new Color(DestroyableColor, 10), 0, Vector2.Zero, SpriteEffects.None, 0.1f);
+                int length = (int)(bar.Height * progress);
+                bar = new Rectangle(bar.X, bar.Bottom - length, bar.Width, length);
             }
             else
             {
-                length = (int)(AABBCollider.Width * Math.Clamp(Platformer.Player.Velocity.Length() / BreakVelocity, 0, 1));
-                Drawing.Draw(Drawing.PointTexture, new Vector2(Pos.X + AABBCollider.Width - length, Pos.Y), new Vector2(length, AABBCollider.Height), DestroyableColor, 0, Vector2.Zero, SpriteEffects.None, 0.1f);
+                int length = (int)(bar.Width * progress);
+                bar = new Rectangle(bar.Right - length, bar.Y, length, bar.Height);
             }
+
+            Drawing.Draw(bar, new Color(DestroyableColor, 10));
         }
 
         private bool Conditions(Player player, bool horizontal)
