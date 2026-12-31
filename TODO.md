@@ -6,7 +6,13 @@
 
 ## Release
 - [x] Release starts on the title screen.
-- [x] The chapter exits use the level identifiers (`Lvl20`, `Lvl69`) and switch world at the end of the frame.
+- [x] The chapter exits use the level identifiers and switch world at the end of the frame.
+- [ ] Deleting rooms renumbered the levels, but these still have the old names. `Lvl69` is now the ending, so finishing chapter 2 or choosing "Boss" skips chapter 3.
+  - `ToLevel` of the `ChapterTransition`s in LDtk: `Lvl20` -> `Lvl17` (in `Lvl76`) and `Lvl69` -> `Lvl66` (in `Lvl61`).
+  - `ChapterMenu`: `Lvl20` -> `Lvl17` and `Lvl69` -> `Lvl66`.
+  - The Debug start level in `Platformer.cs`: `Lvl70` -> `Lvl67`.
+  - The chase sequences, in LDtk's `ChaseSequence` and in the code: `Lvl65`, `Lvl66`, `Lvl68` and `Lvl71...` are in `Lvl62`, `Lvl63`, `Lvl65` and `Lvl68`. They still work, only the names are misleading.
+  - Saves made before the renumbering continue in the wrong room.
 - [x] The jetpack pickup is loaded, so chapter 1 gives the jetpack in Release.
 - [ ] The prerelease workflow checks out Fiourp's `main`, which is far behind the `clean` branch Unnamed is developed against. Merge `clean` or set `FIOURP_REF`, and push both repositories.
 - [x] The C# version is the same with every .NET SDK (12, the one of SDK 8 that the workflow installs).
@@ -17,9 +23,10 @@
 ## Level loading still to bring back
 `LevelManager` only loads part of what the old `Levels.cs` did. The old code is in git: `git show 8414bd4:Utility/Levels.cs`.
 - [x] `Key` is dropped from `World.ldtk`.
-- [ ] `Cage` and `SwingAttachedPlatform` have no placements but are still defined in `World.ldtk`.
+- [x] `Cage` is dropped from `World.ldtk`.
+- [ ] `SwingAttachedPlatform` has no placements but is still defined in `World.ldtk`.
 - [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused. Remove it or add a new collectable.
-- [ ] `CameraOffset` lost its `Override` option, which is still a field on the LDtk entity. All 34 placements have it off, so the field can be deleted.
+- [x] `CameraOffset` lost its `Override` option, and the field is deleted from the LDtk entity.
 - [x] The camera zooms back to 320 with each room change. Leaving a `CamZoom` zooms to its level's `CamWidth` (480 in `Boss3`, 320 elsewhere).
 - [x] `FallingPlatform.Respawning` respawns the platform and its children, behind a `Wipe`.
 
@@ -47,10 +54,10 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] Parents don't check collisions for their children, so the spikes of a falling platform can end up in the ground when it lands.
 - [ ] Children aren't instantiated, updated, rendered or destroyed with their parent: each has to be in the map by itself. Decide if that's intended.
 - [ ] The jetpack `BoostBar` never shows: it's never instantiated, it wouldn't follow the player as it is an `Actor`, and its fill width `(int)(Value / 100f)` is always 0 since `Value` goes from 0 to 1.
-- [ ] `Sawblade` is tagged `Attachable` in LDtk, but `LevelManager` doesn't register it as a possible child, so attaching one does nothing.
+- [x] `Sawblade` isn't tagged `Attachable` in LDtk anymore, as `LevelManager` doesn't register it as a possible child.
 
 ## Engine quirks
-- [x] Moving entities start where they are placed on their path (`Lvl41`).
+- [x] Moving entities start where they are placed on their path (`Lvl38`).
 
 - [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
 
@@ -63,7 +70,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] `Coroutine.WaitForSeconds` waits the time given instead of a frame more.
 - [x] `CircleCollider` only draws in debug mode.
 - [x] Sawblades spin around their center.
-- [ ] The sawblade's sprite isn't scaled with its size: the 40 px one of `GraphicsTest` kills further than it's drawn.
+- [ ] The sawblade's sprite isn't scaled with its size, so a big one kills further than it's drawn. The only 40 px one was in `GraphicsTest`, which is deleted: the ones left are all 16 px.
 - [ ] `FadeModes.Smooth` and `EndSmooth` overflow the alpha and flicker (`Fiourp/Particles/Particle.cs`): `* StartColor.A` is inside the easing's parentheses. Nothing uses them yet.
 - [ ] `ParticleType.Copy` and `CopyFrom` don't copy `CustomRender` and `CustomUpdate`. Once they do, remove the workaround in `Ghost`.
 - [x] The white bar when leaving a swing is as visible as the one of `JetpackPickUp`.
@@ -75,16 +82,16 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] Tiles don't bleed while the camera zooms (`Fiourp/Utility/Camera.cs`).
 - [x] The player's light stays on through room changes.
 - [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
-- [x] Going down to the next room doesn't put the player in a wall (`Lvl30`, `Lvl49`).
-- [ ] Touching the border of a room where the next one is solid puts the player in the wall. In the rooms that are played, it's only possible in the top left corner of `Lvl33` and where the falling platforms of `Lvl39` and `Lvl67` were.
+- [x] Going down to the next room doesn't put the player in a wall (`Lvl27`, `Lvl49`).
+- [ ] Touching the border of a room where the next one is solid puts the player in the wall. In the rooms that are played, it's only possible where the falling platforms of `Lvl36` and `Lvl64` were (the top left corner of `Lvl30` is filled in).
 - [x] `GlassWall`: the break bar of a horizontal wall fills up like the others.
 - [x] Changing level with Alt + arrow keys (Debug) shows the whole grid.
 - [x] `CameraLock` follows the same way whatever the window's size.
 - [x] The saved screen size is applied.
 - [x] Full screen is saved.
 - [ ] Gravity, the swing and missile accelerations are per frame, so they are too strong during the boss's slow motion.
-- [ ] `ParticleEmitter`'s `Color` field isn't read.
-- [ ] Only in test rooms: `RailedPullBlock`'s velocity grows without limit, and `JetpackBooster` always shows the right arrow.
+- [x] `ParticleEmitter`'s `Color` field, which wasn't read, is deleted.
+- [ ] `RailedPullBlock`'s velocity grows without limit, and `JetpackBooster` always shows the right arrow. They were only in the test rooms, which are deleted, so nothing places them anymore: fix them or remove them.
 
 ## Replace SpecialTrigger in LDtk
 `SpecialTrigger` and its 41 placements are gone from `World.ldtk`.
@@ -102,19 +109,19 @@ Where is in LDtk, what and when is in code:
 - A chase is a `ChaseBossTrigger`: its `Path` is where the feet of the boss go (the start, then a peak and a landing for each jump) and its `Targets` are what the sequence acts on, by index. Points can't be out of the level, so those offsets are in the sequence.
 - A new chase needs a value in LDtk's `ChaseSequence` and in `ChaseBoss.SequencesID`, a line in `LevelManager`'s switch and its method in `ChaseBoss.Sequences.cs`.
 - A new cutscene needs a value in LDtk's `CutsceneType` and in `CutsceneTrigger.Types`, a line in `LevelManager`'s switch and its code. Animate the player with `Player.PlayOverState`.
-- `dotnet watch run -- Lvl65` reloads the code of the sequences when they are saved, and saving in LDtk reloads the map.
+- `dotnet watch run -- Lvl62` reloads the code of the sequences when they are saved, and saving in LDtk reloads the map.
 
 - [x] Rework `ChaseBoss`, with the choreography of the six chases.
-- [x] `Lvl71` can be played to the top.
+- [x] `Lvl68` can be played to the top.
 - [x] `PushingFire` can change its speed, including for its particles.
 - [x] Pass `CutsceneTrigger`'s `Positions` from LDtk to the cutscenes.
-- [x] `Ending` (`Lvl72`): the player's run and jump, a fade to black, then the main menu.
+- [x] `Ending` (`Lvl69`): the player's run and jump, a fade to black, then the main menu.
 - [x] `Ending`: the credits.
 - [x] "Continue" doesn't replay the ending once it's finished.
 - [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
-- [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl65`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
-- [x] The fire of `Lvl71` goes back to its speed when `Lvl71Top` starts before `Lvl71Middle` is done.
-- [ ] Restart at the last chase in Debug: a reload of `Lvl71` restarts from the bottom.
+- [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl62`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
+- [x] The fire of `Lvl68` goes back to its speed when `Lvl71Top` starts before `Lvl71Middle` is done.
+- [ ] Restart at the last chase in Debug: a reload of `Lvl68` restarts from the bottom.
 - [ ] Saving a new field or enum value in LDtk crashes the running game, as the types are generated at build. `RefreshLDtk` could catch it.
 
 ## Fiourp independence from Unnamed
