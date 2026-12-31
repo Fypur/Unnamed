@@ -9,7 +9,7 @@
 - [x] The chapter exits use the level identifiers (`Lvl20`, `Lvl69`) and switch world at the end of the frame.
 - [x] The jetpack pickup is loaded, so chapter 1 gives the jetpack in Release.
 - [ ] The prerelease workflow checks out Fiourp's `main`, which is far behind the `clean` branch Unnamed is developed against. Merge `clean` or set `FIOURP_REF`, and push both repositories.
-- [ ] No `global.json` pins the .NET SDK: local builds can use SDK 10 (C# 14) while the workflow installs 8, and the same code can behave differently (it reversed `Coroutine`'s order).
+- [x] The C# version is the same with every .NET SDK (12, the one of SDK 8 that the workflow installs).
 - [ ] Saves are written to `Saves/` inside the game folder (`Utility/Saving.cs`). In a macOS `.app` that folder can be read-only, so saving would fail. Move saves to the user's data folder (`Environment.SpecialFolder.ApplicationData`).
 - [x] The game starts without a save file, with the default controls of `Player` (QWERTY). `Saves/save.json` is the developer's save and is only copied in Debug.
 - [ ] Progress is only saved at chapter exits and by "Save & Exit to Menu", so closing the window loses what was done since.
