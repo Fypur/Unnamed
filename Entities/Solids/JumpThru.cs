@@ -55,10 +55,6 @@ namespace Unnamed
             if (other.ParentEntity is JumpThru && other.Bounds.Y != Collider.WorldPos.Y + ((AABBCollider)Collider).Height - 1)
                 return false;
 
-            /*Debug.PointUpdate(new Vector2(Collider.AbsolutePosition.X, Collider.AbsoluteTop), new Vector2(other.AbsolutePosition.X, other.AbsoluteBottom));
-
-            Debug.LogUpdate("jumpthru: " + new Vector2(Collider.AbsolutePosition.X, Collider.AbsoluteTop), "other: " + new Vector2(other.AbsolutePosition.X, other.AbsoluteBottom));*/
-
             if (other.ParentEntity is Actor actor)
             {
                 if (actor.Velocity.Y < 0)

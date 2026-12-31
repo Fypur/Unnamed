@@ -94,9 +94,6 @@ namespace Unnamed
             Platformer.GameCam.Shake(0.4f, 1);
 
             AddComponent(new Sound3D("SFX/Boss/MissileExplode", autoRemove: true));
-
-            /*if (Vector2.DistanceSquared(MiddlePos, player.MiddlePos) < 25 * 25)
-                player.Damage();*/
         }
     }
 }

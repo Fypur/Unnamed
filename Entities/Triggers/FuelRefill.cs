@@ -31,7 +31,6 @@ namespace Unnamed
             Sprite.Offset.Y += 1;
 
 
-            //Sprite.Scale = Vector2.One * 10;
             RespawnTime = respawnTime;
         }
 

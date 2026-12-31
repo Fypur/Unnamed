@@ -107,7 +107,6 @@ namespace Unnamed
         private bool inCoyoteTime;
         private float potentialFallingSpeed;
         private float gravityScale = constGravityScale;
-        //private bool inSwingGraceTime;
         private bool heldSwing;
 
         private float jetpackTime;
@@ -141,11 +140,9 @@ namespace Unnamed
             Sprite.Add(AnimData.All["Player"]);
 
             Sprite.Play("idle");
-            //Sprite.Offset = new Vector2(-3, -3);
 
             Sprite.Origin = SpriteOrigin;
             Sprite.Offset = SpriteOffset;
-            //Sprite.Origin = HalfSize;
 
             stateMachine = new StateMachine<States>(States.Idle);
 
@@ -189,7 +186,6 @@ namespace Unnamed
                     if (Sprite.Rotation != 0)
                     {
                         float initRot = Sprite.Rotation;
-                        //Debug.Log(Sprite.Rotation);
                         if (initRot > (float)Math.PI / 2)
                         {
                             float val = 0.5f;
@@ -246,10 +242,6 @@ namespace Unnamed
             {
                 if (couldMove)
                     canMoveState = Input.OldState;
-                /*swingPositions.Clear();
-                swingPositionsSign = new List<int> { 0 };
-                if (stateMachine.Is(States.Swinging))
-                    stateMachine.Switch(States.Ascending);*/
                 isAtSwingEnd = false;
 
                 Jetpacking = false;
@@ -330,8 +322,6 @@ namespace Unnamed
 
             if (onGround && stateMachine.Is(States.Swinging))
             {
-                //if (Sprite.Rotation == (swingPositions[swingPositions.Count - 1] - MiddlePos).ToAngle() + (float)Math.PI / 2)
-                //Sprite.Rotation = 0;
                 stateMachine.Switch(States.Idle);
             }
 
@@ -353,10 +343,8 @@ namespace Unnamed
             {
                 if (xMoving != 0 && (xMoving >= 0 ? Velocity.X <= maxSpeed : Velocity.X >= -maxSpeed))
                 {
-                    //Debug.LogUpdate("accel");
                     return Approach(Velocity.X, (xMoving > 0.3f ? 1 : xMoving < -0.3f ? -1 : xMoving) * maxSpeed, acceleration * Engine.Deltatime);
                 }
-                //Debug.LogUpdate("fric");
                 return Approach(Velocity.X, 0, friction * Engine.Deltatime);
             }
 
@@ -367,16 +355,7 @@ namespace Unnamed
                 return Math.Max(value - move, approached);
             }
 
-            //CanJetpack = false;
-
             //Celeste code this is inspired from
-            /*if (Math.Abs(Speed.X) > max && Math.Sign(Speed.X) == moveX)
-                Speed.X = Calc.Approach(Speed.X, max * moveX, RunReduce * mult * Engine.DeltaTime);  //Reduce back from beyond the max speed
-            else
-                Speed.X = Calc.Approach(Speed.X, max * moveX, RunAccel * mult * Engine.DeltaTime);   //Approach the max speed*/
-
-            /*if (normalMouvement && !stateMachine.Is(States.Swinging) && !Jetpacking)
-                Velocity.X = Math.Clamp(Velocity.X, -maxSpeed, maxSpeed);*/
 
 
             if (Velocity.X <= 1 && Velocity.X >= -1)
@@ -523,8 +502,6 @@ namespace Unnamed
                     float jumpThruTop = jumpThru.Collider.WorldPos.Y;
                     if (jumpThru.Collider.Collide(collider) && bottom - jumpThruTop < 3 && jumpThruTop != bottom - 1 && bottom - jumpThruTop >= 0 && PrevVelocity.Y < 0 && Velocity.Y >= 0)
                     {
-                        //Pos.Y = jumpThru.Collider.AbsoluteTop - 1 - Height;
-
                         MoveY(jumpThruTop - 1 - bottom);
                         Velocity.Y = 0;
                         break;
@@ -536,8 +513,6 @@ namespace Unnamed
 
             collisionX = collisionY = false;
             previousOnGround = onGround;
-
-            //Debug.LogUpdate("Player Health : " + Health);
 
             MoveX(Velocity.X * Engine.Deltatime, CollisionX);
             MoveY(Velocity.Y * Engine.Deltatime, new List<Kinematic>(ParentMap.NonActorKinematics), CollisionY);
@@ -572,23 +547,6 @@ namespace Unnamed
 
 
             //If you want to use grace time with KeyDown instead of just Key
-            /*if (!CheckForSwingingPoint(out Solid determinedGrappledSolid, out float distance) && !inSwingGraceTime)
-            {
-                AddComponent(new Timer(swingGraceTime, (timer) =>
-                {
-                    if (!SwingControls.Is())
-                        timer.End();
-
-                    if (CheckForSwingingPoint(out determinedGrappledSolid, out distance))
-                    {
-                        grappledSolid = determinedGrappledSolid;
-                        Velocity.Y = potentialFallingSpeed;
-                        ActOnSwing(determinedGrappledSolid);
-                        timer.End();
-                    }
-                }, () => inSwingGraceTime = false));
-                return;
-            }*/
 
             bool CheckForSwingingPoint(out Kinematic swingingPoint, out float distance)
             {
@@ -658,7 +616,6 @@ namespace Unnamed
                     totalRopeLength = (float)Math.Sqrt(distance);
 
                     Vector2 grapplingPos = determinedGrappledSolid.MiddlePos;
-                    //Vector2 grapplingPos = determinedGrappledSolid.MiddleExactPos;
                     SwingPositions.Add(grapplingPos);
 
                     Timer t = (Timer)AddComponent(new Timer(0.15f));
@@ -667,15 +624,8 @@ namespace Unnamed
                             (line) => { if (!stateMachine.Is(States.Swinging)) RemoveComponent(line); },
                         (line) =>
                         {
-                            /*List<Vector2> linePositions = new List<Vector2>() { MiddlePos };
-                            List<Vector2> reversedPositions = new List<Vector2>(swingPositions);
-                            reversedPositions.Reverse();
-                            linePositions.AddRange(reversedPositions);
-                            line.Positions = linePositions;*/
-
                             if (t.Value > 0)
                             {
-                                //Vector2 m = Pos + new Vector2(5, 0) * (float)Math.Cos(Sprite.Rotation);
                                 Vector2 m = MiddlePos + (determinedGrappledSolid.MiddlePos - MiddlePos).Normalized() * 5;
                                 Drawing.DrawSineWave(m + (determinedGrappledSolid.MiddlePos - m) * Ease.Reverse(t.Value / t.MaxValue), m, 10 * (t.Value / t.MaxValue), 1, 1, Color.Gray, Ease.QuintIn);
                                 line.Positions.Clear();
@@ -688,17 +638,11 @@ namespace Unnamed
                                     reversedPositions.Reverse();
                                     linePositions.AddRange(reversedPositions);
                                     line.Positions = linePositions;
-
-                                    /*Vector2 m = MiddlePos + (grapplingPos - MiddlePos).Normalized() * 7;
-                                    Drawing.DrawSineWave(m + (grapplingPos - m) * Ease.Reverse(t.Value / t.MaxValue), m, 10 * (t.Value / t.MaxValue), 1, 1, Ease.QuintIn);
-                                    line.Positions.Clear();*/
                                 };
                         });
 
 
                     AddComponent(l);
-
-                    //l.texture = DataManager.Textures["Player/rope"];
                 }
                 else if (determinedGrappledSolid is GrapplingTrigger trigger)
                 {
@@ -876,11 +820,6 @@ namespace Unnamed
                 if (timer.Value < maxJumpTime - 0.07f && !JumpControls.Is())
                     JumpTimeScale = 10;
 
-                /*if (Jetpacking && Velocity.Y < -100)
-                    timer.TimeScale = 3;
-                else
-                    timer.TimeScale = 1;*/
-
                 timer.TimeScale = JumpTimeScale;
 
                 if (Jetpacking && -jumpForce * (timer.Value / maxJumpTime) + LiftBoost.Y > Velocity.Y)
@@ -938,11 +877,6 @@ namespace Unnamed
                 float JumpScale = 0;
                 if (!JumpControls.Is())
                     JumpScale = 2;
-
-                /*if (Jetpacking && Velocity.Y < -100)
-                    timer.TimeScale = 1.3f;
-                else
-                    timer.TimeScale = 1;*/
 
                 timer.TimeScale += JumpScale;
 
@@ -1056,23 +990,12 @@ namespace Unnamed
                 coef.Y += 1.5f;
             }
 
-            /*
-            if (Velocity.X * dir.X < 150)
-            {
-                if (!nerfedJetpack)
-                    coef.X += 2;
-                else
-                    coef.X += 0.7f;
-            }*/
-
             Vector2 coef2 = JetpackPowerCoef;
 
             if (JetpackDirectionalPowerCoef.X != 0 && Math.Sign(Velocity.X) == Math.Sign(JetpackDirectionalPowerCoef.X))
                 coef2.X *= Math.Abs(JetpackDirectionalPowerCoef.X);
             if (JetpackDirectionalPowerCoef.Y != 0 && Math.Sign(Velocity.Y) == -Math.Sign(JetpackDirectionalPowerCoef.Y))
                 coef2.Y *= Math.Abs(JetpackDirectionalPowerCoef.Y);
-
-            //Velocity.Y = Math.Clamp(Velocity.Y, -140, 140);
 
             Vector2 d = dir * coef * coef2 * new Vector2(jetpackPowerX, jetpackPowerY);
             d = Vector2.Clamp(d + Velocity, new Vector2(-maxJetpackSpeedX, -maxJetpackSpeedY) * VectorHelper.Abs(coef2), new Vector2(maxJetpackSpeedX, maxFallingSpeed + maxJetpackSpeedY) * VectorHelper.Abs(coef2)) - Velocity;
@@ -1136,8 +1059,6 @@ namespace Unnamed
                         Sprite.Color.A = (byte)((float)Math.Sin(timer.Value * 14) * 255); //Blinking
                         Sprite.Color.B = (byte)((float)Math.Sin(timer.Value * 14) * 255);
                         Sprite.Color.G = (byte)((float)Math.Sin(timer.Value * 14) * 255);
-
-                        //UpdateChildrenPos();
                     },
                     () =>
                     {
@@ -1148,12 +1069,6 @@ namespace Unnamed
                     }));
                 });
             }
-
-            //Engine.CurrentMap.Instantiate(new ScreenFlash(0.5f, Ease.QuintOut));
-
-            //Engine.CurrentMap.MiddlegroundSystem.Emit(ExplosionParticle, Bounds, 10);
-
-
         }
 
         public void InstaDeath()
@@ -1215,9 +1130,6 @@ namespace Unnamed
                         if (camOffset.Collider.Collide(AABBCollider))
                         {
                             camOffset.OnTriggerEnter(this);
-
-                            //Platformer.GameCam.InBoundsOffset += camOffset.Offset;
-
                         }
                     }
 
@@ -1257,7 +1169,6 @@ namespace Unnamed
             SwingPositions.Clear();
             SwingPositionsSign = new List<int>() { 0 };
             isAtSwingEnd = false;
-            //swingAudio.stop(STOP_MODE.ALLOWFADEOUT);
             swingAudio.Stop();
             if (stateMachine.Is(States.Swinging))
                 stateMachine.Switch(States.Ascending);

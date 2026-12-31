@@ -57,7 +57,6 @@ namespace Unnamed
 
                         if (selfValue != null)
                         {
-                            //var val = Convert.ChangeType(selfValue, property.PropertyType);
                             property.SetValue(save, selfValue, null);
                         }
                     }

@@ -11,7 +11,6 @@ namespace Unnamed
         public bool DestroyOnX;
         public Direction? SolidDir;
 
-        //private TextBox text;
         private static Color Color = Color.LightBlue;
         private static Color DestroyableColor = new Color(68, 112, 148);
 
@@ -64,15 +63,6 @@ namespace Unnamed
                 Sprite.DestinationRectangle = new Rectangle(Pos.ToPoint() + spritePos, spriteSize);
                 Sprite.LayerDepth = 0;
             }
-
-            //text = new TextBox(BreakVelocity.ToString(), "Pixel", Pos + AABBCollider.HalfSize, width, height, 1, DestroyableColor, true, TextBox.Alignement.Center);
-        }
-
-        public override void Awake()
-        {
-            base.Awake();
-
-            //AddChild(text);
         }
 
         public bool Break(Player player, Vector2 particleDirection, bool collisionDirectionIsX)
@@ -91,24 +81,6 @@ namespace Unnamed
 
             SelfDestroy();
             return true;
-        }
-
-        public override void Update()
-        {
-            base.Update();
-
-            float percentage = Math.Clamp(Platformer.Player.Velocity.Length() / BreakVelocity, 0, 1);
-            /*text.SetText((int)(percentage * 100) + "%");
-            text.TextScale = 3;
-
-            if (percentage == 1)
-            {
-                text.Color = new Color(176, 74, 56);
-                text.SetText("BREAK");
-                text.TextScale = 2;
-            }
-            else
-                text.Color = DestroyableColor;*/
         }
 
         public override void Render()
@@ -130,16 +102,11 @@ namespace Unnamed
 
         private bool Conditions(Player player, bool horizontal)
         {
-            /*if (horizontal != DestroyOnX)
-                return false;*/
-
             if (player.Velocity.LengthSquared() < BreakVelocity * BreakVelocity)
                 return false;
 
             if (horizontal)
             {
-                /*if (Math.Abs(player.Velocity.X) < BreakVelocity)
-                    return false;*/
                 if (SolidDir == Direction.Left)
                     return player.Pos.X > Pos.X;
                 else if (SolidDir == Direction.Right)
@@ -147,9 +114,6 @@ namespace Unnamed
             }
             else
             {
-                /*if (Math.Abs(player.Velocity.Y) < BreakVelocity)
-                    return false;*/
-
                 if (SolidDir == Direction.Up)
                     return player.Pos.Y > Pos.Y;
                 else if (SolidDir == Direction.Down)

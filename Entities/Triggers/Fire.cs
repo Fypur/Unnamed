@@ -36,25 +36,21 @@ namespace Unnamed
                     amountEmitted = (int)(width * coefFire);
                     fireParticle.Direction = -90;
                     emitRect = new Rectangle(amountMoved, height - 1, width - amountMoved * 2, 1);
-                    //FireParticle.Acceleration = -Vector2.UnitY * Accel;
                     break;
                 case Direction.Down:
                     amountEmitted = (int)(width * coefFire);
                     fireParticle.Direction = 90;
                     emitRect = new Rectangle(amountMoved, 0, width - amountMoved * 2, 1);
-                    //FireParticle.Acceleration = Vector2.UnitY * Accel;
                     break;
                 case Direction.Left:
                     amountEmitted = (int)(height * coefFire);
                     fireParticle.Direction = 180;
                     emitRect = new Rectangle(width - 1, amountMoved, 1, height - amountMoved * 2);
-                    //FireParticle.Acceleration = -Vector2.UnitX * Accel;
                     break;
                 case Direction.Right:
                     amountEmitted = (int)(height * coefFire);
                     fireParticle.Direction = 0;
                     emitRect = new Rectangle(0, amountMoved, 1, height - amountMoved * 2);
-                    //FireParticle.Acceleration = Vector2.UnitX * Accel;
                     break;
             }
 

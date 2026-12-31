@@ -133,6 +133,5 @@ Where is in LDtk, what and when is in code:
 - [x] 10 content files aren't in `Content.mgcb` and have no direct code references: `Bold.spritefont`, `Boss/atlas`, `Objects/AllDirDecal`, `Objects/Screens`, `scenery/jetpackTransform`, `scenery/littleScreen`, `scenery/screen/glitch-two`, `Player/exampleswing`, `bg/bg.png`, `pillar`.
 - [x] The LDtk backups and generated types are out of git.
 - [ ] `ldtkgen` doesn't delete the types of removed entities, so their files in `LDtkTypes/` have to be deleted by hand.
-- [ ] Remove the classes nothing uses: `IdentifierTrigger`, `JetpackActivator`, `JetpackRemove`, `SpawnTrigger`, `SafeTrigger`.
-- [ ] About 330 lines of commented-out code in Unnamed and 160 in Fiourp.
-- [ ] Remove the 3 unused fields the build warns about (CS0169): `JetpackRemove.positions`, `Platformer.PreviousPauseOldState`, `ParallaxBackground.OldCamSize`.
+- [x] The classes that nothing used are removed.
+- [x] The commented-out code is removed, except debug switches that still work and what an open task needs.

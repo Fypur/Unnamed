@@ -123,10 +123,6 @@ namespace Unnamed
                 Input.UpdateState();
             else
                 Input.CurrentState = new Input.State();
-#if DEBUG
-            /*if ((GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Input.GetKeyDown(Keys.Escape)))
-                Exit();*/
-#endif
 
             Engine.Deltatime = (float)gameTime.ElapsedGameTime.TotalSeconds * TimeScale;
 
@@ -188,8 +184,6 @@ namespace Unnamed
             if (Paused || !InGame)
                 Input.CurrentState = new Input.State();
 
-            //Debug.LogUpdate(Input.MousePosNoRenderTarget);
-
             /*if(Engine.Deltatime != 0)
                 Debug.LogUpdate(1 / Engine.Deltatime);*/
             if (Input.GetKeyDown(Keys.B))
@@ -197,8 +191,6 @@ namespace Unnamed
 
             if (Input.GetKeyDown(Keys.V))
                 Player.ExactPos = Input.MousePos;
-
-            //player.ExactPos = fixedpos;
 
             if (Input.GetKeyDown(Keys.R))
                 GameState.ReloadLevel();
@@ -226,32 +218,6 @@ namespace Unnamed
             }
 
 
-            /*if (Input.GetKey(Keys.W))
-            {
-                ParticleType PT = new ParticleType()
-                {
-                    Color = Color.LightSkyBlue,
-                    Size = 2,
-                    SizeRange = 0,
-                    LifeMin = 0.5f,
-                    LifeMax = 4f,
-                    SpeedMin = 65,
-                    SpeedMax = 70,
-                    Direction = 0,
-                    DirectionRange = 10,
-                    Acceleration = Vector2.UnitY * 100,
-                    Friction = 0.1f,
-                    FadeMode = ParticleType.FadeModes.EndLinear,
-                    SizeChange = ParticleType.FadeModes.EndSmooth,
-                };
-
-                Engine.CurrentMap.BackgroundSystem.Emit(PT, Input.MousePos, 3);
-                IsMouseVisible = false;
-                Debug.LogUpdate(Engine.CurrentMap.BackgroundSystem.Particles.Count);
-            }
-            else
-                IsMouseVisible = true;*/
-
             if (Input.GetKey(Keys.LeftAlt))
             {
                 List<LevelTransition> transitions = Engine.CurrentMap.Data.GetEntities<LevelTransition>(); ;
@@ -270,20 +236,6 @@ namespace Unnamed
                 CheckTransitionsKey(Keys.Down, Direction.Down);
             }
 
-            /*if (Input.GetKeyDown(Keys.P))
-            {
-                int lvlNumber = int.Parse(System.Text.RegularExpressions.Regex.Match(Levels.LastLDtkLevel.Identifier, @"\d+$").Value); //Funny regex to get number at end of string
-                LevelManagerCurrentLevel.Unload();
-                Level lvl = new Level(Levels.GetLevelData(lvlNumber + 1));
-                lvl.LoadNoAutoTile();
-
-                Vector2 size = lvl.Size;
-                if (size.Y == 184)
-                    size.Y = 180;
-                Platformer.GameCam.SetBoundaries(lvl.Pos, size);
-
-                player.Pos = ((RespawnTrigger)Engine.CurrentMap.Data.EntitiesByType[typeof(RespawnTrigger)][0]).RespawnPoint;
-            }*/
 #endif
 
             if (justUnpaused)
@@ -321,8 +273,6 @@ namespace Unnamed
 
             Drawing.End();
 
-            //Drawing.DrawCircle(Vector2.Zero, 10, 0.01f, Color.White);
-
             base.Draw(gameTime);
         }
 
@@ -336,7 +286,6 @@ namespace Unnamed
             GraphicsDevice.SetRenderTarget(RenderTarget);
             GraphicsDevice.Clear(Color.Transparent);
             GraphicsDevice.Clear(new Color(0, 0, 0, 0));
-            //GraphicsDevice.Clear(new Color(255, 255, 255, 0));
             GraphicsDevice.SetRenderTarget(SecondRenderTarget);
             GraphicsDevice.Clear(Color.Transparent);
             GraphicsDevice.SetRenderTarget(FinalRenderTarget);
@@ -345,22 +294,10 @@ namespace Unnamed
             GraphicsDevice.Clear(Color.Transparent);
 
 
-            /*var non = new BlendState
-            {
-                ColorSourceBlend = Blend.One,
-                ColorDestinationBlend = Blend.Zero,
-                AlphaSourceBlend = Blend.SourceAlpha,
-                AlphaDestinationBlend = Blend.Zero,
-                BlendFactor = Color.White,
-                AlphaBlendFunction = BlendFunction.Add,
-                ColorBlendFunction = BlendFunction.Add
-            };*/
-
             GraphicsDevice.SetRenderTarget(BgRenderTarget);
             Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
 
             BackgroundTile?.Render();
-            //Drawing.Draw(new Rectangle(0, 0, 480, 270), Color.Gray);
 
             Drawing.End();
 
@@ -424,12 +361,9 @@ namespace Unnamed
 
 
             //BLOOM
-            //BloomFilter.BloomThreshold = 0.8f;
             BloomFilter.BloomThreshold = 0.4f;
             BloomFilter.BloomStreakLength = 0.4f;
-            //BloomFilter.BloomStreakLength = 0.4f;
             BloomFilter.BloomStrengthMultiplier = 0.55f;
-            //BloomFilter.BloomStrengthMultiplier = 0.4f;
 
             GraphicsDevice.SetRenderTarget(FinalRenderTarget);
             GraphicsDevice.Clear(Color.Transparent);
@@ -504,8 +438,6 @@ namespace Unnamed
             Engine.CurrentMap.Data = new MapData(); //Need to clear mapdata so that this update cycle is not finished
 
             Engine.CurrentMap = new Map();
-            /*Platformer.GameCam.SetBoundaries(Rectangle.Empty);
-            Platformer.GameCam.Pos = Vector2.Zero;*/
             Platformer.Player = null;
 
             GameState.Reset();

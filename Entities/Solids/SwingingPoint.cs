@@ -139,14 +139,11 @@ namespace Unnamed
                 Player player = Platformer.Player;
 
 
-                //Debug.LogUpdate(p.SwingPositions.Count, p.SwingPositionsSign.Count);
-
                 for (int i = 1; i < player.SwingPositions.Count; i++)
                 {
                     Vector2 prevPos = (i == player.SwingPositions.Count - 1) ? player.MiddleExactPos : player.SwingPositions[i + 1];
                     float grappleAngle = VectorHelper.GetAngle(prevPos - MiddleExactPos, prevPos - player.SwingPositions[i]);
 
-                    //Debug.LogUpdate(p.SwingPositionsSign[i]);
                     if (Math.Sign(grappleAngle) == -player.SwingPositionsSign[i])
                     {
                         cornersToCheck.Remove(player.SwingPositions[i]);
@@ -184,12 +181,6 @@ namespace Unnamed
 
             if (Debug.DebugMode)
                 Drawing.DrawCircleEdge(MiddleExactPos, MaxSwingDistance, 0.1f, new Color(Color.LightBlue, 120), 1);
-
-            /*Drawing.DrawLine(MiddlePos + Vector2.UnitX * 300, Input.MousePos, Color.Yellow);
-            foreach (Vector2 p in Collision.LineCircleIntersection(MiddlePos + Vector2.UnitX * 300, Input.MousePos, MiddlePos, MaxSwingDistance))
-                Debug.PointUpdate(p);*/
-
-
         }
     }
 }

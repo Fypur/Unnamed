@@ -43,9 +43,6 @@ namespace Unnamed
         {
             base.Update();
 
-            /*if (PreviousPos == ExactPos)
-                Velocity = Vector2.Zero;*/
-
             if (MiddleExactPos == RailPositions[0] || MiddleExactPos == RailPositions[RailPositions.Length - 1])
                 Velocity = Vector2.Zero;
 
@@ -57,38 +54,9 @@ namespace Unnamed
             {
                 if (isAtSwingEnd())
                 {
-                    {
-                        //Vector2 v = Velocity * Approach(Velocity.Length(), amountMoved, (grappledEntity.MiddleExactPos - MiddleExactPos).Length()) * Engine.Deltatime;
-                        //Vector2 v = (grappledEntity.MiddleExactPos - MiddleExactPos + Velocity) * Engine.Deltatime;
-
-                        /*float VelocityApproach(float acceleration, float friction)
-                        {
-                            if (xMoving != 0)
-                            {
-                                return Approach(Velocity.X, (xMoving > 0.3f ? 1 : xMoving < -0.3f ? -1 : xMoving) * maxSpeed, acceleration * Engine.Deltatime);
-                            }
-                            return Approach(Velocity.X, 0, friction * Engine.Deltatime);
-                        }*/
-
-                        /*float Approach(float value, float approached, float move)
-                        {
-                            if (value < approached)
-                                return Math.Min(value + move, approached);
-                            return Math.Max(value - move, approached);
-                        }
-
-
-                        foreach (Vector2 velocity in SplitVelocity(v, MiddleExactPos))
-                        {
-                            Velocity += velocity;
-                            Move(velocity);
-                        }*/
-                    }
-
                     Vector2 testPos = grappledEntity.MiddleExactPos;
                     if (grappledEntity is Actor a)
                         testPos += a.Velocity * Engine.Deltatime;
-                    //Velocity = VectorHelper.ClosestOnSegment(testPos, RailPositions[currentPosIndex], RailPositions[currentPosIndex + 1]) - MiddleExactPos;
 
                     Velocity += grappledEntity.MiddleExactPos - MiddleExactPos;
 
@@ -103,12 +71,6 @@ namespace Unnamed
             {
                 Move(velocity);
             }
-
-            /*Velocity -= Velocity * 0.1f;
-
-            Move(Velocity * Engine.Deltatime);
-
-            Debug.LogUpdate(ExactPos);*/
         }
 
         private List<Vector2> SplitVelocity(Vector2 splittedVelocity, Vector2 from)
@@ -171,14 +133,6 @@ namespace Unnamed
 
             return EndPos - new Vector2(width / 2, height / 2);
         }
-
-        /*private static float Length(this Vector2[] v)
-        {
-            float length = 0;
-            foreach (Vector2 v1 in v)
-                length += v1.Length();
-            return length;
-        }*/
 
         public override void Awake()
         {
