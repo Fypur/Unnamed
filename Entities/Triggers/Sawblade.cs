@@ -14,6 +14,7 @@ namespace Unnamed
             AddComponent(sprite = new Sprite(DataManager.Objects["sawblade/sawblade"]));
             sprite.Origin = new Vector2(sprite.Width, sprite.Height) / 2;
             sprite.Offset = new Vector2(radius);
+            sprite.Scale = new Vector2(2 * radius / sprite.Width); //Drawn at the size of the sawblade, 1 for the 16 px one of the texture
         }
 
         public Sawblade(Vector2 position, float radius, Vector2[] positions, float[] timesBetweenPositions, bool goingForwards)

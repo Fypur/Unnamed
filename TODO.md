@@ -68,7 +68,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] `Coroutine.WaitForSeconds` waits the time given instead of a frame more.
 - [x] `CircleCollider` only draws in debug mode.
 - [x] Sawblades spin around their center.
-- [ ] The sawblade's sprite isn't scaled with its size, so a big one kills further than it's drawn. The only 40 px one was in `GraphicsTest`, which is deleted: the ones left are all 16 px.
+- [x] The sawblade's sprite is scaled with its size, so a big one is drawn as far as it kills. The ones placed are all 16 px, the size of the texture.
 - [x] `FadeModes.Smooth` fades over the whole lifetime and `EndSmooth` over its last quarter, without overflowing the alpha.
 - [x] `ParticleType.Copy` and `CopyFrom` copy `CustomRender` and `CustomUpdate`, so the copies of `Explosion` have its glow too.
 - [x] The white bar when leaving a swing is as visible as the one of `JetpackPickUp`.
