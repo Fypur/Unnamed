@@ -15,7 +15,8 @@ namespace Unnamed
         private const int height = 16;
 
         private const float landSoundAdvance = 0.3f;
-        private const float shootWindup = 0.2f;
+        private const float shootWindup = 0.2f; //Also the time the gun takes to turn towards where it shoots
+        private const float gunReturnTime = 0.3f; //The time it takes to turn back to the player
         private const float timeBetweenBullets = 7 / 60f;
 
         private const float screamRingSpeed = 180;
@@ -37,7 +38,9 @@ namespace Unnamed
         private Player player;
         private BossCannon backCannon;
         private BossCannon cannon;
-        private float? gunAngleDeg;
+        private float shotAngleDeg;
+        private bool shooting;
+        private float gunOnShot; //0 when the gun aims at the player, 1 when it aims where it shoots
         private List<float> screamRings = new();
         private PushingFire slowedFire;
         private float fireSpeed;
@@ -70,6 +73,8 @@ namespace Unnamed
 
         public override void Update()
         {
+            float turnTime = shooting ? shootWindup : gunReturnTime;
+            gunOnShot = MathHelper.Clamp(gunOnShot + (shooting ? 1 : -1) * Engine.Deltatime / turnTime, 0, 1);
             AimPlayer();
             base.Update();
 
@@ -100,7 +105,10 @@ namespace Unnamed
 
         private void AimPlayer()
         {
-            Vector2 aimTarget = gunAngleDeg is float angle ? MiddlePos + VectorHelper.AngleToVector(angle) : player.MiddlePos;
+            float playerAngle = (player.MiddlePos - MiddlePos).ToAngleRad();
+            float shotAngle = MathHelper.ToRadians(shotAngleDeg);
+            float angle = playerAngle + MathHelper.WrapAngle(shotAngle - playerAngle) * Ease.CubeInAndOut(gunOnShot);
+            Vector2 aimTarget = MiddlePos + VectorHelper.AngleToVectorRad(angle);
             backCannon.Aim(aimTarget);
             cannon.Aim(aimTarget);
         }
@@ -194,25 +202,35 @@ namespace Unnamed
 
         #region Attacks
 
-        private IEnumerator Shoot(float fromAngleDeg, float toAngleDeg, int bullets, bool sweepGun = false)
+        //The gun turns from the player to where it shoots during the windup, follows the bullets, then turns back to the player
+        private IEnumerator Shoot(float fromAngleDeg, float toAngleDeg, int bullets)
         {
             cannon.Color = Color.Yellow;
+            shotAngleDeg = fromAngleDeg;
+            shooting = true;
             yield return Wait(shootWindup);
-
-            if (sweepGun)
-                AddComponent(new Timer(bullets * timeBetweenBullets, (timer) => gunAngleDeg = MathHelper.Lerp(fromAngleDeg, toAngleDeg, timer.AmountCompleted()), () => gunAngleDeg = null));
 
             for (int i = 0; i < bullets; i++)
             {
-                float angle = MathHelper.Lerp(fromAngleDeg, toAngleDeg, i / Math.Max(bullets - 1f, 1));
+                float angle = BulletAngle(i);
                 Entity bullet = Engine.CurrentMap.Instantiate(new MachineGunBullet(cannon.MuzzlePos, angle));
                 GameState.CurrentLevel.DestroyOnUnload(bullet);
 
                 Platformer.GameCam.Shake(0.3f, 0.7f);
-                yield return Wait(timeBetweenBullets);
+
+                float nextAngle = BulletAngle(Math.Min(i + 1, bullets - 1));
+                for (float timer = 0; timer < timeBetweenBullets; timer += Engine.Deltatime)
+                {
+                    shotAngleDeg = MathHelper.Lerp(angle, nextAngle, timer / timeBetweenBullets);
+                    yield return null;
+                }
             }
 
+            shooting = false;
             cannon.Color = Color.White;
+
+            float BulletAngle(int index)
+                => MathHelper.Lerp(fromAngleDeg, toAngleDeg, index / Math.Max(bullets - 1f, 1));
         }
 
         private IEnumerator Scream(int times, float interval)

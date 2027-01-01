@@ -29,7 +29,7 @@ namespace Unnamed
             yield return Jump(0.7f, spinning: false, peakOffset: aboveLevel);
             yield return Wait(0.7f);
             yield return Jump(0.6f, spinning: false, peakOffset: new Vector2(0, -32));
-            yield return Shoot(fromAngleDeg: 198, toAngleDeg: 360, bullets: 10, sweepGun: true);
+            yield return Shoot(fromAngleDeg: 198, toAngleDeg: 360, bullets: 10);
         }
 
         private IEnumerator Lvl66()
