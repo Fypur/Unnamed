@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Fiourp;
+using System;
 
 namespace Unnamed
 {
@@ -11,6 +12,9 @@ namespace Unnamed
             // Launching from Finder, a shortcut or an IDE can start the game from any folder, so pin it to
             // the folder containing the game.
             Environment.CurrentDirectory = AppContext.BaseDirectory;
+
+            // Confirm on the south button and cancel on the east one, even on Nintendo controllers.
+            Input.MapControllersByPosition();
 
             using (var game = new Platformer())
             {

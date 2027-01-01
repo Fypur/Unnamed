@@ -41,7 +41,7 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [x] Main menu and chapter select (`TitleScreen`, `MainMenu`, `ChapterMenu`). The ending saves and returns to it.
 - [x] Pause, options and controls menus.
 - [x] Pause menu: "Save & Exit to Menu".
-- [ ] The menus haven't been tried with a controller.
+- [x] The menus work with a controller. Nintendo controllers are mapped by position like the others (`SDL_GAMECONTROLLER_USE_BUTTON_LABELS=0`): confirm on the south button, cancel on the east one. The controls menu and the texts name the buttons like the controller does (Xbox, PlayStation or Nintendo, from its name, see `Fiourp/Utility/ButtonNames.cs`).
 - [ ] Leaving full screen sometimes gives a window that is too short by its title bar (seen once, on Linux with Mutter).
 - [x] `JetpackPickUp`: "Jetpack has been acquired", the wait to read it, and the tutorial of its room.
 

@@ -50,8 +50,10 @@ namespace Unnamed
                 return noControl;
 
             Control control = controls.Controls[index];
-            string name = control.ControllerButton?.ToString() ?? control.ToString();
-            return Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " "); //LeftShift to Left Shift
+            if (control.ControllerButton is Buttons button)
+                return ButtonNames.Get(button, Input.GamePadLayout);
+
+            return Regex.Replace(control.ToString(), "(?<=[a-z])(?=[A-Z])", " "); //LeftShift to Left Shift
         }
     }
 }
