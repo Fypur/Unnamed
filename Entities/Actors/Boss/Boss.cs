@@ -210,7 +210,7 @@ namespace Unnamed
             player.OnDeath -= EndSlowMotion;
 
             EndSlowMotion();
-            Platformer.InputLocked = false;
+            player.IgnoresInput = false;
 
             base.OnDestroy();
         }
@@ -591,7 +591,7 @@ namespace Unnamed
             }
 
             player.Velocity += (player.MiddlePos - MiddlePos).Normalized() * 300 + new Vector2(0, -200);
-            Platformer.InputLocked = true;
+            player.IgnoresInput = true;
 
             PlayChaseMusic();
             Audio.PlayEvent("SFX/Boss/Scream/Long");
@@ -606,7 +606,7 @@ namespace Unnamed
             yield return new Coroutine.WaitForSeconds(screamEndTime);
 
             screamRings.Clear();
-            Platformer.InputLocked = false;
+            player.IgnoresInput = false;
             stateMachine.Switch(States.Jumping);
         }
 

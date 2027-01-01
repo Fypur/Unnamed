@@ -32,9 +32,7 @@ namespace Unnamed
         public static EventInstance WindAmbience;
         public static ParallaxBackground BackgroundTile;
         public static float TimeScale = 1;
-        public static bool InputLocked = false;
         public static float Brightness = 1;
-        public static Input.State? HeldInput;
 
         public static Vector2 GameDefaultSize = new Vector2(320, 180);
 
@@ -112,25 +110,10 @@ namespace Unnamed
                 Input.OldState = lastWorldInput;
             worldWasStopped = !worldRuns;
 
-            Input.State currentState = Input.CurrentState;
-            Input.State oldState = Input.OldState;
-
-            if (InputLocked)
-            {
-                Input.CurrentState = new Input.State();
-                Input.OldState = new Input.State();
-            }
-
-            if (HeldInput is Input.State held)
-            {
-                Input.CurrentState = held;
-                Input.OldState = held;
-            }
-
             if (worldRuns)
             {
                 Engine.CurrentMap.Update();
-                lastWorldInput = currentState;
+                lastWorldInput = Input.CurrentState;
             }
 
             if (InGame && !Paused)
@@ -138,9 +121,6 @@ namespace Unnamed
 
             if (worldRuns)
                 Engine.CurrentMap.LateUpdate();
-
-            Input.CurrentState = currentState;
-            Input.OldState = oldState;
 
             UI.Update((float)gameTime.ElapsedGameTime.TotalSeconds, WorldStopped);
             GameState.ProcessPendingLoads();

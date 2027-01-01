@@ -45,7 +45,7 @@ namespace Unnamed
             base.Update();
 
             Player player = Platformer.Player;
-            if (!collecting && Contains(player) && player.Safe && player.CanMove && Player.JetpackControls.IsDown())
+            if (!collecting && Contains(player) && player.Safe && player.CanMove && player.JetpackPressed)
                 StartCollecting(player);
         }
 

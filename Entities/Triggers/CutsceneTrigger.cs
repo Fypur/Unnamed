@@ -222,7 +222,7 @@ namespace Unnamed
         private void LockInput(bool locked)
         {
             lockedInput = locked;
-            Platformer.InputLocked = locked;
+            Platformer.Player.IgnoresInput = locked;
         }
 
         public override void OnDestroy()

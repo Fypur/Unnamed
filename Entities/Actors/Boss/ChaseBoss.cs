@@ -98,7 +98,7 @@ namespace Unnamed
 
         public override void OnDestroy()
         {
-            Platformer.HeldInput = null;
+            player.ForceSwing = false;
             RestoreFireSpeed(); //The next chase can replace the boss before the end of its sequence
             base.OnDestroy();
         }
@@ -299,14 +299,14 @@ namespace Unnamed
             slowedFire = null;
         }
 
-        private IEnumerator HoldInput(float maxTime, Func<bool> released)
+        private IEnumerator ForceSwing(float maxTime, Func<bool> released)
         {
-            Platformer.HeldInput = Input.CurrentState;
+            player.ForceSwing = true;
 
             for (float timer = 0; timer < maxTime && !released(); timer += Engine.Deltatime)
                 yield return null;
 
-            Platformer.HeldInput = null;
+            player.ForceSwing = false;
         }
 
         private T GetTarget<T>(int index) where T : Entity

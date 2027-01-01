@@ -92,13 +92,29 @@ namespace Unnamed
         private bool onRightFarWall;
         private bool collisionX;
         private bool collisionY;
-        private bool couldMove = true;
         private bool invincible;
 
-        private float xMoving;
-        private float yMoving;
-        private int xMovingRaw;
-        private int yMovingRaw;
+        public bool IgnoresInput;
+        public bool ForceSwing;
+
+        private struct PlayerInput
+        {
+            public float X;
+            public float Y;
+            public int XRaw;
+            public int YRaw;
+            public bool Jump;
+            public bool Jetpack;
+            public bool Swing;
+        }
+
+        private PlayerInput readInput;
+        //The previous read, so presses and releases count what happened while the player couldn't move
+        private PlayerInput previousInput;
+        private PlayerInput input => IgnoresInput ? new PlayerInput() : readInput;
+        private bool JumpPressed => !IgnoresInput && readInput.Jump && !previousInput.Jump;
+        private bool SwingReleased => !IgnoresInput && !readInput.Swing && previousInput.Swing;
+        public bool JetpackPressed => !IgnoresInput && readInput.Jetpack && !previousInput.Jetpack;
         public int Facing = 1;
         public bool IsFlipped => stateMachine.Is(States.WallSliding) ? onRightWall : Facing == -1;
 
@@ -131,7 +147,6 @@ namespace Unnamed
         public static ControlList JumpControls = new ControlList(Keys.C, FaceButtons.Bottom);
         public static ControlList JetpackControls = new ControlList(Keys.X, FaceButtons.Left);
         public static ControlList SwingControls = new ControlList(Keys.Z, Buttons.LeftTrigger, Buttons.RightTrigger);
-        private Input.State canMoveState;
 
         private Sound3D jetpackAudio;
         private Sound3D swingAudio;
@@ -240,10 +255,10 @@ namespace Unnamed
 
         public override void Update()
         {
-            if (!CanMove)
+            if (CanMove)
+                ReadInput();
+            else
             {
-                if (couldMove)
-                    canMoveState = Input.OldState;
                 isAtSwingEnd = false;
 
                 Jetpacking = false;
@@ -283,51 +298,17 @@ namespace Unnamed
                 onFarWall = false;
             }
 
-            couldMove = CanMove;
-
             base.Update();
 
             if (!CanMove)
                 return;
-            else if (!couldMove)
-            {
-                Input.State state = Input.OldState;
-                Input.OldState = canMoveState;
-                canMoveState = state;
-            }
-
-            {
-                xMoving = yMoving = 0;
-                if (RightControls.Is() && !Input.GetButton(Buttons.LeftThumbstickRight)) xMoving = 1;
-                if (LeftControls.Is() && !Input.GetButton(Buttons.LeftThumbstickLeft)) xMoving = -1;
-                if (!((RightControls.Is() && !Input.GetButton(Buttons.LeftThumbstickRight)) ^ LeftControls.Is() && !Input.GetButton(Buttons.LeftThumbstickLeft))) xMoving = 0; //Using ^ which means XOR
-
-                if (UpControls.Is() && !Input.GetButton(Buttons.LeftThumbstickUp)) yMoving = -1;
-                if (DownControls.Is() && !Input.GetButton(Buttons.LeftThumbstickDown)) yMoving = 1;
-                if (!((UpControls.Is() && !Input.GetButton(Buttons.LeftThumbstickUp)) ^ (DownControls.Is() && !Input.GetButton(Buttons.LeftThumbstickDown)))) yMoving = 0;
-
-                if (Input.GamePadConnected)
-                {
-                    if (xMoving == 0)
-                        xMoving = Input.GetLeftThumbstick().X;
-                    if (yMoving == 0)
-                        yMoving = -Input.GetLeftThumbstick().Y;
-                    xMovingRaw = xMoving > 0.3f ? 1 : xMoving < -0.3f ? -1 : 0;
-                    yMovingRaw = yMoving > 0.4f ? 1 : yMoving < -0.2f ? -1 : 0;
-                }
-                else
-                {
-                    xMovingRaw = (int)xMoving;
-                    yMovingRaw = (int)yMoving;
-                }
-            }
 
             if (onGround && stateMachine.Is(States.Swinging))
             {
                 stateMachine.Switch(States.Idle);
             }
 
-            if (onGround && xMoving == 0 && normalMouvement && !stateMachine.Is(States.Swinging) && !stateMachine.Is(States.Jumping) && !stateMachine.Is(States.Jetpack))
+            if (onGround && input.X == 0 && normalMouvement && !stateMachine.Is(States.Swinging) && !stateMachine.Is(States.Jumping) && !stateMachine.Is(States.Jetpack))
                 stateMachine.Switch(States.Idle);
             else if (onGround && !stateMachine.Is(States.Swinging) && !stateMachine.Is(States.Jumping) && !stateMachine.Is(States.Jetpack) && normalMouvement)
                 stateMachine.Switch(States.Running);
@@ -337,15 +318,15 @@ namespace Unnamed
             if (normalMouvement && onGround)
                 Velocity.X = VelocityApproach(acceleration, friction);
             else if (normalMouvement && isAtSwingEnd)
-                Velocity.X += xMoving * swingAcceleration * Engine.Deltatime;
+                Velocity.X += input.X * swingAcceleration * Engine.Deltatime;
             else if (normalMouvement && !onWall)
                 Velocity.X = VelocityApproach(airAcceleration, airFriction);
 
             float VelocityApproach(float acceleration, float friction)
             {
-                if (xMoving != 0 && (xMoving >= 0 ? Velocity.X <= maxSpeed : Velocity.X >= -maxSpeed))
+                if (input.X != 0 && (input.X >= 0 ? Velocity.X <= maxSpeed : Velocity.X >= -maxSpeed))
                 {
-                    return Approach(Velocity.X, (xMoving > 0.3f ? 1 : xMoving < -0.3f ? -1 : xMoving) * maxSpeed, acceleration * Engine.Deltatime);
+                    return Approach(Velocity.X, (input.X > 0.3f ? 1 : input.X < -0.3f ? -1 : input.X) * maxSpeed, acceleration * Engine.Deltatime);
                 }
                 return Approach(Velocity.X, 0, friction * Engine.Deltatime);
             }
@@ -381,7 +362,7 @@ namespace Unnamed
                     isUnsticking = false;
                 }
 
-                if (JumpControls.IsDown() && !stateMachine.Is(States.Jumping))
+                if (JumpPressed && !stateMachine.Is(States.Jumping))
                 {
                     bool TryJump()
                     {
@@ -436,7 +417,7 @@ namespace Unnamed
             }
 
             {
-                if (!onGround && CanJetpack && jetpackTime > 0 && JetpackControls.Is() && !(xMoving == 0 && yMoving == 0))
+                if (!onGround && CanJetpack && jetpackTime > 0 && input.Jetpack && !(input.X == 0 && input.Y == 0))
                 {
                     Jetpack();
                 }
@@ -464,11 +445,11 @@ namespace Unnamed
                 else
                     potentialFallingSpeed = Velocity.Y;
 
-                if (SwingControls.Is() && !stateMachine.Is(States.Swinging) && !heldSwing && !onGround)
+                if (input.Swing && !stateMachine.Is(States.Swinging) && !heldSwing && !onGround)
                     ThrowRope();
-                if (SwingControls.Is() && stateMachine.Is(States.Swinging))
+                if (input.Swing && stateMachine.Is(States.Swinging))
                     Swing();
-                else if (SwingControls.IsUp())
+                else if (SwingReleased)
                 {
                     heldSwing = false;
 
@@ -488,8 +469,8 @@ namespace Unnamed
             if ((stateMachine.Is(States.Running) || stateMachine.Is(States.Idle)) && !CollisionCheck(Pos + Velocity * Engine.Deltatime + new Vector2(0, 1), true))
                 stateMachine.Switch(States.Ascending);
 
-            if (xMoving != 0 && !isUnsticking)
-                Facing = Math.Sign(xMoving);
+            if (input.X != 0 && !isUnsticking)
+                Facing = Math.Sign(input.X);
 
             if (!onGround)
             {
@@ -516,9 +497,39 @@ namespace Unnamed
 
             MoveX(Velocity.X * Engine.Deltatime, CollisionX);
             MoveY(Velocity.Y * Engine.Deltatime, new List<Kinematic>(ParentMap.NonActorKinematics), CollisionY);
+        }
 
-            if (!couldMove)
-                Input.OldState = canMoveState;
+        private void ReadInput()
+        {
+            previousInput = readInput;
+            readInput = new PlayerInput();
+
+            if (RightControls.Is() && !Input.GetButton(Buttons.LeftThumbstickRight)) readInput.X = 1;
+            if (LeftControls.Is() && !Input.GetButton(Buttons.LeftThumbstickLeft)) readInput.X = -1;
+            if (!((RightControls.Is() && !Input.GetButton(Buttons.LeftThumbstickRight)) ^ LeftControls.Is() && !Input.GetButton(Buttons.LeftThumbstickLeft))) readInput.X = 0; //Using ^ which means XOR
+
+            if (UpControls.Is() && !Input.GetButton(Buttons.LeftThumbstickUp)) readInput.Y = -1;
+            if (DownControls.Is() && !Input.GetButton(Buttons.LeftThumbstickDown)) readInput.Y = 1;
+            if (!((UpControls.Is() && !Input.GetButton(Buttons.LeftThumbstickUp)) ^ (DownControls.Is() && !Input.GetButton(Buttons.LeftThumbstickDown)))) readInput.Y = 0;
+
+            if (Input.GamePadConnected)
+            {
+                if (readInput.X == 0)
+                    readInput.X = Input.GetLeftThumbstick().X;
+                if (readInput.Y == 0)
+                    readInput.Y = -Input.GetLeftThumbstick().Y;
+                readInput.XRaw = readInput.X > 0.3f ? 1 : readInput.X < -0.3f ? -1 : 0;
+                readInput.YRaw = readInput.Y > 0.4f ? 1 : readInput.Y < -0.2f ? -1 : 0;
+            }
+            else
+            {
+                readInput.XRaw = (int)readInput.X;
+                readInput.YRaw = (int)readInput.Y;
+            }
+
+            readInput.Jump = JumpControls.Is();
+            readInput.Jetpack = JetpackControls.Is();
+            readInput.Swing = SwingControls.Is() || ForceSwing;
         }
 
         public override void Squish()
@@ -565,7 +576,7 @@ namespace Unnamed
                         bool onRightDir = true;
                         int signX = Math.Sign(dir.X), signY = Math.Sign(dir.Y);
 
-                        if (!((xMovingRaw == signX || (xMovingRaw == 0 && Facing == signX)) && (yMovingRaw == signY || yMovingRaw == 0)))
+                        if (!((input.XRaw == signX || (input.XRaw == 0 && Facing == signX)) && (input.YRaw == signY || input.YRaw == 0)))
                         {
                             if (d > reserveDistance)
                                 continue;
@@ -806,7 +817,7 @@ namespace Unnamed
             var j = Audio.PlayEvent("SFX/Player/Jump");
             PlayerStats.JumpCount++;
 
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Dust, 7, new Rectangle((Pos + new Vector2(0, AABBCollider.Height - 3)).ToPoint(), new Point(AABBCollider.Width, 3)), null, xMoving == 1 ? 0 : xMoving == 0 ? -90 : 180, Dust.Color);
+            Engine.CurrentMap.MiddlegroundSystem.Emit(Dust, 7, new Rectangle((Pos + new Vector2(0, AABBCollider.Height - 3)).ToPoint(), new Point(AABBCollider.Width, 3)), null, input.X == 1 ? 0 : input.X == 0 ? -90 : 180, Dust.Color);
 
             AddComponent(new Timer(maxJumpTime, (timer) =>
             {
@@ -817,7 +828,7 @@ namespace Unnamed
                 }
 
                 float JumpTimeScale = 1;
-                if (timer.Value < maxJumpTime - 0.07f && !JumpControls.Is())
+                if (timer.Value < maxJumpTime - 0.07f && !input.Jump)
                     JumpTimeScale = 10;
 
                 timer.TimeScale = JumpTimeScale;
@@ -875,7 +886,7 @@ namespace Unnamed
                 }
 
                 float JumpScale = 0;
-                if (!JumpControls.Is())
+                if (!input.Jump)
                     JumpScale = 2;
 
                 timer.TimeScale += JumpScale;
@@ -904,13 +915,13 @@ namespace Unnamed
             Action OnUnstick = () =>
             {
 
-                if (xMovingRaw == 0)
+                if (input.XRaw == 0)
                 {
                     canUnstick = true;
                     return;
                 }
 
-                MoveX(xMovingRaw);
+                MoveX(input.XRaw);
                 isUnsticking = false;
                 canUnstick = false;
                 gravityScale = constGravityScale;
@@ -918,14 +929,14 @@ namespace Unnamed
                     stateMachine.Switch(States.Ascending);
             };
 
-            if (canUnstick && (xMovingRaw < 0) == onRightWall)
+            if (canUnstick && (input.XRaw < 0) == onRightWall)
                 OnUnstick();
-            else if (!isUnsticking && (xMovingRaw == 0 || (xMovingRaw < 0) == onRightWall))
+            else if (!isUnsticking && (input.XRaw == 0 || (input.XRaw < 0) == onRightWall))
             {
                 isUnsticking = true;
                 AddComponent(new Timer(unstickTime, (timer) =>
                 {
-                    if (!(xMovingRaw == 0 || (xMovingRaw < 0) == onRightWall) || !onWall)
+                    if (!(input.XRaw == 0 || (input.XRaw < 0) == onRightWall) || !onWall)
                     {
                         isUnsticking = false;
                         RemoveComponent(timer);
@@ -970,7 +981,7 @@ namespace Unnamed
 
         private void Jetpack()
         {
-            Vector2 dir = new Vector2(Math.Sign(xMoving), Math.Sign(yMoving));
+            Vector2 dir = new Vector2(Math.Sign(input.X), Math.Sign(input.Y));
 
             showBoostBar = true;
 
@@ -1000,16 +1011,16 @@ namespace Unnamed
             Vector2 d = dir * coef * coef2 * new Vector2(jetpackPowerX, jetpackPowerY) * Engine.Deltatime;
             d = Vector2.Clamp(d + Velocity, new Vector2(-maxJetpackSpeedX, -maxJetpackSpeedY) * VectorHelper.Abs(coef2), new Vector2(maxJetpackSpeedX, maxFallingSpeed + maxJetpackSpeedY) * VectorHelper.Abs(coef2)) - Velocity;
 
-            if (Math.Sign(d.X) != Math.Sign(xMoving))
+            if (Math.Sign(d.X) != Math.Sign(input.X))
                 d.X = 0;
-            if (Math.Sign(d.Y) != Math.Sign(yMoving))
+            if (Math.Sign(d.Y) != Math.Sign(input.Y))
                 d.Y = 0;
 
             float swingEndPower = swingEndJetpackPower * Engine.Deltatime;
             if (isAtSwingEnd && Math.Abs(d.X) < swingEndPower)
-                d.X = xMovingRaw * swingEndPower;
+                d.X = input.XRaw * swingEndPower;
             if (isAtSwingEnd && Math.Abs(d.Y) < swingEndPower)
-                d.Y = yMovingRaw * swingEndPower;
+                d.Y = input.YRaw * swingEndPower;
 
             Velocity += d;
 
@@ -1250,7 +1261,7 @@ namespace Unnamed
             ParticleType oldDust = Dust.Copy();
             Dust.LifeMax = 0.4f;
             Dust.SpeedMax = 10;
-            Engine.CurrentMap.MiddlegroundSystem.Emit(Dust, 4, new Rectangle((Pos + new Vector2(0, AABBCollider.Height - 3)).ToPoint(), new Point(AABBCollider.Width, 3)), null, xMoving == 1 ? 0 : xMoving == 0 ? -90 : 180, Dust.Color);
+            Engine.CurrentMap.MiddlegroundSystem.Emit(Dust, 4, new Rectangle((Pos + new Vector2(0, AABBCollider.Height - 3)).ToPoint(), new Point(AABBCollider.Width, 3)), null, input.X == 1 ? 0 : input.X == 0 ? -90 : 180, Dust.Color);
 
             Dust.CopyFrom(oldDust);
         }

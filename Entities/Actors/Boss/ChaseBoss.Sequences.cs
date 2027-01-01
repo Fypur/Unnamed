@@ -84,9 +84,9 @@ namespace Unnamed
         {
             GetComponent<HurtBox>().Active = false;
 
-            //The player keeps holding what they held, to be carried up to the top by the swing
+            //The player keeps swinging, to be carried up to the top
             JumpThru top = GetTarget<JumpThru>(0);
-            AddComponent(new Coroutine(HoldInput(7, () => top != null && player.Pos.Y + player.AABBCollider.Height <= top.Pos.Y)));
+            AddComponent(new Coroutine(ForceSwing(7, () => top != null && player.Pos.Y + player.AABBCollider.Height <= top.Pos.Y)));
 
             yield return Jump(0.3f);
             yield return Wait(0.5f);
