@@ -21,6 +21,17 @@ namespace Unnamed
         private readonly RenderTarget2D postEffect;
         private Texture2D result;
 
+        //Drawing translucent things into a transparent target, then the target over the background, darkens them twice
+        //with the usual blending. This keeps the colors of the target premultiplied by their alpha, and the target is
+        //then drawn with AlphaBlend, which expects that: they end up over the background as if drawn on it directly
+        private static readonly BlendState intoTransparentTarget = new BlendState
+        {
+            ColorSourceBlend = Blend.SourceAlpha,
+            ColorDestinationBlend = Blend.InverseSourceAlpha,
+            AlphaSourceBlend = Blend.One,
+            AlphaDestinationBlend = Blend.InverseSourceAlpha,
+        };
+
         //The camera only draws in its top left corner, GameCam.Size
         private static RenderTarget2D World => Engine.RenderTarget;
         private static RenderTarget2D Primitives => Engine.PrimitivesRenderTarget;
@@ -86,7 +97,7 @@ namespace Unnamed
         private void DrawBackground()
         {
             graphicsDevice.SetRenderTarget(background);
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
+            Drawing.Begin(SpriteSortMode.Deferred, intoTransparentTarget, SamplerState.PointClamp, null, null, null, null);
             Platformer.BackgroundTile?.Render();
             Drawing.End();
         }
@@ -95,7 +106,7 @@ namespace Unnamed
         private void DrawWorld()
         {
             graphicsDevice.SetRenderTarget(World);
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, Platformer.GameCam.ViewMatrix);
+            Drawing.Begin(SpriteSortMode.Deferred, intoTransparentTarget, SamplerState.PointClamp, null, null, null, Platformer.GameCam.ViewMatrix);
             Drawing.BeginPrimitives(Primitives);
 
             Engine.CurrentMap.Render();
@@ -133,12 +144,15 @@ namespace Unnamed
             Vector2 cameraScale = new Vector2(composed.Width, composed.Height) / Platformer.GameCam.Size;
             float backgroundScale = (float)composed.Width / Platformer.BackgroundTile.Width;
 
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
+            Drawing.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, null);
 
             Drawing.Draw(background, Vector2.Zero, null, Color.White, 0, Vector2.Zero, Vector2.One * backgroundScale, SpriteEffects.None, 0);
             Drawing.Draw(World, Vector2.Zero, cameraArea, Color.White, 0, Vector2.Zero, cameraScale, SpriteEffects.None, 0);
-            Drawing.Draw(Primitives, Vector2.Zero, cameraArea, Color.White, 0, Vector2.Zero, cameraScale, SpriteEffects.None, 0);
 
+            Drawing.End();
+
+            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
+            Drawing.Draw(Primitives, Vector2.Zero, cameraArea, Color.White, 0, Vector2.Zero, cameraScale, SpriteEffects.None, 0);
             Drawing.End();
 
             Drawing.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, null, null, Platformer.GameCam.ViewMatrix * Matrix.CreateScale(cameraScale.X));
