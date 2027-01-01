@@ -57,7 +57,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 ## Engine quirks
 - [x] Moving entities start where they are placed on their path (`Lvl38`).
 
-- [ ] Children of platforms (and probably of other moving entities) jitter instead of moving smoothly with their parent. `Solid.Move` moves the parent by whole pixels and keeps the fraction in `xRemainder`/`yRemainder`, but passes the raw fractional amount to its children, and `Entity.Move` adds it straight to their position. Parent and child end up to 1 px out of step.
+- [x] Children of moving platforms don't jitter: `Solid.Move` moves them by the whole pixels it moves, and `CycleMover` moves its entity from its exact position, so the platforms don't shake near the ends of their path either.
 
 - [x] Lighting collision code fixes and cleanup (`Fiourp/Utility/Lighting.cs`, `FlushLights`).
 - [x] Swinging point perimeter code fixes and cleanup (`Polygon.GetCircleVisibilityPolygon`, used by `SwingingPoint`).
