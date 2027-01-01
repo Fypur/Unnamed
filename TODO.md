@@ -81,7 +81,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] The player's light stays on through room changes.
 - [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
 - [x] Going down to the next room doesn't put the player in a wall (`Lvl27`, `Lvl49`).
-- [x] Touching the border of a room where the next one is solid put the player in the wall, where the falling platforms of `Lvl36` and `Lvl64` were. An `InvisibleWall` takes their place in the ceiling once they have fallen.
+- [x] Touching the border of a room where the next one is solid put the player in the wall, where the falling platforms of `Lvl36` and `Lvl64` were. `LevelTransition` only changes room if the player fits where they would arrive, otherwise the border is like a wall.
 - [x] `GlassWall`: the break bar of a horizontal wall fills up like the others.
 - [x] Changing level with Alt + arrow keys (Debug) shows the whole grid.
 - [x] `CameraLock` follows the same way whatever the window's size.

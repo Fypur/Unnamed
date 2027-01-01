@@ -20,8 +20,21 @@ namespace Unnamed
         public override void OnTriggerEnter(Player player)
         {
             base.OnTriggerEnter(player);
+            TryTransition(player);
+        }
 
+        //If the trigger enter didn't work because the other side is solid (player transitions into the grid)
+        public override void OnTriggerStay(Player player)
+            => TryTransition(player);
+
+        private void TryTransition(Player player)
+        {
             if (GameState.ChangingLevel)
+                return;
+
+            //The next level is solid where the player would arrive, they stay against it like against a wall
+            Vector2 destination = GetDestination(player);
+            if (player.CollideAt(GameState.CurrentGrid, destination))
                 return;
 
             Platformer.GameCam.Pos = Platformer.GameCam.InBoundsPos(Platformer.GameCam.Pos);
@@ -34,22 +47,7 @@ namespace Unnamed
             Level toLevel = GameState.BeginLevelChange(ToLevel, out Action finishLevelChange);
 
             player.CanMove = false;
-
-            switch (Direction)
-            {
-                case Direction.Up:
-                    player.Pos.Y = Pos.Y - player.AABBCollider.Height;
-                    break;
-                case Direction.Down:
-                    player.Pos.Y = Pos.Y + AABBCollider.Height;
-                    break;
-                case Direction.Left:
-                    player.Pos.X = Pos.X - player.AABBCollider.Width;
-                    break;
-                case Direction.Right:
-                    player.Pos.X = Pos.X + AABBCollider.Width;
-                    break;
-            }
+            player.Pos = destination;
 
             //p.UpdateChildrenPos();
             player.CancelJump();
@@ -82,6 +80,14 @@ namespace Unnamed
                 GameState.SaveProgress();
             }));
         }
+
+        private Vector2 GetDestination(Player player) => Direction switch
+        {
+            Direction.Up => new Vector2(player.Pos.X, Pos.Y - player.AABBCollider.Height),
+            Direction.Down => new Vector2(player.Pos.X, Pos.Y + AABBCollider.Height),
+            Direction.Left => new Vector2(Pos.X - player.AABBCollider.Width, player.Pos.Y),
+            _ => new Vector2(Pos.X + AABBCollider.Width, player.Pos.Y),
+        };
 
         public static void InstaTransition(Guid toLevel)
         {
