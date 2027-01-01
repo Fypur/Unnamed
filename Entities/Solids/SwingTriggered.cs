@@ -11,6 +11,7 @@ namespace Unnamed
         private readonly float friction = 0.1f;
         private const float fallShakeTime = 0.4f;
         private const float fallGravityScale = 0.7f;
+        private const float gravity = 9.81f * 60; //The accelerations and friction were tuned per frame at 60 fps
 
         public enum SpeedTypes { Slow, Normal, Fast, VeryFast }
 
@@ -106,9 +107,9 @@ namespace Unnamed
             if (Attached)
             {
                 if (isMoving)
-                    Velocity += normalizedDir * acceleration;
+                    Velocity += normalizedDir * acceleration * 60 * Engine.Deltatime;
 
-                Velocity -= Velocity * friction;
+                Velocity *= (float)Math.Pow(1 - friction, 60 * Engine.Deltatime);
                 Velocity = Vector2.Clamp(Velocity, -new Vector2(maxSpeed), new Vector2(maxSpeed));
                 if (Engine.Deltatime != 0)
                     Velocity = (VectorHelper.ClosestOnSegment(ExactPos + Velocity * Engine.Deltatime, Positions[currentPosIndex], nextPos) - ExactPos) / Engine.Deltatime;
@@ -126,7 +127,7 @@ namespace Unnamed
                 }
             }
 
-            Velocity.Y += 9.81f * GravityScale;
+            Velocity.Y += gravity * GravityScale * Engine.Deltatime;
 
             Move(Velocity * Engine.Deltatime);
         }

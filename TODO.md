@@ -87,7 +87,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] `CameraLock` follows the same way whatever the window's size.
 - [x] The saved screen size is applied.
 - [x] Full screen is saved.
-- [ ] Gravity, the swing and missile accelerations are per frame, so they are too strong during the boss's slow motion.
+- [x] The accelerations (gravity, the jetpack, the swing, missiles, falling platforms, `SwingTriggered` and `RailedPullBlock`) are per second, so they slow down with the boss's slow motion.
 - [x] `ParticleEmitter`'s `Color` field, which wasn't read, is deleted.
 - [ ] `RailedPullBlock`'s velocity grows without limit, and `JetpackBooster` always shows the right arrow. They were only in the test rooms, which are deleted, so nothing places them anymore: fix them or remove them.
 

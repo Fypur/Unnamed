@@ -5,7 +5,7 @@ namespace Unnamed
 {
     public class HomingMissile : Actor
     {
-        private const float acceleration = 6f;
+        private const float acceleration = 6 * 60; //60fps
         private const float maxSpeed = 200f;
 
         private Player player;
@@ -51,7 +51,7 @@ namespace Unnamed
             boxColl.Rotation = Rotation;
             Sprite.Rotation = Rotation;
 
-            Velocity += rotVec * acceleration;
+            Velocity += rotVec * acceleration * Engine.Deltatime;
 
             float vLen = Velocity.Length();
             if (vLen > maxSpeed)

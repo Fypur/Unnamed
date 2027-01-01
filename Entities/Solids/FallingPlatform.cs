@@ -7,6 +7,7 @@ namespace Unnamed
 {
     public class FallingPlatform : Platform
     {
+        private const float gravity = 9.81f * 60; //Tuned per frame at 60 fps
         private const float constGravityScale = 0.7f;
         private const float maxFallingSpeed = 160;
         private const float shakeTime = 0.5f;
@@ -106,7 +107,7 @@ namespace Unnamed
         public override void Update()
         {
             if (!CollideAt(new List<Kinematic>(ParentMap.NonActorKinematics), Pos + new Vector2(0, 1)))
-                Velocity.Y += 9.81f * gravityScale;
+                Velocity.Y += gravity * gravityScale * Engine.Deltatime;
 
             Action onCollision;
             if (!HasFallenOnGround)

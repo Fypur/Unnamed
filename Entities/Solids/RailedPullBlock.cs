@@ -9,6 +9,7 @@ namespace Unnamed
     public class RailedPullBlock : Solid, ISwinged
     {
         private const float amountMoved = 300;
+        private const float gravity = 9.81f * 60; //The accelerations were tuned per frame at 60 fps
         public Vector2[] RailPositions;
         private Kinematic grappledEntity;
         private Func<bool> isAtSwingEnd;
@@ -46,7 +47,7 @@ namespace Unnamed
             if (MiddleExactPos == RailPositions[0] || MiddleExactPos == RailPositions[RailPositions.Length - 1])
                 Velocity = Vector2.Zero;
 
-            Velocity.Y += 9.81f * gravityScale;
+            Velocity.Y += gravity * gravityScale * Engine.Deltatime;
 
             if (grappledEntity == null || grappledEntity.CollideAt(this, grappledEntity.ExactPos + new Vector2(0, 1)))
             { }
@@ -58,7 +59,7 @@ namespace Unnamed
                     if (grappledEntity is Actor a)
                         testPos += a.Velocity * Engine.Deltatime;
 
-                    Velocity += grappledEntity.MiddleExactPos - MiddleExactPos;
+                    Velocity += (grappledEntity.MiddleExactPos - MiddleExactPos) * 60 * Engine.Deltatime;
 
 
 

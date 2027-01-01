@@ -24,8 +24,11 @@ namespace Unnamed
         private const float maxFallSlidingSpeed = 150; //Max Falling Speed while Wall Sliding
         private const float dashSpeed = 200;
 
-        private const float jetpackPowerX = 20;
-        private const float jetpackPowerY = 20;
+        //The accelerations multiplied by 60 were tuned per frame at 60 fps. They are per second so that they slow down with the game
+        private const float gravity = 9.81f * 60;
+        private const float jetpackPowerX = 20 * 60;
+        private const float jetpackPowerY = 20 * 60;
+        private const float swingEndJetpackPower = 10 * 60;
         private const float maxJetpackSpeedX = 170;
         private const float maxJetpackSpeedY = 120;
         private const float maxJetpackTime = 0.5f;
@@ -35,7 +38,7 @@ namespace Unnamed
 
         private const float acceleration = 1500f;
         private const float airAcceleration = 900f;
-        private const float swingAcceleration = 3f; //Swing accel is very low since friction isn't applied
+        private const float swingAcceleration = 3 * 60; //Swing accel is very low since friction isn't applied
         private const float friction = 1200;
         private const float airFriction = 480;
 
@@ -334,7 +337,7 @@ namespace Unnamed
             if (normalMouvement && onGround)
                 Velocity.X = VelocityApproach(acceleration, friction);
             else if (normalMouvement && isAtSwingEnd)
-                Velocity.X += xMoving * swingAcceleration;
+                Velocity.X += xMoving * swingAcceleration * Engine.Deltatime;
             else if (normalMouvement && !onWall)
                 Velocity.X = VelocityApproach(airAcceleration, airFriction);
 
@@ -422,7 +425,7 @@ namespace Unnamed
                         Velocity.Y = 0;
                 }
                 else
-                    Velocity.Y += 9.81f * gravityScale;
+                    Velocity.Y += gravity * gravityScale * Engine.Deltatime;
 
                 if (stateMachine.Is(States.WallSliding))
                     Velocity.Y = Math.Min(Velocity.Y, maxFallSlidingSpeed);
@@ -455,7 +458,7 @@ namespace Unnamed
 
                 if (Velocity.Y >= maxFallingSpeed)
                 {
-                    potentialFallingSpeed += 9.81f * gravityScale;
+                    potentialFallingSpeed += gravity * gravityScale * Engine.Deltatime;
                     potentialFallingSpeed = Math.Min(potentialFallingSpeed, maxPotentialFallingSpeed);
                 }
                 else
@@ -824,7 +827,7 @@ namespace Unnamed
 
                 if (lift < 0)
                 {
-                    lift += 9.81f * gravityScale;
+                    lift += gravity * gravityScale * Engine.Deltatime;
                     if (lift > 0)
                         lift = 0;
                 }
@@ -994,7 +997,7 @@ namespace Unnamed
             if (JetpackDirectionalPowerCoef.Y != 0 && Math.Sign(Velocity.Y) == -Math.Sign(JetpackDirectionalPowerCoef.Y))
                 coef2.Y *= Math.Abs(JetpackDirectionalPowerCoef.Y);
 
-            Vector2 d = dir * coef * coef2 * new Vector2(jetpackPowerX, jetpackPowerY);
+            Vector2 d = dir * coef * coef2 * new Vector2(jetpackPowerX, jetpackPowerY) * Engine.Deltatime;
             d = Vector2.Clamp(d + Velocity, new Vector2(-maxJetpackSpeedX, -maxJetpackSpeedY) * VectorHelper.Abs(coef2), new Vector2(maxJetpackSpeedX, maxFallingSpeed + maxJetpackSpeedY) * VectorHelper.Abs(coef2)) - Velocity;
 
             if (Math.Sign(d.X) != Math.Sign(xMoving))
@@ -1002,10 +1005,11 @@ namespace Unnamed
             if (Math.Sign(d.Y) != Math.Sign(yMoving))
                 d.Y = 0;
 
-            if (isAtSwingEnd && Math.Abs(d.X) < 10)
-                d.X = xMovingRaw * 10;
-            if (isAtSwingEnd && Math.Abs(d.Y) < 10)
-                d.Y = yMovingRaw * 10;
+            float swingEndPower = swingEndJetpackPower * Engine.Deltatime;
+            if (isAtSwingEnd && Math.Abs(d.X) < swingEndPower)
+                d.X = xMovingRaw * swingEndPower;
+            if (isAtSwingEnd && Math.Abs(d.Y) < swingEndPower)
+                d.Y = yMovingRaw * swingEndPower;
 
             Velocity += d;
 
