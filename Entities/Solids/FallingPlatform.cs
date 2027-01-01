@@ -89,11 +89,7 @@ namespace Unnamed
 
         private void Respawn()
         {
-            //A teleport: Move would push or collide on the way
-            foreach (Entity child in Children)
-                child.Pos += initPos - Pos;
-
-            ExactPos = initPos;
+            TeleportWithChildren(initPos);
             Velocity = Vector2.Zero;
             gravityScale = 0;
             previousOnGround = false;

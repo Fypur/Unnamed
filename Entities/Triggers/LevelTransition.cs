@@ -49,7 +49,6 @@ namespace Unnamed
             player.CanMove = false;
             player.Pos = destination;
 
-            //p.UpdateChildrenPos();
             player.CancelJump();
 
             //The target depends on the size the camera will have once zoomed back
@@ -100,7 +99,6 @@ namespace Unnamed
                     p.Pos = respawns[0].RespawnPoint;
 
                 p.RespawnPoint = p.Pos;
-                //p.UpdateChildrenPos();
                 p.CancelJump();
 
                 p.RefillJetpack();

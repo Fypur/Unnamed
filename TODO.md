@@ -47,10 +47,10 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 
 ## Children and parents
 A parent calls `child.Move`, so each child moves like its own type: a plain entity ignores collisions, a collidable `Solid` pushes actors, an `Actor` stops at walls and can be left behind.
-- [ ] Only `Solid` moves its children: the loop in `Actor.Move` is commented out.
-- [ ] Setting `Pos` or `ExactPos` doesn't move the children, so each teleport has to move them by hand, like `FallingPlatform.Respawn`. Add a teleport that takes the children along.
+- [x] `Solid` and `Actor` move their children by the pixels they really moved (`Entity.MoveChildren`).
+- [x] `TeleportWithChildren` sets the position and takes the children along, like `FallingPlatform.Respawn` does. Setting `Pos` or `ExactPos` still doesn't move them.
 - [x] Parents don't check collisions for their children, so the spikes of a falling platform end up in the ground when it lands. That's intended.
-- [ ] Children aren't instantiated, updated, rendered or destroyed with their parent: each has to be in the map by itself. Decide if that's intended.
+- [x] Children are entities of the map like the others, that only move with their parent: that's intended. Destroying the parent destroys its children.
 - [x] The jetpack boost bar shows again: `Player` draws it above itself while jetpacking, instead of a `BoostBar` child that nothing drew.
 - [x] `Sawblade` isn't tagged `Attachable` in LDtk anymore, as `LevelManager` doesn't register it as a possible child.
 
