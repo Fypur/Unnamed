@@ -6,13 +6,11 @@
 
 ## Release
 - [x] Release starts on the title screen.
-- [x] The chapter exits use the level identifiers and switch world at the end of the frame.
-- [ ] Deleting rooms renumbered the levels, but these still have the old names. `Lvl69` is now the ending, so finishing chapter 2 or choosing "Boss" skips chapter 3.
-  - `ToLevel` of the `ChapterTransition`s in LDtk: `Lvl20` -> `Lvl17` (in `Lvl76`) and `Lvl69` -> `Lvl66` (in `Lvl61`).
-  - `ChapterMenu`: `Lvl20` -> `Lvl17` and `Lvl69` -> `Lvl66`.
-  - The Debug start level in `Platformer.cs`: `Lvl70` -> `Lvl67`.
-  - The chase sequences, in LDtk's `ChaseSequence` and in the code: `Lvl65`, `Lvl66`, `Lvl68` and `Lvl71...` are in `Lvl62`, `Lvl63`, `Lvl65` and `Lvl68`. They still work, only the names are misleading.
-  - Saves made before the renumbering continue in the wrong room.
+- [x] The chapter exits name the level to go to and switch world at the end of the frame.
+- [x] The code refers to levels by iid, so renumbering them breaks nothing. The rooms it needs are in `LevelIids`, `ChapterTransition.ToLevel` holds an iid, and the world comes from the level.
+  - A save or the command line can name a level by iid or identifier (`"CurrentLevel": "Lvl17"`). The save's `CurrentWorld` is gone.
+  - A `Ghost` without `Replay` records to `Other/Ghost-<iid>.csv`, without the level identifier.
+- [ ] The chase sequences still have the old names, in LDtk's `ChaseSequence` and in the code: `Lvl65`, `Lvl66`, `Lvl68` and `Lvl71...` are in `Lvl62`, `Lvl63`, `Lvl65` and `Lvl68`. They still work, only the names are misleading.
 - [x] The jetpack pickup is loaded, so chapter 1 gives the jetpack in Release.
 - [ ] The prerelease workflow checks out Fiourp's `main`, which is far behind the `clean` branch Unnamed is developed against. Merge `clean` or set `FIOURP_REF`, and push both repositories.
 - [x] The C# version is the same with every .NET SDK (12, the one of SDK 8 that the workflow installs).

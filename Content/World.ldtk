@@ -15308,7 +15308,7 @@
 			"fieldDefs": [
 				{
 					"identifier": "ToLevel",
-					"doc": null,
+					"doc": "Iid of the level to start the chapter in (its identifier also works, but breaks when the levels are renumbered)",
 					"__type": "String",
 					"uid": 1443,
 					"type": "F_String",
@@ -85751,9 +85751,9 @@
 								"height": 72,
 								"defUid": 1441,
 								"px": [479,72],
-								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "Lvl20", "__tile": null, "defUid": 1443, "realEditorValues": [{
+								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "045434e0-2a00-11ed-abbc-13e1b40eef4d", "__tile": null, "defUid": 1443, "realEditorValues": [{
 									"id": "V_String",
-									"params": ["Lvl20"]
+									"params": ["045434e0-2a00-11ed-abbc-13e1b40eef4d"]
 								}] }],
 								"__worldX": 6503,
 								"__worldY": -2200
@@ -157180,9 +157180,9 @@
 								"height": 184,
 								"defUid": 1441,
 								"px": [431,0],
-								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "Lvl69", "__tile": null, "defUid": 1443, "realEditorValues": [{
+								"fieldInstances": [{ "__identifier": "ToLevel", "__type": "String", "__value": "b1767830-ed50-11ed-bda8-033308489f7a", "__tile": null, "defUid": 1443, "realEditorValues": [{
 									"id": "V_String",
-									"params": ["Lvl69"]
+									"params": ["b1767830-ed50-11ed-bda8-033308489f7a"]
 								}] }],
 								"__worldX": 8015,
 								"__worldY": 960

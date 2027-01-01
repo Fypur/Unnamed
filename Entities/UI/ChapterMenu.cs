@@ -1,4 +1,5 @@
 ﻿using Fiourp;
+using System;
 
 namespace Unnamed
 {
@@ -6,17 +7,17 @@ namespace Unnamed
     {
         protected override MenuNode Build()
             => new Column(
-                CreateChapterButton("Jetpack", "Lvl0", GameWorld.Jetpack),
-                CreateChapterButton("Swing", "Lvl20", GameWorld.Swing),
-                CreateChapterButton("Boss", "Lvl69", GameWorld.Boss),
+                CreateChapterButton("Jetpack", LevelIids.JetpackStart, GameWorld.Jetpack),
+                CreateChapterButton("Swing", LevelIids.SwingStart, GameWorld.Swing),
+                CreateChapterButton("Boss", LevelIids.BossStart, GameWorld.Boss),
                 CreateButton("Back", UI.Back))
             { Gap = RowGap };
 
-        private static Button CreateChapterButton(string name, string level, GameWorld world)
+        private static Button CreateChapterButton(string name, Guid level, GameWorld world)
         {
             bool unlocked = (int)world <= Platformer.WorldsUnlocked;
 
-            Button button = CreateButton(unlocked ? name : "___", () => TitleScreen.StartNewGame(level, world));
+            Button button = CreateButton(unlocked ? name : "___", () => TitleScreen.StartNewGame(level));
             button.Enabled = () => unlocked;
             return button;
         }

@@ -55,10 +55,9 @@ namespace Unnamed
             UI.Open(new MainMenu());
         }
 
-        public static void StartNewGame(string level, GameWorld world)
+        public static void StartNewGame(Guid level)
         {
-            Platformer.InitLevel = level;
-            Platformer.InitWorld = (int)world;
+            Platformer.InitLevel = level.ToString();
             Platformer.Save.CanJetpack = false;
             StartGame();
         }

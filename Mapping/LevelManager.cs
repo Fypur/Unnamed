@@ -31,13 +31,17 @@ namespace Unnamed
             gridSize = world.LoadLevel(0).GetIntGrid("IntGrid").TileSize;
         }
 
-        public static GameWorld FindWorld(string levelIdentifier)
+        //A level can be written as its iid, which never changes, or as its identifier, which is easier to type in a save
+        public static (GameWorld World, Guid Iid) FindLevel(string level)
         {
-            foreach (GameWorld gameWorld in Enum.GetValues<GameWorld>())
-                if (file.LoadWorld(WorldIid(gameWorld)).Levels.Any((level) => level.Identifier == levelIdentifier))
-                    return gameWorld;
+            bool isIid = Guid.TryParse(level, out Guid parsedIid);
 
-            throw new Exception("No level with identifier " + levelIdentifier + " found in any world");
+            foreach (GameWorld gameWorld in Enum.GetValues<GameWorld>())
+                foreach (LDtkLevel ldtkLevel in file.LoadWorld(WorldIid(gameWorld)).Levels)
+                    if (isIid ? ldtkLevel.Iid == parsedIid : ldtkLevel.Identifier == level)
+                        return (gameWorld, ldtkLevel.Iid);
+
+            throw new Exception("No level with iid or identifier " + level + " found in any world");
         }
 
         private static Guid WorldIid(GameWorld gameWorld) => gameWorld switch
@@ -49,8 +53,8 @@ namespace Unnamed
             _ => throw new Exception("World does not exist: " + gameWorld)
         };
 
-        public static Level GetLevel(string identifier)
-            => ConvertLevel(world.LoadLevel(identifier));
+        public static Level GetLevel(Guid iid)
+            => ConvertLevel(world.LoadLevel(iid));
 
         public static Grid BuildWorldGrid()
         {
@@ -268,7 +272,7 @@ namespace Unnamed
 
             foreach (LDtkTypes.Ghost ghost in ldtkLevel.GetEntities<LDtkTypes.Ghost>())
             {
-                string replay = string.IsNullOrEmpty(ghost.Replay) ? $"Other/{ldtkLevel.Identifier}-{ghost.Iid.ToString()[..8]}.csv" : ghost.Replay;
+                string replay = string.IsNullOrEmpty(ghost.Replay) ? $"Other/Ghost-{ghost.Iid}.csv" : ghost.Replay;
                 entities.Add(new Ghost(ghost.Position - ghost.Size * ghost.Pivot, replay));
             }
 
@@ -352,7 +356,7 @@ namespace Unnamed
                 entities.Add(new ChaseBossTrigger(chase.Position, chase.Size, sequenceID, path, targets));
             }
 
-            return new Level(ldtkLevel.Identifier, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
+            return new Level(ldtkLevel.Iid, ldtkLevel.Identifier, ldtkLevel.Position.ToVector2(), ldtkLevel.Size.ToVector2(), entities, GetPlayerSpawn(ldtkLevel));
         }
 
         private static void AddClosingGate(LDtkTypes.ClosingGate closingGate, List<Entity> entities)
@@ -415,16 +419,16 @@ namespace Unnamed
                 switch (neighbourRef.Dir)
                 {
                     case "w":
-                        entities.Add(new LevelTransition(new Vector2(level.WorldX - 1, top), new Vector2(transitionThickness, height), neighbour.Identifier, Direction.Left));
+                        entities.Add(new LevelTransition(new Vector2(level.WorldX - 1, top), new Vector2(transitionThickness, height), neighbour.Iid, Direction.Left));
                         break;
                     case "e":
-                        entities.Add(new LevelTransition(new Vector2(right - 1, top), new Vector2(transitionThickness, height), neighbour.Identifier, Direction.Right));
+                        entities.Add(new LevelTransition(new Vector2(right - 1, top), new Vector2(transitionThickness, height), neighbour.Iid, Direction.Right));
                         break;
                     case "n":
-                        entities.Add(new LevelTransition(new Vector2(left, level.WorldY - 1), new Vector2(width, transitionThickness), neighbour.Identifier, Direction.Up));
+                        entities.Add(new LevelTransition(new Vector2(left, level.WorldY - 1), new Vector2(width, transitionThickness), neighbour.Iid, Direction.Up));
                         break;
                     case "s":
-                        entities.Add(new LevelTransition(new Vector2(left, bottom - 1), new Vector2(width, transitionThickness), neighbour.Identifier, Direction.Down));
+                        entities.Add(new LevelTransition(new Vector2(left, bottom - 1), new Vector2(width, transitionThickness), neighbour.Iid, Direction.Down));
                         levelsBelow.Add(neighbour);
                         break;
                 }

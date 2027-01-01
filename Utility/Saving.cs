@@ -8,8 +8,7 @@ namespace Unnamed
     public class SaveData
     {
         public int? WorldUnlocked { get; set; }
-        public string CurrentLevel { get; set; }
-        public int? CurrentWorld { get; set; }
+        public string CurrentLevel { get; set; } //Iid or identifier of the level
         public bool? CanJetpack { get; set; }
         public Guid[] CollectedEntities { get; set; }
         public int? ScreenSize { get; set; }
@@ -81,8 +80,7 @@ namespace Unnamed
             return new SaveData()
             {
                 WorldUnlocked = 0,
-                CurrentLevel = GameState.FirstLevel,
-                CurrentWorld = 0,
+                CurrentLevel = LevelIids.JetpackStart.ToString(),
                 CanJetpack = false,
                 CollectedEntities = Array.Empty<Guid>(),
                 ScreenSize = 4,

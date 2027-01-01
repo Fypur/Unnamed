@@ -51,9 +51,8 @@ namespace Unnamed
 #endif
 
         public const int MaxWorlds = 3;
-        public static string InitLevel = "Lvl0";
+        public static string InitLevel; //Iid or identifier of the level
         public static string LevelArgument;
-        public static int InitWorld = 0;
         public static int WorldsUnlocked = 0;
         public static SaveData Save;
 
@@ -85,8 +84,7 @@ namespace Unnamed
             BloomFilter.BloomPreset = BloomFilter.BloomPresets.SuperWide;
 
 #if DEBUG
-            InitLevel = LevelArgument ?? "Lvl70";
-            InitWorld = (int)LevelManager.FindWorld(InitLevel);
+            InitLevel = LevelArgument ?? LevelIids.DebugStart.ToString();
             WorldsUnlocked = 3;
             StartGame();
 
@@ -399,7 +397,8 @@ namespace Unnamed
             Engine.CurrentMap = map;
             Platformer.GameCam.Size = GameDefaultSize;
 
-            GameState.StartWorld((GameWorld)InitWorld, InitLevel);
+            (GameWorld initWorld, Guid initLevel) = LevelManager.FindLevel(InitLevel);
+            GameState.StartWorld(initWorld, initLevel);
 
             BackgroundTile = (ParallaxBackground)Engine.CurrentMap.Instantiate(new ParallaxBackground(new Sprite[] { new Sprite(DataManager.Textures["bg/bg2/Layer 1"]), new Sprite(DataManager.Textures["bg/bg2/Layer 2"]), new Sprite(DataManager.Textures["bg/bg2/Layer 3"]), new Sprite(DataManager.Textures["bg/bg2/Layer 4"]), new Sprite(DataManager.Textures["bg/bg2/Layer 5"]) }, new float[] { 0, 0.05f, 0.1f, 0.15f, 0.2f }));
 
@@ -415,12 +414,9 @@ namespace Unnamed
                 Music = Audio.PlayEvent("Soundtrack/MusicAtmo");
             else if (LevelManager.CurrentWorld == GameWorld.Boss)
             {
-                if (int.TryParse(InitLevel.Substring(InitLevel.Length - 2), out int last) && (last == 69 || last == 70 || last == 72))
-                {
-                    if (last != 72)
-                        Music = Audio.PlayEvent("Soundtrack/Prefight");
-                }
-                else
+                if (initLevel == LevelIids.BossStart || initLevel == LevelIids.BeforeBoss)
+                    Music = Audio.PlayEvent("Soundtrack/Prefight");
+                else if (initLevel != LevelIids.Ending)
                     Music = Audio.PlayEvent("Soundtrack/Chase");
 
             }
@@ -454,7 +450,6 @@ namespace Unnamed
         public static void LoadWorldSave(SaveData save)
         {
             InitLevel = save.CurrentLevel;
-            InitWorld = save.CurrentWorld.Value;
             WorldsUnlocked = save.WorldUnlocked.Value;
 
             Save = save;

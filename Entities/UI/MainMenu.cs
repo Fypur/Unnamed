@@ -11,10 +11,10 @@ namespace Unnamed
         {
             List<MenuNode> rows = new();
 
-            if (Platformer.Save.CurrentLevel != GameState.FirstLevel)
+            if (LevelManager.FindLevel(Platformer.Save.CurrentLevel).Iid != LevelIids.JetpackStart)
                 rows.Add(CreateButton("Continue", TitleScreen.ContinueGame));
 
-            rows.Add(CreateButton("New Game", () => TitleScreen.StartNewGame(GameState.FirstLevel, GameWorld.Jetpack)));
+            rows.Add(CreateButton("New Game", () => TitleScreen.StartNewGame(LevelIids.JetpackStart)));
             rows.Add(CreateButton("Chapter Select", () => UI.Open(new ChapterMenu())));
             rows.Add(CreateButton("Options", () => UI.Open(new OptionsMenu())));
             rows.Add(CreateButton("Quit", Platformer.Instance.Exit));

@@ -8,8 +8,6 @@ namespace Unnamed
 {
     public static class GameState
     {
-        public const string FirstLevel = "Lvl0";
-
         public static Level CurrentLevel { get; private set; }
         public static Grid CurrentGrid { get; private set; }
         public static bool ChangingLevel { get; private set; }
@@ -20,15 +18,15 @@ namespace Unnamed
         private static List<Entity> keptUntilLevelChange = new();
         private static Action pendingLoad;
 
-        public static void StartWorld(GameWorld world, string levelIdentifier)
+        public static void StartWorld(GameWorld world, Guid levelIid)
         {
             LevelManager.LoadWorld(world);
             LoadGrid();
 
-            CurrentLevel = LevelManager.GetLevel(levelIdentifier);
+            CurrentLevel = LevelManager.GetLevel(levelIid);
 
             if (CurrentLevel.PlayerSpawn is not Vector2 spawn)
-                throw new Exception($"Level {levelIdentifier} has no InitPlayerSpawn or RespawnArea to start from");
+                throw new Exception($"Level {CurrentLevel.Identifier} has no InitPlayerSpawn or RespawnArea to start from");
 
             Engine.CurrentMap.Instantiate(new Player(spawn));
             CurrentLevel.Load();
@@ -46,12 +44,12 @@ namespace Unnamed
                 CurrentLevel.Unload();
                 Engine.CurrentMap.ProcessEntityChanges();
 
-                EnterRebuiltLevel(CurrentLevel.Identifier);
+                EnterRebuiltLevel(CurrentLevel.Iid);
                 onLoaded?.Invoke();
             };
         }
 
-        public static void SwitchToLevel(string levelIdentifier, Action onLoaded = null)
+        public static void SwitchToLevel(Guid levelIid, Action onLoaded = null)
         {
             pendingLoad += () =>
             {
@@ -60,7 +58,7 @@ namespace Unnamed
                 CurrentLevel.Unload();
                 Engine.CurrentMap.ProcessEntityChanges();
 
-                EnterRebuiltLevel(levelIdentifier);
+                EnterRebuiltLevel(levelIid);
                 SetCameraBounds(CurrentLevel);
                 onLoaded?.Invoke();
             };
@@ -70,7 +68,7 @@ namespace Unnamed
         {
             pendingLoad += () =>
             {
-                string levelIdentifier = CurrentLevel.Identifier;
+                Guid levelIid = CurrentLevel.Iid;
 
                 CurrentLevel.Unload();
                 Engine.CurrentMap.Destroy(CurrentGrid);
@@ -78,7 +76,7 @@ namespace Unnamed
 
                 LevelManager.LoadWorld(LevelManager.CurrentWorld);
                 LoadGrid();
-                EnterRebuiltLevel(levelIdentifier);
+                EnterRebuiltLevel(levelIid);
                 SetCameraBounds(CurrentLevel);
                 onLoaded?.Invoke();
             };
@@ -97,8 +95,7 @@ namespace Unnamed
         {
             Saving.SaveAndLoad(new SaveData()
             {
-                CurrentLevel = CurrentLevel.Identifier,
-                CurrentWorld = (int)LevelManager.CurrentWorld,
+                CurrentLevel = CurrentLevel.Iid.ToString(),
                 WorldUnlocked = Platformer.WorldsUnlocked,
                 CanJetpack = Platformer.Player.CanJetpack,
                 CollectedEntities = CollectedEntityIids.ToArray(),
@@ -116,8 +113,7 @@ namespace Unnamed
         {
             Saving.SaveAndLoad(new SaveData()
             {
-                CurrentLevel = FirstLevel,
-                CurrentWorld = (int)GameWorld.Jetpack,
+                CurrentLevel = LevelIids.JetpackStart.ToString(),
                 CanJetpack = false,
                 CollectedEntities = Array.Empty<Guid>(),
             });
@@ -137,14 +133,14 @@ namespace Unnamed
             };
         }
 
-        public static Level BeginLevelChange(string levelIdentifier, out Action finish)
+        public static Level BeginLevelChange(Guid levelIid, out Action finish)
         {
             Level oldLevel = CurrentLevel;
             List<Entity> kept = new(keptUntilLevelChange);
             keptUntilLevelChange.Clear();
 
             ChangingLevel = true;
-            CurrentLevel = LevelManager.GetLevel(levelIdentifier);
+            CurrentLevel = LevelManager.GetLevel(levelIid);
             CurrentLevel.Load();
 
             finish = () =>
@@ -205,9 +201,9 @@ namespace Unnamed
             Engine.CurrentMap.Instantiate(CurrentGrid);
         }
 
-        private static void EnterRebuiltLevel(string levelIdentifier)
+        private static void EnterRebuiltLevel(Guid levelIid)
         {
-            CurrentLevel = LevelManager.GetLevel(levelIdentifier);
+            CurrentLevel = LevelManager.GetLevel(levelIid);
             CurrentLevel.Load();
             Engine.CurrentMap.ProcessEntityChanges();
         }

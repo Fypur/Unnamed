@@ -7,10 +7,10 @@ namespace Unnamed
     public class LevelTransition : PlayerTrigger
     {
         public Direction Direction;
-        public string ToLevel;
+        public Guid ToLevel;
         private const float transitionTime = 1f;
 
-        public LevelTransition(Vector2 position, Vector2 size, string toLevel, Direction dir)
+        public LevelTransition(Vector2 position, Vector2 size, Guid toLevel, Direction dir)
             : base(position, size, null)
         {
             ToLevel = toLevel;
@@ -83,7 +83,7 @@ namespace Unnamed
             }));
         }
 
-        public static void InstaTransition(string toLevel)
+        public static void InstaTransition(Guid toLevel)
         {
             GameState.SwitchToLevel(toLevel, () =>
             {

@@ -5,7 +5,7 @@ namespace Unnamed
 {
     public class ChapterTransition : PlayerTrigger
     {
-        public string ToLevel;
+        public string ToLevel; //Iid or identifier of the level
 
         public ChapterTransition(Vector2 position, Vector2 size, string toLevel)
             : base(position, size, null)
@@ -28,12 +28,11 @@ namespace Unnamed
 
         private void FinishChapter()
         {
-            GameWorld toWorld = LevelManager.FindWorld(ToLevel);
+            (GameWorld toWorld, Guid toLevel) = LevelManager.FindLevel(ToLevel);
 
             Saving.SaveAndLoad(new SaveData()
             {
-                CurrentLevel = ToLevel,
-                CurrentWorld = (int)toWorld,
+                CurrentLevel = toLevel.ToString(),
                 WorldUnlocked = Math.Max(Platformer.WorldsUnlocked, (int)toWorld),
                 CanJetpack = toWorld == GameWorld.Boss || toWorld == GameWorld.SwingJetpack,
             });
