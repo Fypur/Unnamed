@@ -22,7 +22,7 @@
 `LevelManager` only loads part of what the old `Levels.cs` did. The old code is in git: `git show 8414bd4:Utility/Levels.cs`.
 - [x] `Key` is dropped from `World.ldtk`.
 - [x] `Cage` is dropped from `World.ldtk`.
-- [ ] `SwingAttachedPlatform` has no placements but is still defined in `World.ldtk`.
+- [x] `SwingAttachedPlatform`, which had no placements, is dropped from `World.ldtk`.
 - [ ] `RAM` is deleted and the `Collectable` placements are gone from `World.ldtk`, so the `Collectable` base class is unused. Remove it or add a new collectable.
 - [x] `CameraOffset` lost its `Override` option, and the field is deleted from the LDtk entity.
 - [x] The camera zooms back to 320 with each room change. Leaving a `CamZoom` zooms to its level's `CamWidth` (480 in `Boss3`, 320 elsewhere).
