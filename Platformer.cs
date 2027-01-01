@@ -14,10 +14,14 @@ namespace Unnamed
         public static GraphicsDeviceManager GraphicsManager;
         private static GameRenderer renderer;
 
-        public static bool Paused;
+        //The world stops during a pause and a freeze: only the camera, the UI and the audio keep running
+        public static bool Paused { get; private set; }
+        public static bool CanPause = true;
+        private static float freezeTimeLeft;
+        public static bool WorldStopped => Paused || freezeTimeLeft > 0;
+        private static bool worldWasStopped;
+        private static Input.State lastWorldInput;
         private static readonly ControlList pauseControls = new ControlList(Keys.Escape, Buttons.Start);
-        private static Input.State inputBeforePause;
-        private static bool justUnpaused;
 
         public static Player Player;
         public static bool InGame => GameState.CurrentLevel != null;
@@ -28,13 +32,9 @@ namespace Unnamed
         public static EventInstance WindAmbience;
         public static ParallaxBackground BackgroundTile;
         public static float TimeScale = 1;
-        public static bool CanPause = true;
         public static bool InputLocked = false;
         public static float Brightness = 1;
         public static Input.State? HeldInput;
-        private static Timer freezeTimer;
-        private static bool freezePaused;
-        private static Input.State freezeState;
 
         public static Vector2 GameDefaultSize = new Vector2(320, 180);
 
@@ -104,6 +104,14 @@ namespace Unnamed
                 SaveOptions();
             }
 
+            if (InGame && !Paused && freezeTimeLeft > 0)
+                freezeTimeLeft -= Engine.Deltatime;
+
+            bool worldRuns = InGame && !WorldStopped;
+            if (worldRuns && worldWasStopped)
+                Input.OldState = lastWorldInput;
+            worldWasStopped = !worldRuns;
+
             Input.State currentState = Input.CurrentState;
             Input.State oldState = Input.OldState;
 
@@ -119,26 +127,22 @@ namespace Unnamed
                 Input.OldState = held;
             }
 
-            if (!Paused && InGame)
+            if (worldRuns)
             {
-#if DEBUG
-                GhostRecorder.Update();
-#endif
-                freezeTimer?.Update();
+                Engine.CurrentMap.Update();
+                lastWorldInput = currentState;
+            }
 
-                if (!freezePaused)
-                    Engine.CurrentMap.Update();
-
+            if (InGame && !Paused)
                 Platformer.GameCam.Update();
 
-                if (!freezePaused)
-                    Engine.CurrentMap.LateUpdate();
-            }
+            if (worldRuns)
+                Engine.CurrentMap.LateUpdate();
 
             Input.CurrentState = currentState;
             Input.OldState = oldState;
 
-            UI.Update((float)gameTime.ElapsedGameTime.TotalSeconds, Paused || freezePaused);
+            UI.Update((float)gameTime.ElapsedGameTime.TotalSeconds, WorldStopped);
             GameState.ProcessPendingLoads();
 
             if (!Paused && InGame)
@@ -148,14 +152,10 @@ namespace Unnamed
             DebugTools.Update();
 #endif
 
-            if (justUnpaused)
-                Input.OldState = inputBeforePause; //To notice what was released during the pause
-            else if (IsActive)
+            if (IsActive)
                 Input.UpdateOldState();
             else
                 Input.OldState = new Input.State();
-
-            justUnpaused = false;
 
 
             Audio.Update();
@@ -234,9 +234,8 @@ namespace Unnamed
             GameState.Reset();
 
             Platformer.CanPause = true;
-            freezePaused = false;
-            freezeTimer = null;
-            justUnpaused = false;
+            freezeTimeLeft = 0;
+            worldWasStopped = false;
 
             Audio.StopEvent(Music);
             Audio.StopEvent(WindAmbience);
@@ -293,7 +292,6 @@ namespace Unnamed
                 return;
 
             Paused = true;
-            inputBeforePause = Input.OldState;
             Audio.GetBus("Sound effects").setPaused(true);
             Input.IgnorePressedUntilReleased();
             UI.Open(new PauseMenu());
@@ -302,7 +300,6 @@ namespace Unnamed
         public static void Unpause()
         {
             Paused = false;
-            justUnpaused = true;
             Audio.GetBus("Sound effects").setPaused(false);
             Input.IgnorePressedUntilReleased();
         }
@@ -315,15 +312,8 @@ namespace Unnamed
             base.EndRun();
         }
 
+        //Stops the world for a moment, the time of an impact
         public static void Freeze(float time)
-        {
-            freezePaused = true;
-            freezeTimer = new Timer(time, null, () =>
-            {
-                freezePaused = false;
-                Input.OldState = freezeState;
-            }, false);
-            freezeState = Input.CurrentState;
-        }
+            => freezeTimeLeft = time;
     }
 }

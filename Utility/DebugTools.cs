@@ -46,6 +46,9 @@ namespace Unnamed
             if (Platformer.Paused || !Platformer.InGame)
                 return;
 
+            if (!Platformer.WorldStopped)
+                GhostRecorder.Update();
+
             if (Input.GetKeyDown(Keys.B))
                 Debug.Clear();
 
