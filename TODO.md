@@ -73,7 +73,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] `ParticleType.Copy` and `CopyFrom` copy `CustomRender` and `CustomUpdate`, so the copies of `Explosion` have its glow too.
 - [x] The white bar when leaving a swing is as visible as the one of `JetpackPickUp`.
 - [x] The jetpack particles' glow is visible.
-- [ ] The dotted line from a swinging point to the player (`SwingingPoint.Render`) does a raycast every frame, even when the point is off screen. Cull it like the perimeter.
+- [x] The dotted line from a swinging point to the player is only checked when the point's perimeter is on screen, and its raycast only when the player is in reach.
 
 ## Found by playing every room automatically
 - [x] The lights are drawn at the right scale and place when the camera isn't 320 wide.

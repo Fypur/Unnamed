@@ -164,10 +164,16 @@ namespace Unnamed
             GetComponent<CircleLight>().Visible = true;
             base.Render();
 
-            if (Platformer.Player != null && !swinged && !Raycast.FastRay(MiddleExactPos, Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize, GameState.CurrentGrid.GridCollider).Hit && Vector2.Distance(MiddleExactPos, Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize) < MaxSwingDistance)
-                Drawing.DrawDottedLine(MiddlePos, Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize, new Color(Color.DeepSkyBlue * (40f / 255), 255), 1, 4, 4);
-
+            //The player is on screen, so they can only be in reach when the perimeter is
             bool perimeterOnScreen = Collision.RectCircle(Engine.Cam.ViewBounds, MiddlePos, MaxSwingDistance);
+
+            if (perimeterOnScreen && Platformer.Player != null && !swinged)
+            {
+                Vector2 playerMiddle = Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize;
+                if (Vector2.Distance(MiddleExactPos, playerMiddle) < MaxSwingDistance && !Raycast.FastRay(MiddleExactPos, playerMiddle, GameState.CurrentGrid.GridCollider).Hit)
+                    Drawing.DrawDottedLine(MiddlePos, playerMiddle, new Color(Color.DeepSkyBlue * (40f / 255), 255), 1, 4, 4);
+            }
+
             if (perimeterOnScreen)
             {
                 if (polygon == null || MiddlePos != polygonMiddle)
