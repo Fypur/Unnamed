@@ -127970,25 +127970,6 @@
 						"gridTiles": [],
 						"entityInstances": [
 							{
-								"__identifier": "InvisibleWall",
-								"__grid": [46,0],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#80C8E7",
-								"iid": "e156c959-0614-11f2-9d56-fe2d2de9e578",
-								"width": 80,
-								"height": 8,
-								"defUid": 1448,
-								"px": [368,0],
-								"fieldInstances": [
-									{ "__identifier": "OffsetX", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1450, "realEditorValues": [] },
-									{ "__identifier": "OffsetY", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1451, "realEditorValues": [] }
-								],
-								"__worldX": 6272,
-								"__worldY": 864
-							},
-							{
 								"__identifier": "JumpThru",
 								"__grid": [31,9],
 								"__pivot": [0,0],
@@ -187519,25 +187500,6 @@
 						"overrideTilesetUid": null,
 						"gridTiles": [],
 						"entityInstances": [
-							{
-								"__identifier": "InvisibleWall",
-								"__grid": [0,1],
-								"__pivot": [0,0],
-								"__tags": ["Special"],
-								"__tile": null,
-								"__smartColor": "#80C8E7",
-								"iid": "e15ee550-0614-11f2-bcd1-fe2d2de9e578",
-								"width": 168,
-								"height": 16,
-								"defUid": 1448,
-								"px": [0,8],
-								"fieldInstances": [
-									{ "__identifier": "OffsetX", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1450, "realEditorValues": [] },
-									{ "__identifier": "OffsetY", "__type": "Int", "__value": 0, "__tile": null, "defUid": 1451, "realEditorValues": [] }
-								],
-								"__worldX": 2608,
-								"__worldY": 200
-							},
 							{
 								"__identifier": "FallingPlatform",
 								"__grid": [0,1],
