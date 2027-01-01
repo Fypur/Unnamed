@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Unnamed.Bloom;
 
 namespace Unnamed
 {
@@ -14,10 +13,7 @@ namespace Unnamed
     {
         public static Platformer Instance;
         public static GraphicsDeviceManager GraphicsManager;
-        public static RenderTarget2D RenderTarget => Engine.RenderTarget;
-        public static RenderTarget2D SecondRenderTarget;
-        public static RenderTarget2D BgRenderTarget;
-        public static RenderTarget2D FinalRenderTarget;
+        private static GameRenderer renderer;
 
         public static bool Paused;
         private static readonly ControlList pauseControls = new ControlList(Keys.Escape, Buttons.Start);
@@ -32,7 +28,6 @@ namespace Unnamed
         public static EventInstance Music;
         public static EventInstance WindAmbience;
         public static ParallaxBackground BackgroundTile;
-        public static BloomFilter BloomFilter;
         public static float TimeScale = 1;
         public static bool CanPause = true;
         public static bool InputLocked = false;
@@ -73,15 +68,8 @@ namespace Unnamed
 
             base.Initialize();
 
-            GameCam = new GameCamera(Vector2.Zero, RenderTarget.Width, RenderTarget.Height);
-
-            BgRenderTarget = new RenderTarget2D(RenderTarget.GraphicsDevice, RenderTarget.Width, RenderTarget.Height, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
-            SecondRenderTarget = new RenderTarget2D(RenderTarget.GraphicsDevice, 1280, 720, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
-            FinalRenderTarget = new RenderTarget2D(RenderTarget.GraphicsDevice, 1280, 720, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
-
-            BloomFilter = new BloomFilter();
-            BloomFilter.Load(Engine.Graphics.GraphicsDevice, Content, RenderTarget.Width, RenderTarget.Height);
-            BloomFilter.BloomPreset = BloomFilter.BloomPresets.SuperWide;
+            GameCam = new GameCamera(Vector2.Zero, Engine.RenderTarget.Width, Engine.RenderTarget.Height);
+            renderer = new GameRenderer(GraphicsDevice, Content);
 
 #if DEBUG
             InitLevel = LevelArgument ?? LevelIids.DebugStart.ToString();
@@ -254,13 +242,13 @@ namespace Unnamed
         protected override void Draw(GameTime gameTime)
         {
             if (InGame)
-                DrawGame();
+                renderer.Draw();
 
             GraphicsDevice.SetRenderTarget(null);
             GraphicsDevice.Clear(Color.Black);
 
             if (InGame)
-                DrawGameOnScreen();
+                renderer.DrawToScreen(Brightness);
 
             UI.Render();
 
@@ -272,123 +260,6 @@ namespace Unnamed
             Drawing.End();
 
             base.Draw(gameTime);
-        }
-
-        private void DrawGame()
-        {
-            Particles.WaterFall.Color = new Color(Color.LightSkyBlue * (40f / 255), 255);
-            GraphicsDevice.SetRenderTarget(Engine.PrimitivesRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-            GraphicsDevice.SetRenderTarget(Engine.LightsRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-            GraphicsDevice.SetRenderTarget(RenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-            GraphicsDevice.Clear(new Color(0, 0, 0, 0));
-            GraphicsDevice.SetRenderTarget(SecondRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-            GraphicsDevice.SetRenderTarget(FinalRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-            GraphicsDevice.SetRenderTarget(BgRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-
-
-            GraphicsDevice.SetRenderTarget(BgRenderTarget);
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
-
-            BackgroundTile?.Render();
-
-            Drawing.End();
-
-
-            GraphicsDevice.SetRenderTarget(RenderTarget);
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, GameCam.ViewMatrix);
-
-
-            Drawing.BeginPrimitives(Engine.PrimitivesRenderTarget);
-
-            Engine.CurrentMap.Render();
-
-            Drawing.EndPrimitives();
-
-            Drawing.End();
-
-            Drawing.BeginPrimitives(Engine.LightsRenderTarget, null, BlendState.Opaque, false, null);
-            Lighting.FlushLights(GameState.CurrentGrid.GridCollider);
-            Drawing.EndPrimitives();
-
-
-
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, GameCam.ViewMatrix);
-
-            Drawing.DebugPoint(1, 1);
-
-            Drawing.DebugEvents();
-
-            Drawing.End();
-
-
-            GraphicsDevice.SetRenderTarget(FinalRenderTarget);
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
-
-            Drawing.Draw(BgRenderTarget, Vector2.Zero, null, Color.White, 0, Vector2.Zero, Vector2.One * FinalRenderTarget.Width / BackgroundTile.Width, SpriteEffects.None, 0);
-            Drawing.Draw(RenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, new Vector2(FinalRenderTarget.Width, FinalRenderTarget.Height) / Platformer.GameCam.Size, SpriteEffects.None, 0);
-            Drawing.Draw(Engine.PrimitivesRenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, new Vector2(FinalRenderTarget.Width, FinalRenderTarget.Height) / Platformer.GameCam.Size, SpriteEffects.None, 0);
-
-            Drawing.End();
-
-
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, null, null, GameCam.ViewMatrix * Matrix.CreateScale((float)FinalRenderTarget.Width / Platformer.GameCam.Width));
-            Lighting.DrawAllLights();
-            Drawing.End();
-
-
-            //VIGNETTE
-            GraphicsDevice.SetRenderTarget(SecondRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-
-            DataManager.PixelShaders["Vignette"].Parameters["extent"].SetValue(0.4f);
-            DataManager.PixelShaders["Vignette"].Parameters["strength"].SetValue(25f);
-
-            //Drawing.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, DataManager.PixelShaders["Vignette"], null);
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, null, null, null);
-
-            Drawing.Draw(FinalRenderTarget, Vector2.Zero, Color.White);
-
-            Drawing.End();
-
-
-
-            //BLOOM
-            BloomFilter.BloomThreshold = 0.4f;
-            BloomFilter.BloomStreakLength = 0.4f;
-            BloomFilter.BloomStrengthMultiplier = 0.55f;
-
-            GraphicsDevice.SetRenderTarget(FinalRenderTarget);
-            GraphicsDevice.Clear(Color.Transparent);
-
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, null, null, null, null);
-
-            Texture2D bloomTexture = BloomFilter.Draw(SecondRenderTarget, SecondRenderTarget.Width, SecondRenderTarget.Height);
-            GraphicsDevice.SetRenderTarget(FinalRenderTarget); //For some damn reason man don't change back the render target
-            Drawing.Draw(bloomTexture, Vector2.Zero);
-            Drawing.Draw(SecondRenderTarget, Vector2.Zero, Color.White);
-
-
-
-            Drawing.End();
-        }
-
-        private void DrawGameOnScreen()
-        {
-            Drawing.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, null, null, null, null);
-
-            Drawing.Draw(FinalRenderTarget, Screen.Bounds, Color.Lerp(Color.Black, Color.White, Brightness));
-            //Drawing.Draw(BgRenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
-            //Drawing.Draw(RenderTarget, Vector2.Zero, null, Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
-            //Drawing.Draw(RenderTarget, Vector2.Zero, new Rectangle(0, 0, Platformer.GameCam.Width, Platformer.GameCam.Height), Color.White, 0, Vector2.Zero, Engine.ScreenSize / Platformer.GameCam.Size, SpriteEffects.None, 0);
-            //Drawing.Draw(Engine.LightsRenderTarget, new Rectangle(new Point(0, 0), new Point(3000, 3000)), Color.White);
-
-            Drawing.End();
         }
 
         public static void StartGame()
@@ -515,7 +386,7 @@ namespace Unnamed
         protected override void EndRun()
         {
             Audio.Finish();
-            BloomFilter.Dispose();
+            renderer.Dispose();
 
             base.EndRun();
         }

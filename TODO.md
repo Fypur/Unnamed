@@ -2,7 +2,8 @@
 
 ## Platformer cleanup
 - [ ] Move the things that don't belong out of `Platformer.cs`. It is used from 29 files (`Platformer.GameCam` 59 times, `Platformer.Player` 36 times).
-- [ ] Split the render pipeline out of `Platformer`. It's in `DrawGame` for now.
+- [x] The render pipeline is in `GameRenderer`: the background, the world and its lights are composed, then go through a list of `PostEffect` (the vignette, then the bloom).
+- [ ] The vignette was turned off while working on the camera zoom, as it didn't look right once zoomed. It's back on: check it in the rooms that zoom (`CamZoom`, `Boss3`).
 
 ## Release
 - [x] Release starts on the title screen.

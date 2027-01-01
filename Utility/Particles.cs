@@ -59,7 +59,7 @@ namespace Unnamed
 
         public static readonly ParticleType WaterFall = new ParticleType()
         {
-            Color = new Color(Color.LightSkyBlue, 100),
+            Color = new Color(Color.LightSkyBlue * (40f / 255), 255),
             Size = 1,
             SizeRange = 0,
             LifeMin = 0.5f,
