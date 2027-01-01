@@ -11,7 +11,7 @@ namespace Unnamed
         private Types type;
         private Rectangle triggerBounds;
         private Guid iid;
-        private SpecialTrigger trigger;
+        private CallbackTrigger trigger;
 
         public TriggeredDecal(Vector2 position, int width, int height, Types type, Rectangle triggerBounds, Guid iid)
             : base(position, width, height, new Sprite())
@@ -34,7 +34,7 @@ namespace Unnamed
                 return;
             }
 
-            trigger = new SpecialTrigger(triggerBounds.Location.ToVector2(), triggerBounds.Size.ToVector2(), (player) => OnTriggered());
+            trigger = new CallbackTrigger(triggerBounds.Location.ToVector2(), triggerBounds.Size.ToVector2(), (player) => OnTriggered());
             Engine.CurrentMap.Instantiate(trigger);
         }
 

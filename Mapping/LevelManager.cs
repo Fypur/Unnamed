@@ -365,7 +365,7 @@ namespace Unnamed
             ClosingGate gate = new ClosingGate(closingGate.Position, closingGate.Width(), closingGate.Height(), closingGate.Iid);
 
             Vector2 triggerPos = closingGate.TriggerTopLeft - new Vector2(gridSize / 2);
-            SpecialTrigger trigger = new SpecialTrigger(triggerPos, closingGate.TriggerBottomRight - closingGate.TriggerTopLeft, null);
+            CallbackTrigger trigger = new CallbackTrigger(triggerPos, closingGate.TriggerBottomRight - closingGate.TriggerTopLeft, null);
             trigger.OnTriggerEnterAction = (player) =>
             {
                 gate.Close();

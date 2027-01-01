@@ -23,12 +23,12 @@ namespace Unnamed
         private bool previousOnGround;
         private Vector2 initPos;
 
-        private SpecialTrigger trig;
+        private CallbackTrigger trig;
 
         public FallingPlatform(Vector2 position, int width, int height, bool respawning)
             : base(position, width, height)
         {
-            trig = new SpecialTrigger(position - Vector2.UnitY, width, 1, null);
+            trig = new CallbackTrigger(position - Vector2.UnitY, width, 1, null);
             trig.OnTriggerEnterAction = (entity) => { Fall(); trig.Active = false; };
 
             Dust.Acceleration = -Vector2.UnitY * 100;

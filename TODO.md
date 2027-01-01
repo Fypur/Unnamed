@@ -99,7 +99,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] Type 9: `JetpackPickUp`.
 - [x] Types 4, 11 and 12: `ChaseBossTrigger` for the chases, `CutsceneTrigger` for the cutscenes.
 - [x] Types 0, 1 and 100 were dead and are dropped.
-- [ ] Consider renaming the C# `SpecialTrigger` class, which is a generic callback trigger used by `StreetLight`, `TriggeredDecal`, `FallingPlatform` and the closing gates.
+- [x] The C# `SpecialTrigger` class, a generic trigger calling back when the player enters it, is renamed `CallbackTrigger`.
 
 ## Chase boss and cutscenes
 The old code is in git: `git show 8414bd4:Entities/Actors/Boss/ChaseBoss.cs` and `git show 8414bd4:Entities/Triggers/EndCinematic.cs`.

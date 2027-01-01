@@ -33,7 +33,7 @@ namespace Unnamed
 
             if (turnOffRect is Rectangle r)
             {
-                SpecialTrigger v = new SpecialTrigger(r.Location.ToVector2(), r.Size.ToVector2(), null);
+                CallbackTrigger v = new CallbackTrigger(r.Location.ToVector2(), r.Size.ToVector2(), null);
                 v.OnTriggerEnterAction = (entity) =>
                 {
                     Sprite.Play("blink");
