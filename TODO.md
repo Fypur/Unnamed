@@ -97,7 +97,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] Type 5: `PushingFire`, also turned on by the boss when it breaks the exit.
 - [x] Type 10: `Ghost`. To record one in Debug: place a `Ghost`, press G in its room, play, press G again.
 - [x] Type 9: `JetpackPickUp`.
-- [x] Types 4, 11 and 12: `ChaseBossTrigger` for the chases, `CutsceneTrigger` for the cutscenes. Only `JetpackStolen` doesn't play, see below.
+- [x] Types 4, 11 and 12: `ChaseBossTrigger` for the chases, `CutsceneTrigger` for the cutscenes.
 - [x] Types 0, 1 and 100 were dead and are dropped.
 - [ ] Consider renaming the C# `SpecialTrigger` class, which is a generic callback trigger used by `StreetLight`, `TriggeredDecal`, `FallingPlatform` and the closing gates.
 
@@ -116,7 +116,7 @@ Where is in LDtk, what and when is in code:
 - [x] `Ending` (`Lvl69`): the player's run and jump, a fade to black, then the main menu.
 - [x] `Ending`: the credits.
 - [x] "Continue" doesn't replay the ending once it's finished.
-- [ ] `JetpackStolen` (`Lvl76`, chapter 1): uses the chase boss and needs text. Use its `Positions` instead of the old hardcoded `6330, -2172`.
+- [x] `JetpackStolen` (`Lvl76`): the chase boss throws the player and the jetpack falls. Its `Positions` are the boss's path, as in a `ChaseBossTrigger` (the level makes one from it), then the player's feet once up and where the jetpack falls. It only plays once.
 - [ ] The gun of the chase boss aims at the player while its bullets follow an arc, except in `Lvl62`, like in the original. Decide whether to aim it along the bullets (`Shoot`'s `sweepGun`).
 - [x] The fire of `Lvl68` goes back to its speed when `Lvl71Top` starts before `Lvl71Middle` is done.
 - [ ] Restart at the last chase in Debug: a reload of `Lvl68` restarts from the bottom.

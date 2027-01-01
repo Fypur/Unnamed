@@ -85775,18 +85775,33 @@
 										"id": "V_String",
 										"params": ["JetpackStolen"]
 									}] },
-									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 49, "cy": 0 }, { "cx": 39, "cy": 12 }, { "cx": 48, "cy": 12 }, { "cx": 34, "cy": 0 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
+									{ "__identifier": "Positions", "__type": "Array<Point>", "__value": [ { "cx": 56, "cy": 4 }, { "cx": 51, "cy": 0 }, { "cx": 40, "cy": 13 }, { "cx": 44, "cy": 10 }, { "cx": 49, "cy": 13 }, { "cx": 35, "cy": 1 }, { "cx": 35, "cy": 1 }, { "cx": 38, "cy": 13 }, { "cx": 35, "cy": 22 } ], "__tile": null, "defUid": 1541, "realEditorValues": [ {
 										"id": "V_String",
-										"params": ["49,0"]
+										"params": ["56,4"]
 									}, {
 										"id": "V_String",
-										"params": ["39,12"]
+										"params": ["51,0"]
 									}, {
 										"id": "V_String",
-										"params": ["48,12"]
+										"params": ["40,13"]
 									}, {
 										"id": "V_String",
-										"params": ["34,0"]
+										"params": ["44,10"]
+									}, {
+										"id": "V_String",
+										"params": ["49,13"]
+									}, {
+										"id": "V_String",
+										"params": ["35,1"]
+									}, {
+										"id": "V_String",
+										"params": ["35,1"]
+									}, {
+										"id": "V_String",
+										"params": ["38,13"]
+									}, {
+										"id": "V_String",
+										"params": ["35,22"]
 									} ] }
 								],
 								"__worldX": 6328,

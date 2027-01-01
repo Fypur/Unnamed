@@ -286,7 +286,7 @@ namespace Unnamed
                     _ => throw new Exception("CutsceneTrigger type does not exist: " + cutscene.Type)
                 };
 
-                entities.Add(new CutsceneTrigger(cutscene.Position, cutscene.Size, type, cutscene.Positions));
+                entities.Add(new CutsceneTrigger(cutscene.Position, cutscene.Size, type, cutscene.Positions, cutscene.Iid));
             }
 
             foreach (LDtkTypes.TextSpawn text in ldtkLevel.GetEntities<LDtkTypes.TextSpawn>())

@@ -7,7 +7,7 @@ namespace Unnamed
 {
     public partial class ChaseBoss
     {
-        public enum SequencesID { Lvl65, Lvl66, Lvl68, Lvl71Bottom, Lvl71Middle, Lvl71Top }
+        public enum SequencesID { Lvl65, Lvl66, Lvl68, Lvl71Bottom, Lvl71Middle, Lvl71Top, JetpackStolen }
 
         private IEnumerator GetSequence(SequencesID sequenceID) => sequenceID switch
         {
@@ -17,6 +17,7 @@ namespace Unnamed
             SequencesID.Lvl71Bottom => Lvl71Bottom(),
             SequencesID.Lvl71Middle => Lvl71Middle(),
             SequencesID.Lvl71Top => Lvl71Top(),
+            SequencesID.JetpackStolen => JetpackStolen(),
             _ => throw new Exception("ChaseBoss sequence does not exist: " + sequenceID)
         };
 
@@ -99,6 +100,21 @@ namespace Unnamed
             yield return Wait(1);
             yield return Jump(1.5f);
             Explode();
+        }
+
+        private IEnumerator JetpackStolen()
+        {
+            Vector2 aboveLevel = new Vector2(0, -70);
+            Vector2 outOfLevel = new Vector2(-100, -200);
+
+            GetComponent<HurtBox>().Active = false;
+
+            Pos += aboveLevel;
+            yield return Jump(0.5f, peakOffset: aboveLevel);
+            yield return Wait(1.5f);
+            yield return Jump(0.2f);
+            yield return Wait(1.5f);
+            yield return Jump(0.5f, peakOffset: outOfLevel, landingOffset: outOfLevel); //It stays there until the level unloads, so its landing sound isn't cut
         }
     }
 }

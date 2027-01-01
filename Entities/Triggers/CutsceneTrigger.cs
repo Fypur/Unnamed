@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework;
 using System;
 using System.Collections;
+using System.Linq;
 
 namespace Unnamed
 {
@@ -11,14 +12,31 @@ namespace Unnamed
 
         private readonly Types type;
         private readonly Vector2[] positions;
+        private readonly Guid iid;
         private bool triggered;
         private bool lockedInput;
-        private Player controlledPlayer;
+        private bool controllingPlayer;
 
-        public CutsceneTrigger(Vector2 position, Vector2 size, Types type, Vector2[] positions) : base(position, size, null)
+        public CutsceneTrigger(Vector2 position, Vector2 size, Types type, Vector2[] positions, Guid iid) : base(position, size, null)
         {
             this.type = type;
             this.positions = positions;
+            this.iid = iid;
+        }
+
+        public override void Awake()
+        {
+            base.Awake();
+
+            //A cutscene that only plays once is collected when played
+            if (GameState.CollectedEntityIids.Contains(iid))
+            {
+                triggered = true;
+                return;
+            }
+
+            if (type == Types.JetpackStolen)
+                AddJetpackStolenBoss();
         }
 
         public override void OnTriggerEnter(Player player)
@@ -38,8 +56,81 @@ namespace Unnamed
                 case Types.Ending:
                     AddComponent(new Coroutine(Ending(player)));
                     break;
-                //TODO: JetpackStolen needs ChaseBoss and the UI
+                case Types.JetpackStolen:
+                    AddComponent(new Coroutine(JetpackStolen(player)));
+                    break;
             }
+        }
+
+        private void AddJetpackStolenBoss()
+        {
+            if (positions == null || positions.Length != 9)
+            {
+                Debug.Log("CutsceneTrigger JetpackStolen: the positions should be the boss's path (its start, then a peak and a landing for each of its 3 jumps), then the player's feet once up and where the jetpack falls");
+                triggered = true;
+                return;
+            }
+
+            Vector2[] path = positions.Take(7).Select(ToFeet).ToArray();
+            ChaseBossTrigger bossTrigger = new ChaseBossTrigger(Pos, AABBCollider.Size, ChaseBoss.SequencesID.JetpackStolen, path, Array.Empty<Entity>());
+            Engine.CurrentMap.Instantiate(bossTrigger);
+            GameState.CurrentLevel.DestroyOnUnload(bossTrigger);
+        }
+
+        private IEnumerator JetpackStolen(Player player)
+        {
+            const float throwTime = 0.4f;
+            const float throwSpin = -MathHelper.TwoPi - MathHelper.PiOver4;
+            const float jetpackFallTime = 1.5f;
+
+            Vector2 standingPos = ToFeet(positions[7]) - new Vector2(Player.PlayerWidth / 2, Player.PlayerHeight);
+            Vector2 lyingPos = standingPos + new Vector2(0, 3);
+            Vector2 jetpackEnd = ToFeet(positions[8]);
+
+            Audio.StopEvent(Platformer.Music, true);
+            Platformer.CanPause = false;
+            LockInput(true);
+            controllingPlayer = true;
+            player.CanDie = false;
+
+            yield return new Coroutine.PausedUntil(() => Engine.CurrentMap.Data.GetEntity<ChaseBoss>()?.Landings >= 1);
+
+            //The boss's landing throws the player
+            player.CanMove = false;
+            player.CanAnimateSprite = true;
+            player.Velocity = Vector2.Zero;
+            player.PlayOverState("projected");
+
+            Vector2 thrownFrom = player.Pos;
+            yield return Tween(throwTime, (amount) =>
+            {
+                player.Pos = Bezier.Quadratic(new Vector2[] { thrownFrom, (thrownFrom + lyingPos) / 2 + new Vector2(0, -20), lyingPos }, amount);
+                player.Sprite.Rotation = throwSpin * amount;
+            });
+
+            //And their jetpack falls out of the screen
+            Vector2 jetpackStart = player.MiddlePos;
+            Entity jetpack = Engine.CurrentMap.Instantiate(new Entity(jetpackStart));
+            jetpack.AddComponent(new CircleLight(Vector2.Zero, 4, new Color(Color.White, 200), new Color(Color.White, 0)));
+            GameState.CurrentLevel.DestroyOnUnload(jetpack);
+
+            yield return Tween(jetpackFallTime, (amount) => jetpack.Pos = Bezier.Quadratic(new Vector2[] { jetpackStart, (jetpackStart + jetpackEnd) / 2 + new Vector2(0, -60), jetpackEnd }, amount));
+            jetpack.SelfDestroy();
+            yield return new Coroutine.WaitForSeconds(3.5f);
+
+            player.Pos = standingPos;
+            player.Sprite.Rotation = 0;
+            player.PlayOverState("pickUpReverse");
+            player.CanJetpack = false;
+            GameState.CollectedEntityIids.Add(iid);
+            yield return new Coroutine.WaitForSeconds(1.5f);
+
+            FadingText message = new FadingText("Jetpack has been lost", UI.Theme.TextSize, 0.5f, 2.5f);
+            UI.Add(message);
+            yield return new Coroutine.PausedUntil(() => message.Done);
+
+            LockInput(false);
+            ReleasePlayer();
         }
 
         private IEnumerator EndingIntro()
@@ -72,7 +163,7 @@ namespace Unnamed
             LockInput(true);
             yield return new Coroutine.WaitForSeconds(freezeTime);
 
-            controlledPlayer = player;
+            controllingPlayer = true;
             player.CanDie = false;
             player.CanMove = false;
             player.CanAnimateSprite = true;
@@ -124,6 +215,10 @@ namespace Unnamed
             update(1);
         }
 
+        //Feet are at the bottom of a point's cell
+        private static Vector2 ToFeet(Vector2 point)
+            => point + new Vector2(0, GameState.CurrentGrid.GridCollider.TileHeight / 2);
+
         private void LockInput(bool locked)
         {
             lockedInput = locked;
@@ -140,15 +235,21 @@ namespace Unnamed
                 Platformer.CanPause = true;
             }
 
-            if (controlledPlayer != null)
-            {
-                controlledPlayer.Active = true;
-                controlledPlayer.CanDie = true;
-                controlledPlayer.CanMove = true;
-                controlledPlayer.CanAnimateSprite = false;
-                Platformer.CanPause = true;
-                Platformer.Brightness = 1;
-            }
+            if (controllingPlayer)
+                ReleasePlayer();
+        }
+
+        private void ReleasePlayer()
+        {
+            Player player = Platformer.Player;
+            player.Active = true;
+            player.CanDie = true;
+            player.CanMove = true;
+            player.CanAnimateSprite = false;
+            player.Sprite.Rotation = 0;
+            Platformer.CanPause = true;
+            Platformer.Brightness = 1;
+            controllingPlayer = false;
         }
     }
 }

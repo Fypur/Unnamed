@@ -27,6 +27,8 @@ namespace Unnamed
 
         #endregion
 
+        public int Landings { get; private set; }
+
         private readonly SequencesID sequenceID;
         private readonly Vector2[] path;
         private readonly Entity[] targets;
@@ -113,7 +115,7 @@ namespace Unnamed
 
         #region Movement
 
-        private IEnumerator Jump(float time, bool spinning = true, Vector2 peakOffset = default)
+        private IEnumerator Jump(float time, bool spinning = true, Vector2 peakOffset = default, Vector2 landingOffset = default)
         {
             if (pathIndex + 1 >= path.Length)
             {
@@ -123,7 +125,7 @@ namespace Unnamed
 
             Vector2 from = Pos;
             Vector2 peak = FeetToPos(path[pathIndex++]) + peakOffset;
-            Vector2 to = FeetToPos(path[pathIndex++]);
+            Vector2 to = FeetToPos(path[pathIndex++]) + landingOffset;
             float spin = !spinning ? 0 : Rand.NextDouble() < 0.5f ? MathHelper.TwoPi : -MathHelper.TwoPi;
 
             if (time > landSoundAdvance)
@@ -141,6 +143,7 @@ namespace Unnamed
             MoveTo(to);
             Velocity = Vector2.Zero;
             Sprite.Rotation = 0;
+            Landings++;
 
             Platformer.GameCam.LightShake();
 
