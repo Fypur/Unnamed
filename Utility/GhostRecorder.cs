@@ -54,7 +54,7 @@ namespace Unnamed
         {
             GhostReplay.Save(Path.Combine("Content", ghost.ReplayPath), frames);
 
-            if (Platformer.FindSourceContentDirectory() is string sourceContentDir)
+            if (DebugTools.FindSourceContentDirectory() is string sourceContentDir)
                 GhostReplay.Save(Path.Combine(sourceContentDir, ghost.ReplayPath), frames);
 
             ghost.LoadReplay();

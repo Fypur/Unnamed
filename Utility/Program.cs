@@ -17,7 +17,7 @@ namespace Unnamed
 #if DEBUG
                 if (args.Length >= 1 && args[0] != "run")
                 {
-                    Platformer.LevelArgument = args[0];
+                    DebugTools.LevelArgument = args[0];
                     Console.WriteLine(args[0]);
                 }
 #endif

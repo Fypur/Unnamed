@@ -5,7 +5,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
-using System.IO;
 
 namespace Unnamed
 {
@@ -39,15 +38,8 @@ namespace Unnamed
 
         public static Vector2 GameDefaultSize = new Vector2(320, 180);
 
-#if DEBUG
-        private FileSystemWatcher watcher;
-        private volatile bool ldtkFileChanged;
-        private bool waitRefresh;
-#endif
-
         public const int MaxWorlds = 3;
         public static string InitLevel; //Iid or identifier of the level
-        public static string LevelArgument;
         public static int WorldsUnlocked = 0;
         public static SaveData Save;
 
@@ -72,19 +64,10 @@ namespace Unnamed
             renderer = new GameRenderer(GraphicsDevice, Content);
 
 #if DEBUG
-            InitLevel = LevelArgument ?? LevelIids.DebugStart.ToString();
+            InitLevel = DebugTools.StartLevel;
             WorldsUnlocked = 3;
             StartGame();
-
-            string sourceContentDir = FindSourceContentDirectory();
-            if (sourceContentDir != null)
-            {
-                watcher = new FileSystemWatcher(sourceContentDir);
-                watcher.NotifyFilter = NotifyFilters.LastWrite;
-                watcher.Filter = "*.ldtk";
-                watcher.Changed += new FileSystemEventHandler((ev, eve) => ldtkFileChanged = true); //Runs on another thread
-                watcher.EnableRaisingEvents = true;
-            }
+            DebugTools.Initialize();
 #else
             TitleScreen.Open();
 #endif
@@ -120,11 +103,6 @@ namespace Unnamed
                 Options.SetFullScreen(!Options.IsFullScreen);
                 SaveOptions();
             }
-
-#if DEBUG
-            if (Input.GetKeyDown(Keys.F3))
-                Debug.DebugMode = !Debug.DebugMode;
-#endif
 
             Input.State currentState = Input.CurrentState;
             Input.State oldState = Input.OldState;
@@ -167,61 +145,7 @@ namespace Unnamed
                 Platformer.GameCam.LateUpdate();
 
 #if DEBUG
-            if (Paused || !InGame)
-                Input.CurrentState = new Input.State();
-
-            /*if(Engine.Deltatime != 0)
-                Debug.LogUpdate(1 / Engine.Deltatime);*/
-            if (Input.GetKeyDown(Keys.B))
-                Debug.Clear();
-
-            if (Input.GetKeyDown(Keys.V))
-                Player.ExactPos = Input.MousePos;
-
-            if (Input.GetKeyDown(Keys.R))
-                GameState.ReloadLevel();
-
-            if (Input.GetKeyDown(Keys.D2) || ldtkFileChanged)
-            {
-                ldtkFileChanged = false;
-                RefreshLDtk();
-            }
-
-
-            if (Input.GetKey(Keys.P))
-            {
-                int camWidth = Platformer.GameCam.Width - 16;
-                int camHeight = Platformer.GameCam.Height - 9;
-                Platformer.GameCam.Pos += new Vector2(Platformer.GameCam.Width - camWidth, Platformer.GameCam.Height - camHeight) / 2;
-                Platformer.GameCam.Size = new Vector2(camWidth, camHeight);
-            }
-            if (Input.GetKey(Keys.O))
-            {
-                int camWidth = Platformer.GameCam.Width + 16;
-                int camHeight = Platformer.GameCam.Height + 9;
-                Platformer.GameCam.Pos += new Vector2(Platformer.GameCam.Width - camWidth, Platformer.GameCam.Height - camHeight) / 2;
-                Platformer.GameCam.Size = new Vector2(camWidth, camHeight);
-            }
-
-
-            if (Input.GetKey(Keys.LeftAlt))
-            {
-                List<LevelTransition> transitions = Engine.CurrentMap.Data.GetEntities<LevelTransition>(); ;
-
-                void CheckTransitionsKey(Keys key, Direction dir)
-                {
-                    if (Input.GetKeyDown(key))
-                        foreach (LevelTransition transition in transitions)
-                            if (transition.Direction == dir)
-                            { LevelTransition.InstaTransition(transition.ToLevel); break; }
-                }
-
-                CheckTransitionsKey(Keys.Up, Direction.Up);
-                CheckTransitionsKey(Keys.Left, Direction.Left);
-                CheckTransitionsKey(Keys.Right, Direction.Right);
-                CheckTransitionsKey(Keys.Down, Direction.Down);
-            }
-
+            DebugTools.Update();
 #endif
 
             if (justUnpaused)
@@ -401,40 +325,5 @@ namespace Unnamed
             }, false);
             freezeState = Input.CurrentState;
         }
-
-#if DEBUG
-        public static string FindSourceContentDirectory()
-        {
-            for (DirectoryInfo dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
-                if (File.Exists(Path.Combine(dir.FullName, "Unnamed.csproj")))
-                    return Path.Combine(dir.FullName, "Content");
-
-            return null;
-        }
-
-        private void RefreshLDtk()
-        {
-            string sourceContentDir = FindSourceContentDirectory();
-            if (Platformer.Player == null || sourceContentDir == null)
-                return;
-
-            if (waitRefresh)
-                return;
-
-            waitRefresh = true;
-
-            Tile t = (Tile)Engine.CurrentMap.Instantiate(new Tile(Vector2.Zero, 0, 0, Sprite.None));
-            t.AddComponent(new Timer(2, null, () =>
-            {
-                waitRefresh = false;
-
-                File.Copy(Path.Combine(sourceContentDir, "World.ldtk"), "Content/World.ldtk", true);
-                LevelManager.LoadFile("Content/World.ldtk");
-
-                GameState.ReloadWorld(() => Platformer.Player?.InstaDeath());
-                t.SelfDestroy();
-            }));
-        }
-#endif
     }
 }
