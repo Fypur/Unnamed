@@ -9,11 +9,16 @@
     <Configurations>Debug;Release</Configurations>
   </PropertyGroup>
 	<Target Name="Codegen" BeforeTargets="BeforeBuild" DependsOnTargets="RestoreDotnetTools">
-		<!-- ldtkgen writes 0,5f instead of 0.5f on a French machine without the invariant culture -->
-		<Exec Command="dotnet ldtkgen -i Content/World.ldtk --PointAsVector2" EnvironmentVariables="DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1" />
-		<!-- LDtkTypes isn't in git: on a fresh clone its files don't exist yet when MSBuild lists what to compile -->
+		<!-- LDtkTypes isn't in git: on a fresh clone its files don't exist yet when MSBuild lists what to compile.
+		     ldtkgen doesn't delete the types of removed entities, so they are generated from scratch.
+		     The listed files are removed before being deleted, as a wildcard only matches the files that exist -->
 		<ItemGroup>
 			<Compile Remove="LDtkTypes/**/*.cs" />
+		</ItemGroup>
+		<RemoveDir Directories="LDtkTypes" />
+		<!-- ldtkgen writes 0,5f instead of 0.5f on a French machine without the invariant culture -->
+		<Exec Command="dotnet ldtkgen -i Content/World.ldtk --PointAsVector2" EnvironmentVariables="DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1" />
+		<ItemGroup>
 			<Compile Include="LDtkTypes/**/*.cs" />
 		</ItemGroup>
 	</Target>

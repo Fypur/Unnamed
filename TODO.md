@@ -137,6 +137,6 @@ Where is in LDtk, what and when is in code:
 - [x] `Content/World/World.ldtk` is a second, different copy of `Content/World.ldtk`. Decide whether to keep it.
 - [x] 10 content files aren't in `Content.mgcb` and have no direct code references: `Bold.spritefont`, `Boss/atlas`, `Objects/AllDirDecal`, `Objects/Screens`, `scenery/jetpackTransform`, `scenery/littleScreen`, `scenery/screen/glitch-two`, `Player/exampleswing`, `bg/bg.png`, `pillar`.
 - [x] The LDtk backups and generated types are out of git.
-- [ ] `ldtkgen` doesn't delete the types of removed entities, so their files in `LDtkTypes/` have to be deleted by hand.
+- [x] `LDtkTypes/` is generated from scratch at each build, as `ldtkgen` doesn't delete the types of removed entities.
 - [x] The classes that nothing used are removed.
 - [x] The commented-out code is removed, except debug switches that still work and what an open task needs.
