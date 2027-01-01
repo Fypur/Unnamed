@@ -126,7 +126,7 @@ Where is in LDtk, what and when is in code:
 - [ ] The `Graphics/` and `Audio/Desktop` content layout is hardcoded.
 - [ ] FMOD is mandatory in `Engine.Initialize`.
 - [ ] `Engine.Cam` must be set by the game or `Input`, `Drawing` and `Sound3D` crash.
-- [ ] `Map.Instantiate` and `Map.Destroy` use `Engine.CurrentMap` instead of `this`.
+- [x] `Map.Instantiate` and `Map.Destroy` use their own map instead of `Engine.CurrentMap`.
 - [ ] `Options.cs` hardcodes a 320x180 base resolution, and `Screen.cs` a 1280x720 UI.
 - [x] The README lists the UI system, which is back.
 
