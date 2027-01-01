@@ -57,25 +57,23 @@ namespace Unnamed
 
         public static void StartNewGame(Guid level)
         {
-            Platformer.InitLevel = level.ToString();
-            Platformer.Save.CanJetpack = false;
-            StartGame();
+            Saving.Current.CanJetpack = false;
+            StartGame(level.ToString());
         }
 
         public static void ContinueGame()
         {
-            Platformer.LoadWorldSave(Platformer.Save);
-            GameState.CollectedEntityIids = new HashSet<Guid>(Platformer.Save.CollectedEntities ?? Array.Empty<Guid>());
-            StartGame();
+            GameState.CollectedEntityIids = new HashSet<Guid>(Saving.Current.CollectedEntities ?? Array.Empty<Guid>());
+            StartGame(Saving.Current.CurrentLevel);
         }
 
-        private static void StartGame()
+        private static void StartGame(string level)
         {
             ScreenWipe.StartOverMenus(1.5f, Color.White, () =>
             {
                 UI.CloseMenus();
                 UI.Remove(UI.Get<TitleScreen>(UILayer.Menus));
-                Platformer.StartGame();
+                Platformer.StartGame(level);
             });
         }
 

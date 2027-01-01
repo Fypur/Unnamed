@@ -11,7 +11,7 @@ namespace Unnamed
         {
             List<MenuNode> rows = new();
 
-            if (LevelManager.FindLevel(Platformer.Save.CurrentLevel).Iid != LevelIids.JetpackStart)
+            if (LevelManager.FindLevel(Saving.Current.CurrentLevel).Iid != LevelIids.JetpackStart)
                 rows.Add(CreateButton("Continue", TitleScreen.ContinueGame));
 
             rows.Add(CreateButton("New Game", () => TitleScreen.StartNewGame(LevelIids.JetpackStart)));

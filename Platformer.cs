@@ -11,7 +11,7 @@ namespace Unnamed
     public class Platformer : Game
     {
         public static Platformer Instance;
-        public static GraphicsDeviceManager GraphicsManager;
+        private static GraphicsDeviceManager graphicsManager;
         private static GameRenderer renderer;
 
         //The world stops during a pause and a freeze: only the camera, the UI and the audio keep running
@@ -29,22 +29,18 @@ namespace Unnamed
         public static GameCamera GameCam;
 
         public static EventInstance Music;
-        public static EventInstance WindAmbience;
+        private static EventInstance windAmbience;
         public static ParallaxBackground BackgroundTile;
         public static float TimeScale = 1;
         public static float Brightness = 1;
 
         public static Vector2 GameDefaultSize = new Vector2(320, 180);
 
-        public const int MaxWorlds = 3;
-        public static string InitLevel; //Iid or identifier of the level
-        public static int WorldsUnlocked = 0;
-        public static SaveData Save;
 
         public Platformer()
         {
             Instance = this;
-            GraphicsManager = new GraphicsDeviceManager(this);
+            graphicsManager = new GraphicsDeviceManager(this);
 
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
@@ -52,7 +48,7 @@ namespace Unnamed
 
         protected override void Initialize()
         {
-            Engine.Initialize(GraphicsManager, Window, Content, 1280, 720, new RenderTarget2D(GraphicsDevice, 1280, 720, false, GraphicsDevice.PresentationParameters.BackBufferFormat, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents), "Utility/SpriteData.xml");
+            Engine.Initialize(graphicsManager, Window, Content, 1280, 720, new RenderTarget2D(GraphicsDevice, 1280, 720, false, GraphicsDevice.PresentationParameters.BackBufferFormat, DepthFormat.Depth24, 0, RenderTargetUsage.PreserveContents), "Utility/SpriteData.xml");
 
             LevelManager.LoadFile("Content/World.ldtk");
 
@@ -62,9 +58,8 @@ namespace Unnamed
             renderer = new GameRenderer(GraphicsDevice, Content);
 
 #if DEBUG
-            InitLevel = DebugTools.StartLevel;
-            WorldsUnlocked = 3;
-            StartGame();
+            Saving.WorldsUnlocked = 3;
+            StartGame(DebugTools.StartLevel);
             DebugTools.Initialize();
 #else
             TitleScreen.Open();
@@ -79,9 +74,7 @@ namespace Unnamed
 
             Engine.CurrentMap = new Map();
 
-            Save = Saving.Load();
-            LoadWorldSave(Save);
-            LoadOptionsSave(Save);
+            Saving.Initialize();
         }
 
         protected override void Update(GameTime gameTime)
@@ -99,7 +92,7 @@ namespace Unnamed
             if (Input.GetKeyDown(Keys.F11))
             {
                 Options.SetFullScreen(!Options.IsFullScreen);
-                SaveOptions();
+                Saving.SaveOptions();
             }
 
             if (InGame && !Paused && freezeTimeLeft > 0)
@@ -117,7 +110,7 @@ namespace Unnamed
             }
 
             if (InGame && !Paused)
-                Platformer.GameCam.Update();
+                GameCam.Update();
 
             if (worldRuns)
                 Engine.CurrentMap.LateUpdate();
@@ -126,7 +119,7 @@ namespace Unnamed
             GameState.ProcessPendingLoads();
 
             if (!Paused && InGame)
-                Platformer.GameCam.LateUpdate();
+                GameCam.LateUpdate();
 
 #if DEBUG
             DebugTools.Update();
@@ -136,7 +129,6 @@ namespace Unnamed
                 Input.UpdateOldState();
             else
                 Input.OldState = new Input.State();
-
 
             Audio.Update();
 
@@ -156,7 +148,6 @@ namespace Unnamed
 
             UI.Render();
 
-
             Drawing.Begin(SpriteSortMode.BackToFront, BlendState.NonPremultiplied);
 
             Drawing.DebugString();
@@ -166,34 +157,36 @@ namespace Unnamed
             base.Draw(gameTime);
         }
 
-        public static void StartGame()
+        public static void StartGame(string level)
         {
-            var map = new Map();
-            Engine.CurrentMap = map;
-            Platformer.GameCam.Size = GameDefaultSize;
+            Engine.CurrentMap = new Map();
+            GameCam.Size = GameDefaultSize;
 
-            (GameWorld initWorld, Guid initLevel) = LevelManager.FindLevel(InitLevel);
+            (GameWorld initWorld, Guid initLevel) = LevelManager.FindLevel(level);
             GameState.StartWorld(initWorld, initLevel);
 
             BackgroundTile = (ParallaxBackground)Engine.CurrentMap.Instantiate(new ParallaxBackground(new Sprite[] { new Sprite(DataManager.Textures["bg/bg2/Layer 1"]), new Sprite(DataManager.Textures["bg/bg2/Layer 2"]), new Sprite(DataManager.Textures["bg/bg2/Layer 3"]), new Sprite(DataManager.Textures["bg/bg2/Layer 4"]), new Sprite(DataManager.Textures["bg/bg2/Layer 5"]) }, new float[] { 0, 0.05f, 0.1f, 0.15f, 0.2f }));
 
 #if RELEASE
-            Player.CanJetpack = LevelManager.CurrentWorld == GameWorld.Boss || LevelManager.CurrentWorld == GameWorld.SwingJetpack || Save.CanJetpack.Value;
+            Player.CanJetpack = LevelManager.CurrentWorld == GameWorld.Boss || LevelManager.CurrentWorld == GameWorld.SwingJetpack || Saving.Current.CanJetpack.Value;
 #endif
 
-            WindAmbience = Audio.PlayEvent("Ambience/WindAmbience");
+            windAmbience = Audio.PlayEvent("Ambience/WindAmbience");
+            PlayWorldMusic(initLevel);
+        }
 
+        private static void PlayWorldMusic(Guid startLevel)
+        {
             if (LevelManager.CurrentWorld == GameWorld.Jetpack)
                 Music = Audio.PlayEvent("Soundtrack/Music");
             else if (LevelManager.CurrentWorld == GameWorld.Swing)
                 Music = Audio.PlayEvent("Soundtrack/MusicAtmo");
             else if (LevelManager.CurrentWorld == GameWorld.Boss)
             {
-                if (initLevel == LevelIids.BossStart || initLevel == LevelIids.BeforeBoss)
+                if (startLevel == LevelIids.BossStart || startLevel == LevelIids.BeforeBoss)
                     Music = Audio.PlayEvent("Soundtrack/Prefight");
-                else if (initLevel != LevelIids.Ending)
+                else if (startLevel != LevelIids.Ending)
                     Music = Audio.PlayEvent("Soundtrack/Chase");
-
             }
         }
 
@@ -209,64 +202,19 @@ namespace Unnamed
             Engine.CurrentMap.Data = new MapData(); //Need to clear mapdata so that this update cycle is not finished
 
             Engine.CurrentMap = new Map();
-            Platformer.Player = null;
+            Player = null;
 
             GameState.Reset();
 
-            Platformer.CanPause = true;
+            CanPause = true;
             freezeTimeLeft = 0;
             worldWasStopped = false;
 
             Audio.StopEvent(Music);
-            Audio.StopEvent(WindAmbience);
+            Audio.StopEvent(windAmbience);
         }
 
-        public static void LoadWorldSave(SaveData save)
-        {
-            InitLevel = save.CurrentLevel;
-            WorldsUnlocked = save.WorldUnlocked.Value;
-
-            Save = save;
-        }
-
-        public static void LoadOptionsSave(SaveData save)
-        {
-            Options.SetSize(save.ScreenSize.Value);
-            Options.SetFullScreen(save.FullScreen ?? false);
-            Audio.SetMasterVolume(save.MasterVolume.Value / 10f);
-            Audio.SetGroupVolume("Musics", save.MusicVolume.Value / 10f);
-            Audio.SetGroupVolume("Sound effects", save.SFXVolume.Value / 10f);
-            Audio.SetGroupVolume("Ambience", save.SFXVolume.Value / 10f);
-
-            Player.JumpControls = new(save.jumpControls);
-            Player.JetpackControls = new(save.jetpackControls);
-            Player.SwingControls = new(save.swingControls);
-            Player.UpControls = new(save.upControls);
-            Player.DownControls = new(save.downControls);
-            Player.LeftControls = new(save.leftControls);
-            Player.RightControls = new(save.rightControls);
-        }
-
-        public static void SaveOptions()
-        {
-            Saving.Save(new SaveData()
-            {
-                ScreenSize = Options.Size,
-                FullScreen = Options.IsFullScreen,
-                MasterVolume = (int)Math.Round(Audio.GetMasterVolume() * 10),
-                MusicVolume = (int)Math.Round(Audio.GetGroupVolume("Musics") * 10),
-                SFXVolume = (int)Math.Round(Audio.GetGroupVolume("Sound effects") * 10),
-                jumpControls = Player.JumpControls.Controls.ToArray(),
-                jetpackControls = Player.JetpackControls.Controls.ToArray(),
-                swingControls = Player.SwingControls.Controls.ToArray(),
-                upControls = Player.UpControls.Controls.ToArray(),
-                downControls = Player.DownControls.Controls.ToArray(),
-                leftControls = Player.LeftControls.Controls.ToArray(),
-                rightControls = Player.RightControls.Controls.ToArray(),
-            });
-        }
-
-        public static void Pause()
+        private static void Pause()
         {
             if (Paused || !CanPause || !InGame)
                 return;

@@ -15,7 +15,7 @@ namespace Unnamed
 
         private static Button CreateChapterButton(string name, Guid level, GameWorld world)
         {
-            bool unlocked = (int)world <= Platformer.WorldsUnlocked;
+            bool unlocked = (int)world <= Saving.WorldsUnlocked;
 
             Button button = CreateButton(unlocked ? name : "___", () => TitleScreen.StartNewGame(level));
             button.Enabled = () => unlocked;

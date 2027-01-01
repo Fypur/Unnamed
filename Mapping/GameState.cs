@@ -96,7 +96,7 @@ namespace Unnamed
             Saving.SaveAndLoad(new SaveData()
             {
                 CurrentLevel = CurrentLevel.Iid.ToString(),
-                WorldUnlocked = Platformer.WorldsUnlocked,
+                WorldUnlocked = Saving.WorldsUnlocked,
                 CanJetpack = Platformer.Player.CanJetpack,
                 CollectedEntities = CollectedEntityIids.ToArray(),
             });

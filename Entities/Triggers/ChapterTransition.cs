@@ -33,7 +33,7 @@ namespace Unnamed
             Saving.SaveAndLoad(new SaveData()
             {
                 CurrentLevel = toLevel.ToString(),
-                WorldUnlocked = Math.Max(Platformer.WorldsUnlocked, (int)toWorld),
+                WorldUnlocked = Math.Max(Saving.WorldsUnlocked, (int)toWorld),
                 CanJetpack = toWorld == GameWorld.Boss || toWorld == GameWorld.SwingJetpack,
             });
 

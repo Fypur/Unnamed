@@ -21,7 +21,7 @@ namespace Unnamed
                 new Button("Back", UI.Back) { Centered = false });
 
         public override void OnClose()
-            => Platformer.SaveOptions();
+            => Saving.SaveOptions();
 
         private static void SetSoundEffectsVolume(int volume)
         {

@@ -18,6 +18,6 @@ namespace Unnamed
                 new Button("Back", UI.Back));
 
         public override void OnClose()
-            => Platformer.SaveOptions();
+            => Saving.SaveOptions();
     }
 }
