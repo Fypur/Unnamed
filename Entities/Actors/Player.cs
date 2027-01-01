@@ -128,8 +128,8 @@ namespace Unnamed
         public static ControlList RightControls = new ControlList(Keys.Right, Buttons.LeftThumbstickRight, Buttons.DPadRight);
         public static ControlList UpControls = new ControlList(Keys.Up, Buttons.LeftThumbstickUp, Buttons.DPadUp);
         public static ControlList DownControls = new ControlList(Keys.Down, Buttons.LeftThumbstickDown, Buttons.DPadDown);
-        public static ControlList JumpControls = new ControlList(Keys.C, Buttons.A, Buttons.B);
-        public static ControlList JetpackControls = new ControlList(Keys.X, Buttons.X, Buttons.Y);
+        public static ControlList JumpControls = new ControlList(Keys.C, FaceButtons.Bottom);
+        public static ControlList JetpackControls = new ControlList(Keys.X, FaceButtons.Left);
         public static ControlList SwingControls = new ControlList(Keys.Z, Buttons.LeftTrigger, Buttons.RightTrigger);
         private Input.State canMoveState;
 

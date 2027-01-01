@@ -41,7 +41,7 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 - [x] Main menu and chapter select (`TitleScreen`, `MainMenu`, `ChapterMenu`). The ending saves and returns to it.
 - [x] Pause, options and controls menus.
 - [x] Pause menu: "Save & Exit to Menu".
-- [x] The menus work with a controller. `Input` swaps A/B and X/Y of Nintendo controllers, which SDL maps by their labels, so every controller confirms with the south button and cancels with the east one. The controls menu and the texts name the buttons like the controller does (Xbox, PlayStation or Nintendo, from its name, see `Fiourp/Utility/ButtonNames.cs`).
+- [x] The menus work with a controller. The controls are positions (`FaceButtons`): `Input` swaps A/B and X/Y of Nintendo controllers, which SDL maps by their labels, so every controller confirms with the bottom button, cancels with the right one and clears with the top one. The texts name the buttons like the controller does (`Fiourp/Utility/ButtonNames.cs`), and the controls menu shows every control as an icon of Kenney's Input Prompts, the face buttons by their position (`ControlIcons`).
 - [ ] Leaving full screen sometimes gives a window that is too short by its title bar (seen once, on Linux with Mutter).
 - [x] `JetpackPickUp`: "Jetpack has been acquired", the wait to read it, and the tutorial of its room.
 
