@@ -110,7 +110,7 @@ namespace Unnamed
         private bool heldSwing;
 
         private float jetpackTime;
-        private BoostBar boostBar;
+        private bool showBoostBar;
 
         private float totalRopeLength;
         private Kinematic grappledSolid;
@@ -217,7 +217,6 @@ namespace Unnamed
             Layer = 2;
 
             jetpackTime = maxJetpackTime;
-            boostBar = (BoostBar)AddChild(new BoostBar(Pos + new Vector2(1, -5), AABBCollider.Width - 1, 1, 0.5f));
 
             previousExactPos = ExactPos;
         }
@@ -448,10 +447,8 @@ namespace Unnamed
                 if (onGround)
                 {
                     jetpackTime = maxJetpackTime;
-                    boostBar.Visible = false;
+                    showBoostBar = false;
                 }
-
-                boostBar.Value = jetpackTime / maxJetpackTime;
 
                 if (onGround || onWall)
                     cancelJump = false;
@@ -972,7 +969,7 @@ namespace Unnamed
         {
             Vector2 dir = new Vector2(Math.Sign(xMoving), Math.Sign(yMoving));
 
-            boostBar.Visible = true;
+            showBoostBar = true;
 
             if (!Jetpacking)
                 jetpackAudio.Play();
@@ -1160,7 +1157,7 @@ namespace Unnamed
 
         private void ResetJetpack()
         {
-            jetpackTime = maxJetpackTime;
+            RefillJetpack();
             JetpackPowerCoef = Vector2.One;
         }
 
@@ -1172,7 +1169,6 @@ namespace Unnamed
             swingAudio.Stop();
             if (stateMachine.Is(States.Swinging))
                 stateMachine.Switch(States.Ascending);
-            boostBar.Visible = false;
         }
 
         #endregion
@@ -1290,9 +1286,17 @@ namespace Unnamed
 
             //Renderer components
             base.Render();
+
+            if (showBoostBar)
+            {
+                Rectangle bar = new Rectangle(Pos.ToPoint() + new Point(1, -5), new Point((int)AABBCollider.Width - 1, 1));
+                Drawing.Draw(bar, Color.Gray);
+
+                bar.Width = (int)Math.Round(bar.Width * jetpackTime / maxJetpackTime);
+                Drawing.Draw(bar, Color.Orange);
+            }
         }
 
-        //Sweeps the player from top to bottom
         public void ShowWhiteBar(float progress)
         {
             const float top = 0.2f; //The player only fills the middle of its texture
@@ -1305,8 +1309,12 @@ namespace Unnamed
         public void HideWhiteBar()
             => Sprite.PixelShader = null;
 
-        public void RefillJetpack()
-            => jetpackTime = maxJetpackTime;
+        public void RefillJetpack(bool hideBoostBar = true)
+        {
+            jetpackTime = maxJetpackTime;
+            if (hideBoostBar)
+                showBoostBar = false;
+        }
 
         public void LimitJetpackY(float coef, float time, Func<bool> stopLimitting)
         {

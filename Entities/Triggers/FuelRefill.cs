@@ -41,7 +41,7 @@ namespace Unnamed
 
             Audio.PlayEvent("SFX/Refill/Get");
 
-            player.RefillJetpack();
+            player.RefillJetpack(hideBoostBar: false);
             canActivate = false;
 
             Engine.CurrentMap.MiddlegroundSystem.Emit(explosion, AABBCollider.WorldPos + AABBCollider.HalfSize, 30);

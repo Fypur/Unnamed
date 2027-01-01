@@ -51,7 +51,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [ ] Setting `Pos` or `ExactPos` doesn't move the children, so each teleport has to move them by hand, like `FallingPlatform.Respawn`. Add a teleport that takes the children along.
 - [ ] Parents don't check collisions for their children, so the spikes of a falling platform can end up in the ground when it lands.
 - [ ] Children aren't instantiated, updated, rendered or destroyed with their parent: each has to be in the map by itself. Decide if that's intended.
-- [ ] The jetpack `BoostBar` never shows: it's never instantiated, it wouldn't follow the player as it is an `Actor`, and its fill width `(int)(Value / 100f)` is always 0 since `Value` goes from 0 to 1.
+- [x] The jetpack boost bar shows again: `Player` draws it above itself while jetpacking, instead of a `BoostBar` child that nothing drew.
 - [x] `Sawblade` isn't tagged `Attachable` in LDtk anymore, as `LevelManager` doesn't register it as a possible child.
 
 ## Engine quirks
