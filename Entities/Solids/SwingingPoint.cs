@@ -7,6 +7,7 @@ namespace Unnamed
 {
     public class SwingingPoint : Solid, ISwinged
     {
+        private static readonly Color outlineColor = new Color(Color.DeepSkyBlue, 45);
         public static List<ISwinged> SwingingPoints = new List<ISwinged>();
 
         private const int width = 8;
@@ -171,7 +172,7 @@ namespace Unnamed
             {
                 Vector2 playerMiddle = Platformer.Player.Pos + Platformer.Player.AABBCollider.HalfSize;
                 if (Vector2.Distance(MiddleExactPos, playerMiddle) < MaxSwingDistance && !Raycast.FastRay(MiddleExactPos, playerMiddle, GameState.CurrentGrid.GridCollider).Hit)
-                    Drawing.DrawDottedLine(MiddlePos, playerMiddle, new Color(Color.LightBlue, 120), 1, 4, 4);
+                    Drawing.DrawDottedLine(MiddlePos, playerMiddle, outlineColor, 1, 4, 4);
             }
 
             if (perimeterOnScreen)
@@ -182,7 +183,7 @@ namespace Unnamed
                     polygonMiddle = MiddlePos;
                 }
 
-                Polygon.DrawCirclePolygon(polygon, MiddlePos, MaxSwingDistance, new Color(Color.DeepSkyBlue, 120));
+                Polygon.DrawCirclePolygon(polygon, MiddlePos, MaxSwingDistance, outlineColor, drawWallEdges: false);
             }
 
             if (Debug.DebugMode)
