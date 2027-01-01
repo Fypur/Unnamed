@@ -49,7 +49,7 @@ The UI system (`TextBox`, `WritingTextBox`, `UIElement`, `SubMenu`...) was remov
 A parent calls `child.Move`, so each child moves like its own type: a plain entity ignores collisions, a collidable `Solid` pushes actors, an `Actor` stops at walls and can be left behind.
 - [ ] Only `Solid` moves its children: the loop in `Actor.Move` is commented out.
 - [ ] Setting `Pos` or `ExactPos` doesn't move the children, so each teleport has to move them by hand, like `FallingPlatform.Respawn`. Add a teleport that takes the children along.
-- [ ] Parents don't check collisions for their children, so the spikes of a falling platform can end up in the ground when it lands.
+- [x] Parents don't check collisions for their children, so the spikes of a falling platform end up in the ground when it lands. That's intended.
 - [ ] Children aren't instantiated, updated, rendered or destroyed with their parent: each has to be in the map by itself. Decide if that's intended.
 - [x] The jetpack boost bar shows again: `Player` draws it above itself while jetpacking, instead of a `BoostBar` child that nothing drew.
 - [x] `Sawblade` isn't tagged `Attachable` in LDtk anymore, as `LevelManager` doesn't register it as a possible child.
@@ -81,7 +81,7 @@ A parent calls `child.Move`, so each child moves like its own type: a plain enti
 - [x] The player's light stays on through room changes.
 - [x] Respawning in `Boss3` doesn't put the player in the floor anymore.
 - [x] Going down to the next room doesn't put the player in a wall (`Lvl27`, `Lvl49`).
-- [ ] Touching the border of a room where the next one is solid puts the player in the wall. In the rooms that are played, it's only possible where the falling platforms of `Lvl36` and `Lvl64` were (the top left corner of `Lvl30` is filled in).
+- [x] Touching the border of a room where the next one is solid put the player in the wall, where the falling platforms of `Lvl36` and `Lvl64` were. An `InvisibleWall` takes their place in the ceiling once they have fallen.
 - [x] `GlassWall`: the break bar of a horizontal wall fills up like the others.
 - [x] Changing level with Alt + arrow keys (Debug) shows the whole grid.
 - [x] `CameraLock` follows the same way whatever the window's size.
