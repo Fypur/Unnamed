@@ -96,7 +96,6 @@ namespace Unnamed
         {
             ParticleType particle = Particles.Jetpack.Copy();
             particle.Color = Color.Green;
-            particle.CustomRender = Particles.Jetpack.CustomRender; //Not copied by Copy()
             return particle;
         }
 
